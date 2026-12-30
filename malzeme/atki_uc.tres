@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/atki.gdshader" id="1_ke1am"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_8h32c"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ke1am")
+shader_parameter/renk = Color(0.66, 0.05, 0.05, 1)
+shader_parameter/dokuma = Vector2(44, 15)
+shader_parameter/guc = 0.8
+shader_parameter/tuy = 0.7
+shader_parameter/cizgi = 0.0
+shader_parameter/gurultu = ExtResource("2_8h32c")

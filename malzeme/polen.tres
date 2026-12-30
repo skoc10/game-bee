@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/kurk.gdshader" id="1_qb5uj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qb5uj")
+shader_parameter/uzunluk = 0.05
+shader_parameter/katman = 14.0
+shader_parameter/sik = Vector2(46, 26)

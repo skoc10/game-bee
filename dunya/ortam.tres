@@ -1,0 +1,41 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/gok.gdshader" id="1_oft1p"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x5o1m"]
+shader = ExtResource("1_oft1p")
+shader_parameter/gunes = Vector3(-0.8, 0.44, -0.36)
+
+[sub_resource type="Sky" id="Sky_1p8js"]
+sky_material = SubResource("ShaderMaterial_x5o1m")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_1p8js")
+ambient_light_source = 3
+ambient_light_color = Color(0.62, 0.5, 0.72, 1)
+ambient_light_sky_contribution = 0.75
+tonemap_mode = 4
+tonemap_exposure = 1.18
+ssao_enabled = true
+ssao_radius = 0.6
+ssao_intensity = 2.2
+ssil_enabled = true
+ssil_intensity = 0.8
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_min_cell_size = 0.1
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.06
+glow_hdr_threshold = 1.1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0034
+volumetric_fog_albedo = Color(0.84, 0.62, 0.76, 1)
+volumetric_fog_anisotropy = 0.62
+volumetric_fog_length = 90.0
+volumetric_fog_ambient_inject = 0.2
+volumetric_fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_contrast = 1.15
+adjustment_saturation = 1.3

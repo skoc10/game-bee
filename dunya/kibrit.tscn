@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://model/kibrit.glb" id="1_fkt5c"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ffl3m"]
+size = Vector3(7.5, 0.44, 0.44)
+
+[node name="Kibrit" type="StaticBody3D" unique_id=767284857]
+
+[node name="Model" parent="." unique_id=1233421042 instance=ExtResource("1_fkt5c")]
+
+[node name="Sekil" type="CollisionShape3D" parent="." unique_id=424978838]
+shape = SubResource("BoxShape3D_ffl3m")

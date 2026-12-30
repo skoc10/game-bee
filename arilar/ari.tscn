@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://arilar/ari.gd" id="1"]
+[ext_resource type="PackedScene" path="res://model/ari.glb" id="2"]
+
+[node name="Ari" type="Node3D"]
+script = ExtResource("1")
+burun = 0.20
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0)

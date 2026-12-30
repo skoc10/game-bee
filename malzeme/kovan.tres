@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/kovan.gdshader" id="1_08fbd"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_1lvih"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_08fbd")
+shader_parameter/gurultu = ExtResource("2_1lvih")

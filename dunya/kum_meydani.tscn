@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://dunya/ortam.tres" id="1_c7nl1"]
+[ext_resource type="Script" path="res://dunya/kum.gd" id="2_4r0nw"]
+[ext_resource type="Material" path="res://malzeme/kum.tres" id="3_d7xyv"]
+[ext_resource type="PackedScene" path="res://model/kovan.glb" id="4_n6vdp"]
+[ext_resource type="PackedScene" path="res://dunya/para.tscn" id="5_f5maf"]
+[ext_resource type="PackedScene" path="res://dunya/dugme.tscn" id="6_qi64i"]
+[ext_resource type="PackedScene" path="res://dunya/kibrit.tscn" id="7_mvl6f"]
+[ext_resource type="PackedScene" path="res://arilar/sovalye_ari.tscn" id="8_5ysgq"]
+[ext_resource type="PackedScene" path="res://arilar/ari.tscn" id="9_g5gy8"]
+[ext_resource type="PackedScene" path="res://kahraman/kahraman.tscn" id="10_ca85s"]
+[ext_resource type="Script" path="res://dunya/ipucu.gd" id="11_o3r4o"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_o1ihg"]
+plane = Plane(-1, 0, 0, -56)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_4mhv6"]
+plane = Plane(1, 0, 0, -56)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_uwysy"]
+plane = Plane(0, 0, -1, -56)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_frak3"]
+plane = Plane(0, 0, 1, -56)
+
+[sub_resource type="Gradient" id="Gradient_t4r2a"]
+offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4egsv"]
+gradient = SubResource("Gradient_t4r2a")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_kwajb"]
+emission_shape = 3
+emission_box_extents = Vector3(8, 2.2, 8)
+direction = Vector3(0.8, 0.15, 0.5)
+spread = 40.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_4egsv")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+
+[sub_resource type="Gradient" id="Gradient_nvnk0"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_j4lnn"]
+gradient = SubResource("Gradient_nvnk0")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1jib0"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.8, 0.46, 1)
+albedo_texture = SubResource("GradientTexture2D_j4lnn")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_wxwxi"]
+material = SubResource("StandardMaterial3D_1jib0")
+size = Vector2(0.018, 0.018)
+
+[node name="KumMeydani" type="Node3D" unique_id=615725495]
+
+[node name="Ortam" type="WorldEnvironment" parent="." unique_id=1264687055]
+environment = ExtResource("1_c7nl1")
+
+[node name="Gunes" type="DirectionalLight3D" parent="." unique_id=622868649]
+transform = Transform3D(-0.4103647, 0.4088386, -0.8151391, 0, 0.8938698, 0.44832653, 0.9119215, 0.18397738, -0.36681262, 0, 12, 0)
+light_color = Color(1, 0.735, 0.46, 1)
+light_energy = 3.1
+light_volumetric_fog_energy = 1.25
+light_angular_distance = 0.7
+shadow_enabled = true
+shadow_blur = 1.3
+directional_shadow_split_1 = 0.12
+directional_shadow_max_distance = 45.0
+
+[node name="Kum" type="StaticBody3D" parent="." unique_id=995573272]
+script = ExtResource("2_4r0nw")
+malzeme = ExtResource("3_d7xyv")
+
+[node name="Sinir" type="StaticBody3D" parent="." unique_id=976418962]
+
+[node name="Dogu" type="CollisionShape3D" parent="Sinir" unique_id=1757037158]
+shape = SubResource("WorldBoundaryShape3D_o1ihg")
+
+[node name="Bati" type="CollisionShape3D" parent="Sinir" unique_id=1423203168]
+shape = SubResource("WorldBoundaryShape3D_4mhv6")
+
+[node name="Guney" type="CollisionShape3D" parent="Sinir" unique_id=1929038487]
+shape = SubResource("WorldBoundaryShape3D_uwysy")
+
+[node name="Kuzey" type="CollisionShape3D" parent="Sinir" unique_id=208477742]
+shape = SubResource("WorldBoundaryShape3D_frak3")
+
+[node name="Kovan" parent="." unique_id=1246341420 instance=ExtResource("4_n6vdp")]
+transform = Transform3D(0.8290376, 0, 0.5591929, 0, 1, 0, -0.5591929, 0, 0.8290376, -41, -4, -74)
+
+[node name="Esyalar" type="Node3D" parent="." unique_id=1882877479]
+
+[node name="Para1" parent="Esyalar" unique_id=1297820798 instance=ExtResource("5_f5maf")]
+transform = Transform3D(0.775923, -0.59631264, 0.2058028, 0.09114249, 0.4287917, 0.89879405, -0.62420875, -0.6786376, 0.38705873, 4.75, 0.57446945, -4.2)
+
+[node name="Para2" parent="Esyalar" unique_id=128234558 instance=ExtResource("5_f5maf")]
+transform = Transform3D(0.32478082, 0.18194589, 0.9281235, -0.10324155, 0.98227775, -0.15643448, -0.94013757, -0.04501398, 0.33780932, 2.75, -0.2292125, -0.55)
+
+[node name="Dugme" parent="Esyalar" unique_id=2146482689 instance=ExtResource("6_qi64i")]
+transform = Transform3D(0.9297517, 0.130528, -0.34427354, 0.21056862, 0.5785326, 0.7880107, 0.30203092, -0.80514747, 0.51040655, -3, 0.23348975, -2.3)
+
+[node name="Kibrit" parent="Esyalar" unique_id=767284857 instance=ExtResource("7_mvl6f")]
+transform = Transform3D(-0.910781, 0.19029984, 0.36642045, 0.11920621, 0.97085667, -0.2079117, -0.39530727, -0.14568244, -0.90692276, 2.988571, 0.89062214, -11.167473)
+
+[node name="Arilar" type="Node3D" parent="." unique_id=2080062474]
+
+[node name="Sovalye" parent="Arilar" unique_id=1606711474 instance=ExtResource("8_5ysgq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.22, 1.2408968, -2.1)
+
+[node name="Ari1" parent="Arilar" unique_id=1406873204 instance=ExtResource("9_g5gy8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 2.25, -3.3)
+
+[node name="Ari2" parent="Arilar" unique_id=1971782032 instance=ExtResource("9_g5gy8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.75, -5.6)
+
+[node name="Ari3" parent="Arilar" unique_id=1239947844 instance=ExtResource("9_g5gy8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.55, -8.8)
+
+[node name="Ari4" parent="Arilar" unique_id=1181020184 instance=ExtResource("9_g5gy8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 4.3, -12.5)
+
+[node name="Kahraman" parent="." unique_id=756366557 instance=ExtResource("10_ca85s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, -0.076425955, 0.25)
+
+[node name="Polen" type="GPUParticles3D" parent="Kahraman" unique_id=666257533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+cast_shadow = 0
+gi_mode = 0
+amount = 260
+lifetime = 12.0
+preprocess = 12.0
+randomness = 1.0
+visibility_aabb = AABB(-12, -4, -12, 24, 10, 24)
+process_material = SubResource("ParticleProcessMaterial_kwajb")
+draw_pass_1 = SubResource("QuadMesh_wxwxi")
+
+[node name="Arayuz" type="CanvasLayer" parent="." unique_id=1142673559]
+
+[node name="Ipucu" type="Label" parent="Arayuz" unique_id=1915985214]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -120.0
+offset_bottom = -60.0
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.95, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.04, 0.12, 0.85)
+theme_override_constants/outline_size = 10
+text = "W A S D: yürü     Boşluk: zıpla     Fare: etrafa bak     Esc: fareyi bırak"
+horizontal_alignment = 1
+script = ExtResource("11_o3r4o")

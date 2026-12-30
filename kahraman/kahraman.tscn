@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kahraman/kahraman.gd" id="1"]
+[ext_resource type="Script" path="res://kahraman/beden.gd" id="2"]
+[ext_resource type="Script" path="res://kahraman/kamera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://model/kahraman.glb" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="beden_sekli"]
+radius = 0.26
+height = 1.4
+
+[sub_resource type="SphereShape3D" id="kamera_sekli"]
+radius = 0.18
+
+[sub_resource type="CameraAttributesPractical" id="mercek"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 11.0
+dof_blur_far_transition = 26.0
+dof_blur_amount = 0.05
+
+[node name="Kahraman" type="CharacterBody3D" groups=["kahraman"]]
+collision_layer = 2
+floor_max_angle = 0.87
+floor_snap_length = 0.35
+script = ExtResource("1")
+
+[node name="Sekil" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("beden_sekli")
+
+[node name="Beden" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("2")
+
+[node name="Model" parent="Beden" instance=ExtResource("4")]
+
+[node name="KameraKolu" type="Node3D" parent="." node_paths=PackedStringArray("hedef")]
+top_level = true
+script = ExtResource("3")
+hedef = NodePath("..")
+
+[node name="Kol" type="SpringArm3D" parent="KameraKolu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
+shape = SubResource("kamera_sekli")
+spring_length = 3.4
+margin = 0.05
+
+[node name="Kamera" type="Camera3D" parent="KameraKolu/Kol"]
+attributes = SubResource("mercek")
+current = true
+fov = 50.0
+far = 400.0
+
+[node name="DolguSag" type="OmniLight3D" parent="KameraKolu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, 3.1)
+light_color = Color(0.86, 0.74, 1, 1)
+light_energy = 2.3
+light_volumetric_fog_energy = 0.0
+light_specular = 0.35
+omni_range = 9.5
+
+[node name="DolguSol" type="OmniLight3D" parent="KameraKolu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, -0.1, 2.3)
+light_color = Color(1, 0.78, 0.62, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 0.0
+light_specular = 0.35
+omni_range = 7.0

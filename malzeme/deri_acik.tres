@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="1_yf6ce"]
+
+[resource]
+albedo_color = Color(0.55, 0.33, 0.18, 1)
+roughness = 0.88
+roughness_texture = ExtResource("1_yf6ce")
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true

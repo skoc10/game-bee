@@ -1,0 +1,8 @@
+# Godot'nun kendi ürettiği önbellek
+.godot/
+# Bu bilgisayara özel ayarlar
+override.cfg
+# Paketlenmiş oyun
+/cikti/
+__pycache__/
+.DS_Store
