@@ -1,0 +1,16 @@
+{
+	"kum_meydani":    {"ad": "Kum Meydanı", "alt": "Bölüm 1", "sahne": "res://dunya/kum_meydani.tscn", "aranan": ["kum", "meydan", "çöl"], "acan": "", "yer": {"mekan": "kum_meydani", "isaret": "meydan"}},
+	"kamp":           {"ad": "Kamp", "aranan": ["dikiş kutusu", "ev"], "acan": "", "yer": {"mekan": "kum_meydani", "isaret": "kamp"}},
+	"kameraman":      {"ad": "Kameraman", "aranan": ["fotoğraf makinesi", "kamera", "kayıt"], "acan": "", "yer": {"mekan": "kum_meydani", "isaret": "kameraman"}},
+	"demirci":        {"ad": "Demirci", "aranan": ["örs", "silah"], "acan": "para1", "yer": {"mekan": "kum_meydani", "isaret": "demirci"}},
+	"cicek_adam":     {"ad": "Çiçek Adam", "aranan": ["çiçek", "dükkan", "satıcı"], "acan": "para1", "yer": {"mekan": "kum_meydani", "isaret": "cicek_adam"}},
+	"magara":         {"ad": "Mağara", "alt": "Bölüm 2", "sahne": "res://dunya/magara.tscn", "aranan": ["mangal", "kömür"], "acan": "kamp1", "yer": {"mekan": "kum_meydani", "isaret": "mangal"}},
+	"yarik":          {"ad": "Yarık", "sahne": "res://dunya/yarik.tscn", "aranan": ["uçurum", "yusufçuk"], "acan": "kamp2", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},
+	"karakol":        {"ad": "Karakol", "alt": "Bölüm 3", "sahne": "res://dunya/karakol.tscn", "aranan": ["bal", "nöbet"], "acan": "yusufcuk", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},
+	"maden":          {"ad": "Maden", "alt": "Bölüm 4", "sahne": "res://dunya/maden.tscn", "aranan": ["vagon", "tünel", "hurdalık"], "acan": "karakol1", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},
+	"firtina_vadisi": {"ad": "Fırtına Vadisi", "alt": "Bölüm 5", "sahne": "res://dunya/firtina_vadisi.tscn", "aranan": ["rüzgar", "vantilatör"], "acan": "karakol2", "yer": {"mekan": "kum_meydani", "isaret": "vadi"}},
+	"vaha":           {"ad": "Kuru Vaha", "aranan": ["su", "sulama kabı"], "acan": "kamp1", "yer": {"mekan": "kum_meydani", "isaret": "vaha"}},
+	"kovan":          {"ad": "Dev Kovan", "aranan": ["kraliçe", "arı", "abla", "prenses"], "acan": "kumari", "yer": {"mekan": "kum_meydani", "isaret": "vadi"}},
+	"kovan_kapisi":   {"ad": "Kovan Kapısı", "alt": "Bölüm 6", "sahne": "res://dunya/kovan_kapisi.tscn", "gizli": true},
+	"kovan_ici":      {"ad": "Dev Kovan", "alt": "Kraliçe'nin sarayı", "sahne": "res://dunya/kovan_ici.tscn", "gizli": true}
+}

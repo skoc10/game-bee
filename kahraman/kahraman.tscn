@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://kahraman/beden.gd" id="2"]
 [ext_resource type="Script" path="res://kahraman/kamera.gd" id="3"]
 [ext_resource type="PackedScene" path="res://model/kahraman.glb" id="4"]
+[ext_resource type="Script" path="res://kahraman/gucler.gd" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="beden_sekli"]
 radius = 0.26
@@ -33,6 +34,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("2")
 
 [node name="Model" parent="Beden" instance=ExtResource("4")]
+
+[node name="Gucler" type="Node3D" parent="."]
+script = ExtResource("5")
 
 [node name="KameraKolu" type="Node3D" parent="." node_paths=PackedStringArray("hedef")]
 top_level = true

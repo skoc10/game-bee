@@ -1,0 +1,16 @@
+{
+	"para":        {"ad": "Para", "tur": "para", "renk": "ffc24a"},
+	"igne":        {"ad": "İğne", "tur": "malzeme", "renk": "dfe8f4"},
+	"balmumu":     {"ad": "Balmumu", "tur": "malzeme", "renk": "ffe08a"},
+	"komur":       {"ad": "Kömür", "tur": "malzeme", "renk": "8d86a0"},
+	"bal_kristali": {"ad": "Bal Kristali", "tur": "malzeme", "renk": "ffa92e"},
+	"demir":       {"ad": "Demir", "tur": "malzeme", "renk": "b8c0cc"},
+	"oz_para":     {"ad": "Para Özü", "tur": "malzeme", "renk": "ffd75e", "nadir": true},
+	"oz_komur":    {"ad": "Kömür Özü", "tur": "malzeme", "renk": "ff6a2a", "nadir": true},
+	"oz_demir":    {"ad": "Demir Özü", "tur": "malzeme", "renk": "c9d6e6", "nadir": true},
+	"oz_bal":      {"ad": "Bal Özü", "tur": "malzeme", "renk": "ffb52e", "nadir": true},
+	"oz_kum":      {"ad": "Kum Özü", "tur": "malzeme", "renk": "f4cfa4", "nadir": true},
+	"bopcu":       {"ad": "Bopçu", "tur": "esya", "renk": "ffd98a", "aciklama": "Kızgın mısır tanesi. G ile fırlat, \"bop\" diye patlar."},
+	"ok":          {"ad": "Ok", "tur": "esya", "renk": "e6d3b0", "aciklama": "Yay için toplu iğne ucu ok."},
+	"nektar":      {"ad": "Nektar", "tur": "esya", "renk": "ff8fb8", "aciklama": "İçince 50 can verir. Çantadan kullanılır."}
+}

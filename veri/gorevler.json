@@ -1,0 +1,30 @@
+{
+	"sira": [
+		{"kimlik": "tepe", "bolum": 1, "mekan": "kum_meydani", "metin": "Kum tepesini aş", "isaret": "tepe"},
+		{"kimlik": "ilk_ari", "bolum": 1, "mekan": "kum_meydani", "metin": "Yolunu kesen arıyı yen", "isaret": "ilk_ari"},
+		{"kimlik": "foto1", "bolum": 1, "mekan": "kum_meydani", "metin": "Eski fotoğraf makinesine git", "isaret": "kameraman"},
+		{"kimlik": "sandik1", "bolum": 1, "mekan": "kum_meydani", "metin": "Kuma gömülü sandığı aç", "isaret": "sandik1"},
+		{"kimlik": "pusu", "bolum": 1, "mekan": "kum_meydani", "metin": "Şövalye pususunu dağıt", "isaret": "pusu"},
+		{"kimlik": "para1", "bolum": 1, "mekan": "kum_meydani", "metin": "Kuma gömülü paralara bak", "isaret": "para1"},
+		{"kimlik": "kamp1", "bolum": 1, "mekan": "kum_meydani", "metin": "Kampta Demirci'yle konuş", "isaret": "demirci"},
+		{"kimlik": "mesale", "bolum": 2, "mekan": "kum_meydani", "metin": "Mangalın közünden kibritini yak", "isaret": "mangal"},
+		{"kimlik": "magara_in", "bolum": 2, "mekan": "magara", "metin": "Mağaranın dibine in", "isaret": "dip"},
+		{"kimlik": "komur", "bolum": 2, "mekan": "magara", "metin": "Kömür Arısı'nı yen", "isaret": "dip"},
+		{"kimlik": "kayma", "bolum": 2, "mekan": "magara", "metin": "Karanlıktan kaç", "isaret": "cikis"},
+		{"kimlik": "kamp2", "bolum": 2, "mekan": "kum_meydani", "metin": "Kampa dön, Çiçek Adam'la konuş", "isaret": "cicek_adam"},
+		{"kimlik": "yusufcuk", "bolum": 3, "mekan": "kum_meydani", "metin": "Yarık'ın kıyısındaki yusufçuğu kurtar", "isaret": "yusufcuk"},
+		{"kimlik": "pusula", "bolum": 3, "mekan": "kum_meydani", "metin": "Pusulayı aç ve \"karakol\" yaz", "isaret": "yusufcuk"},
+		{"kimlik": "ucus1", "bolum": 3, "mekan": "kum_meydani", "metin": "Yusufçuğa bin, Karakol'a uç", "isaret": "yusufcuk"},
+		{"kimlik": "karakol1", "bolum": 3, "mekan": "karakol", "metin": "Karakol'daki Para Arısı'nı yen", "isaret": "boss"},
+		{"kimlik": "maden", "bolum": 4, "mekan": "maden", "metin": "Maden'e uç, tünelin sonunu bul", "isaret": "vagon"},
+		{"kimlik": "vagon", "bolum": 4, "mekan": "maden", "metin": "Vagonla hurdalığa in", "isaret": "vagon"},
+		{"kimlik": "demir", "bolum": 4, "mekan": "maden", "metin": "Demir Arı'yı yen", "isaret": "boss"},
+		{"kimlik": "karakol2", "bolum": 4, "mekan": "karakol", "metin": "Karakol'un yeni nöbetçisini yen", "isaret": "boss"},
+		{"kimlik": "vadi", "bolum": 5, "mekan": "firtina_vadisi", "metin": "Fırtına Vadisi'nin rüzgârına karşı ilerle", "isaret": "fis"},
+		{"kimlik": "kumari", "bolum": 5, "mekan": "firtina_vadisi", "metin": "Vantilatörün fişini çek", "isaret": "fis"},
+		{"kimlik": "kapi", "bolum": 6, "mekan": "kovan_kapisi", "metin": "Kovan kapısındaki savaşa katıl", "isaret": "kapi"},
+		{"kimlik": "kovan", "bolum": 6, "mekan": "kovan_ici", "metin": "Kraliçe'nin odasına çık", "isaret": "taht"},
+		{"kimlik": "kralice", "bolum": 6, "mekan": "kovan_ici", "metin": "Kraliçe Arı'yı yen, ablanı kurtar", "isaret": "taht"},
+		{"kimlik": "son", "bolum": 6, "mekan": "kum_meydani", "metin": "Bahçe senin. Karakol'un nöbetçileri seni bekliyor.", "isaret": "yusufcuk"}
+	]
+}

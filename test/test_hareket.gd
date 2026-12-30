@@ -7,9 +7,10 @@ var kahraman: Kahraman
 
 func before_all() -> void:
 	sahne = (load("res://dunya/kum_meydani.tscn") as PackedScene).instantiate()
-	(sahne.find_child("KameraKolu") as KameraKolu).fareyi_yakala = false
+	KameraKolu.fareyi_yakala = false
+	Oyun.yeni_oyun()
 	add_child(sahne)
-	kahraman = sahne.find_child("Kahraman")
+	kahraman = Dovus.kahraman
 	await wait_physics_frames(30)
 
 
@@ -26,7 +27,7 @@ func after_each() -> void:
 func test_ayaklari_kuma_basar() -> void:
 	assert_true(kahraman.is_on_floor())
 	var yer := kahraman.global_position
-	assert_almost_eq(yer.y, Kum.yukseklik(yer.x, yer.z), 0.08)
+	assert_almost_eq(yer.y, Mekan.zemin_yuksekligi(yer), 0.08)
 
 
 func test_ileri_tusu_kameranin_baktigi_yone_kosturur() -> void:
@@ -48,15 +49,19 @@ func test_ziplar_ve_geri_iner() -> void:
 	assert_true(kahraman.is_on_floor())
 
 
-func test_alanin_disina_cikamaz() -> void:
-	kahraman.global_position = Vector3(Kum.OYUN_ALANI - 3.0, Kum.yukseklik(Kum.OYUN_ALANI - 3.0, 0.0) + 0.5, 0.0)
+func test_yariktan_dusen_geri_doner() -> void:
+	kahraman.global_position = Vector3(64.0, Mekan.zemin_yuksekligi(Vector3(64, 0, 20)) + 0.1, 20.0)
+	await wait_physics_frames(50)
+	var can := Oyun.can
 	Input.action_press("saga")
-	await wait_physics_frames(120)
-	assert_lt(kahraman.global_position.x, Kum.OYUN_ALANI + 0.1)
-	assert_gt(kahraman.global_position.y, -10.0)
+	await wait_physics_frames(240)
+	Input.action_release("saga")
+	assert_lt(Oyun.can, can, "düşünce can azalır")
+	assert_gt(kahraman.global_position.y, -9.0)
+	kahraman.global_position = Mekan.simdiki.zemine(Vector2(0, 56), 0.1)
 
 
 func test_kovan_ilk_bakista_solda() -> void:
-	var kamera := sahne.find_child("Kamera") as Camera3D
-	var yer := (sahne.find_child("Kovan") as Node3D).global_position
+	var kamera := sahne.find_child("Kamera", true, false) as Camera3D
+	var yer := (sahne.find_child("Kovan", true, false) as Node3D).global_position
 	assert_lt((kamera.get_parent_node_3d().global_transform.affine_inverse() * yer).x, 0.0)

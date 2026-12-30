@@ -1,0 +1,7 @@
+{
+	"kor_dalgasi": {"ad": "Kor Dalgası", "bolum": 2, "bekleme": 30, "aciklama": "Çevreni yakar ve aydınlatır.", "renk": "ff7a2e"},
+	"miknatis":    {"ad": "Para Mıknatısı", "bolum": 3, "bekleme": 30, "aciklama": "15 metredeki eşyaları sana çeker.", "renk": "ffd34f"},
+	"demir_deri":  {"ad": "Demir Deri", "bolum": 4, "bekleme": 30, "aciklama": "4 saniye hasar almazsın.", "renk": "c7d3e2"},
+	"bal_tuzagi":  {"ad": "Bal Tuzağı", "bolum": 4, "bekleme": 30, "aciklama": "Arıları yere yapıştırır.", "renk": "ffae2b"},
+	"kum_perdesi": {"ad": "Kum Perdesi", "bolum": 5, "bekleme": 30, "aciklama": "5 saniye görünmez olursun.", "renk": "f2cda2"}
+}

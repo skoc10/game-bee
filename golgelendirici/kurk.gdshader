@@ -6,11 +6,13 @@ uniform vec2 sik = vec2(150.0, 78.0);
 uniform vec3 tarak = vec3(0.0, -0.35, -0.9);
 uniform vec3 ortam : source_color = vec3(0.42, 0.33, 0.52);
 uniform float kutup = 1.0;
+instance uniform vec3 savrul = vec3(0.0);   // vuruşta ve hızlanınca tüyün yattığı yön
+instance uniform float vurus = 0.0;          // vurulunca kısa süre ağarır
 varying float h; varying vec4 vc;
 float rs(vec2 p){ p = fract(p*vec2(123.34, 345.45)); p += dot(p, p+34.345); return fract(p.x*p.y); }
 void vertex(){
 	h = float(INSTANCE_ID)/(katman-1.0); vc = COLOR;
-	vec3 yon = NORMAL + tarak*h*0.75 + vec3(sin(VERTEX.y*19.0+VERTEX.z*7.0), cos(VERTEX.x*17.0), sin(VERTEX.z*21.0+VERTEX.x*9.0))*0.16*h;
+	vec3 yon = NORMAL + tarak*h*0.75 + vec3(sin(VERTEX.y*19.0+VERTEX.z*7.0), cos(VERTEX.x*17.0), sin(VERTEX.z*21.0+VERTEX.x*9.0))*0.16*h + savrul*h*h*1.3;
 	VERTEX += normalize(yon)*uzunluk*vc.a*h;
 }
 void fragment(){
@@ -32,6 +34,6 @@ void fragment(){
 	ROUGHNESS = 0.62; SPECULAR = 0.35;
 	BACKLIGHT = renk*vec3(1.0,0.82,0.55)*0.85*h;
 	float kenar = pow(1.0-clamp(dot(NORMAL, VIEW),0.0,1.0), 2.2);
-	EMISSION = renk*ortam*(0.34+0.55*kenar)*golge;
+	EMISSION = renk*ortam*(0.34+0.55*kenar)*golge + vec3(1.0,0.86,0.62)*vurus*vurus*1.4;
 	AO = golge;
 }

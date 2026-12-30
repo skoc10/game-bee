@@ -20,6 +20,18 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.055, 0.02, 0.1, 1)
 boot_splash/show_image=false
 
+[autoload]
+
+Oyun="*res://cekirdek/oyun.gd"
+Ayarlar="*res://cekirdek/ayarlar.gd"
+Dovus="*res://cekirdek/dovus.gd"
+Efekt="*res://cekirdek/efekt.gd"
+Ses="*res://cekirdek/ses.gd"
+Sinema="*res://cekirdek/sinema.gd"
+Ekran="*res://arayuz/ekran.gd"
+Gecis="*res://cekirdek/gecis.gd"
+Odul="*res://cekirdek/odul.gd"
+
 [display]
 
 window/size/viewport_width=1920

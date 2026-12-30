@@ -1,0 +1,14 @@
+{
+	"esya": {"bopcu": 0.40, "malzeme": 0.25, "ok": 0.20, "nektar": 0.15},
+	"adet": {"bopcu": 2, "malzeme": 5, "ok": 10, "nektar": 2},
+	"malzeme": {"1": ["igne", "balmumu"], "2": ["komur", "balmumu"], "3": ["bal_kristali", "igne"], "4": ["demir", "komur"], "5": ["demir", "balmumu"], "6": ["bal_kristali", "demir"]},
+	"para": {"1": 15, "2": 20, "3": 25, "4": 30, "5": 35, "6": 40},
+	"altin": {
+		"can":    {"ad": "Bal Peteği Madalyonu", "aciklama": "En çok can 25 arttı."},
+		"kanat":  {"ad": "İpek Kanat", "aciklama": "Süzülme süresi 1,5 saniye uzadı."},
+		"kibrit": {"ad": "Uzun Kibrit", "aciklama": "Meşale 60 saniye daha uzun yanar."},
+		"guc":    {"ad": "Cam Bilye", "aciklama": "Özel güçler 8 saniye daha çabuk dolar."},
+		"hasar":  {"ad": "Bileği Taşı", "aciklama": "Bütün silahların hasarı yüzde 10 arttı."},
+		"hiz":    {"ad": "Yaylı Çizme", "aciklama": "Yüzde 10 daha hızlı koşarsın."}
+	}
+}

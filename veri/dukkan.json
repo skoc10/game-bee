@@ -1,0 +1,6 @@
+{
+	"bopcu":  {"ad": "Bopçu", "fiyat": 15, "adet": 1},
+	"ok":     {"ad": "On ok", "fiyat": 10, "adet": 10},
+	"nektar": {"ad": "Nektar", "fiyat": 12, "adet": 1},
+	"yay":    {"ad": "Yay", "fiyat": 90, "adet": 1, "bolum": 2, "tek": true}
+}

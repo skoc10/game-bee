@@ -1,0 +1,9 @@
+{
+	"para_arisi":  {"ad": "Para Arısı", "unvan": "Kumun altındaki servet", "can": 3000, "kacis": 0.5, "hasar": 20, "deneyim": 80, "para": 40},
+	"para_arisi_son": {"ad": "Para Arısı", "unvan": "Son hesaplaşma", "can": 2400, "hasar": 32, "deneyim": 260, "para": 200, "oz": "oz_para", "guc": "miknatis"},
+	"komur_arisi": {"ad": "Kömür Arısı", "unvan": "Karanlığın koru", "can": 1600, "hasar": 25, "deneyim": 180, "para": 60, "oz": "oz_komur", "guc": "kor_dalgasi"},
+	"demir_arisi": {"ad": "Demir Arı", "unvan": "Hurdalığın bekçisi", "can": 3200, "hasar": 38, "deneyim": 340, "para": 100, "oz": "oz_demir", "guc": "demir_deri"},
+	"bal_arisi":   {"ad": "Bal Arısı", "unvan": "Karakol'un yeni nöbetçisi", "can": 2800, "hasar": 34, "deneyim": 300, "para": 120, "oz": "oz_bal", "guc": "bal_tuzagi"},
+	"kum_arisi":   {"ad": "Kum Arısı", "unvan": "Fırtınanın içindeki", "can": 4200, "hasar": 42, "deneyim": 420, "para": 120, "oz": "oz_kum", "guc": "kum_perdesi"},
+	"kralice":     {"ad": "Kraliçe Arı", "unvan": "Dev Kovan'ın hükümdarı", "can": 7500, "hasar": 48, "deneyim": 0, "para": 0}
+}

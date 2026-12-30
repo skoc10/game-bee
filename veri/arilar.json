@@ -1,0 +1,8 @@
+{
+	"normal":        {"ad": "Normal Arı", "betik": "ari", "model": "ari", "olcek": 0.86, "yaricap": 0.55, "can": 30, "hasar": 8, "deneyim": 10, "para": 2, "dusen": {"igne": 0.5, "balmumu": 0.5}},
+	"igneci":        {"ad": "İğneci Arı", "betik": "igneci", "model": "igneci", "olcek": 0.80, "yaricap": 0.50, "can": 22, "hasar": 9, "deneyim": 14, "para": 3, "dusen": {"igne": 1.0}},
+	"akinci":        {"ad": "Akıncı Arı", "betik": "akinci", "model": "akinci", "olcek": 0.82, "yaricap": 0.60, "can": 25, "hasar": 10, "deneyim": 12, "para": 3, "dusen": {"igne": 0.5, "balmumu": 0.3}},
+	"tombul":        {"ad": "Tombul Arı", "betik": "tombul", "model": "tombul", "olcek": 1.0, "yaricap": 0.85, "can": 90, "hasar": 18, "deneyim": 25, "para": 6, "dusen": {"balmumu": 2.0}},
+	"sovalye_mizrak": {"ad": "Şövalye Arı", "betik": "sovalye", "model": "sovalye_ari", "olcek": 1.05, "yaricap": 0.65, "can": 70, "hasar": 20, "deneyim": 40, "para": 10, "dusen": {"demir": 0.5, "igne": 0.5}},
+	"sovalye_kilic": {"ad": "Kılıçlı Şövalye", "betik": "sovalye", "model": "sovalye_kilic", "olcek": 1.05, "yaricap": 0.65, "can": 80, "hasar": 16, "deneyim": 35, "para": 10, "dusen": {"demir": 0.5}}
+}

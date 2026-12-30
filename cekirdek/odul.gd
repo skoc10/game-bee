@@ -1,0 +1,94 @@
+extends Node
+## Bütün ödül anları: yeni eşya, yeni silah, seviye atlama, boss gücü, lisans damgası.
+## Aynı tür sahne üçüncü seferden sonra kısalır.
+
+var _gosterilen := {}
+var _isik: OmniLight3D
+
+
+func _ready() -> void:
+	Oyun.seviye_atladi.connect(seviye)
+
+
+## Kahraman eşyayı başının üstüne kaldırır, kamera önüne geçer, adı yazar.
+func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2.4) -> void:
+	var k := Dovus.kahraman
+	if not is_instance_valid(k):
+		return
+	var kez: int = _gosterilen.get(ust, 0)
+	_gosterilen[ust] = kez + 1
+	if kez >= 2:
+		sure = minf(sure, 1.4)
+	Sinema.basla()
+	var g := k.global_position
+	var on := k.yon
+	k.beden.duygu = "mutlu"
+	k.beden.oynat("goster")
+	var esya := Ganimet.model(model)
+	esya.scale = Vector3.ONE * _sigdir(esya)
+	var tasiyici := Node3D.new()
+	tasiyici.add_child(esya)
+	Mekan.ekle(tasiyici, g + Vector3.UP * 1.72 + on * 0.10)
+	_isik = Mekan.simdiki.isik(g + Vector3.UP * 2.3 + on * 0.5, renk, 3.2, 5.0)
+	Ses.cal("odul")
+	Efekt.sac("yildiz", g + Vector3.UP * 1.7, 14, Vector3.UP, 2.6, 1.0, 1.2, 0.2)
+	Ekran.baslik(ust, alt, sure)
+	Sinema.kamera(g + on * 2.5 + on.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.0, g + Vector3.UP * 1.25, 42.0)
+	var t := 0.0
+	Sinema.kamera(g + on * 2.0 - on.cross(Vector3.UP) * 0.5 + Vector3.UP * 1.25, g + Vector3.UP * 1.32, 38.0, sure + 0.4)
+	while t < sure and not Sinema.atla:
+		t += get_process_delta_time()
+		tasiyici.rotation.y += get_process_delta_time() * 2.0
+		if randf() < 0.15:
+			Efekt.sac("zerre", tasiyici.global_position, 1, Vector3.UP, 0.8, 1.0, 1.0, 0.35)
+		await get_tree().process_frame
+	tasiyici.queue_free()
+	_isik.queue_free()
+	k.beden.birak()
+	await Sinema.bitir(0.5)
+
+
+## Modelin en büyük kenarını yarım metreye getiren ölçek.
+func _sigdir(n: Node3D) -> float:
+	var en := 0.05
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var k := m.get_aabb().size
+		en = maxf(en, maxf(k.x, maxf(k.y, k.z)) * m.scale.x)
+	return clampf(0.62 / en, 0.2, 4.0)
+
+
+## Seviye atlama oyunu durdurmaz: altın halka, ışık ve yazı.
+func seviye(yeni: int) -> void:
+	var k := Dovus.kahraman
+	if not is_instance_valid(k):
+		return
+	Ses.cal("seviye")
+	Ekran.baslik("Seviye %d" % yeni, "Can +%d     Hasar +%%%d" % [Oyun.denge().can.artis, int(Oyun.denge().seviye_hasari * 100)], 1.5)
+	var isik: IsikPatlamasi = Mekan.ekle(IsikPatlamasi.new(), k.global_position + Vector3.UP * 1.2)
+	isik.basla(Color(1.0, 0.82, 0.4), 6.0, 9.0, 1.4)
+	if k.durum == Kahraman.Durum.SERBEST:
+		k.beden.oynat("sevin")
+	for i in 26:
+		var y := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 26.0)
+		Efekt.sac("yildiz", k.global_position + y * 0.7 + Vector3.UP * 0.1, 2, Vector3.UP + y * 0.35, 4.2, 0.15, 1.0)
+	Efekt.sac("zerre", k.global_position + Vector3.UP * 0.6, 50, Vector3.UP, 5.0, 0.8, 1.3, 0.5)
+
+
+## Bölüm bitince lisansa vurulan damga.
+func damga(no: int, ad: String) -> void:
+	Oyun.damga = maxi(Oyun.damga, no)
+	Oyun.degisti.emit()
+	Sinema.basla()
+	var kart := Lisans.new()
+	kart.damgalanacak = no
+	Ekran.add_child(kart)
+	kart.gir()
+	await Sinema.bekle(0.9)
+	kart.damgala()
+	Ses.cal("damga")
+	Efekt.sars(0.35)
+	Ekran.parla(Color(1.0, 0.8, 0.5), 0.35, 0.4)
+	await Sinema.bekle(2.0)
+	await kart.cik()
+	await Sinema.bitir(0.3)
+	Ekran.baslik("Bölüm %d bitti" % no, ad, 2.0)

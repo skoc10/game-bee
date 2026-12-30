@@ -1,0 +1,5 @@
+{
+	"geyik":    {"ad": "Geyik böceği", "lakap": "Kıskaç", "aciklama": "Vurduğun arıyı ısırıp 1,5 saniye tutar."},
+	"ates":     {"ad": "Ateş böceği", "lakap": "Pırıltı", "aciklama": "10 metreyi aydınlatır, gizli sandıkları parlatır."},
+	"yusufcuk": {"ad": "Yusufçuk", "lakap": "Rüzgâr", "aciklama": "Sırtına binip Yarık'ın karşısına uçarsın."}
+}

@@ -1,78 +1,118 @@
 class_name Ari
-extends Node3D
-## Havada asılı duran arı. Kanat çırpar, salınır ve kahramana döner; fazla yaklaşılırsa geri süzülür.
-## Dövüşmeyi Aşama 1'de öğrenecek.
+extends Dusman
+## Normal arı: kahramanın çevresinde döner, sırası gelince geri çekilip iğnesiyle dalar, sonra soluklanır.
 
-const CIRPMA := 17.0           ## saniyedeki kanat çırpışı
-const IZ_SAYDAMLIGI := [0.13, 0.07]
+var hazirlik := 0.75              ## saldırıdan önceki uyarı süresi
+var atilma := 12.5                ## dalış hızı
+var atilma_suresi := 0.52
+var soluklanma := 1.15
+var uzaklik := 4.4                ## dönerken kahramana uzaklığı
+var bekleme := Vector2(1.4, 3.2)  ## iki saldırı arası
 
-@export var cekinme := 2.4     ## kahramana en fazla bu kadar yaklaşır
-@export var donme_hizi := 3.0
-@export var burun := 0.16      ## öne eğikliği
-
-var _yuva: Vector3
-var _hiz := Vector3.ZERO
-var _zaman := 0.0
-var _kanatlar := []            # her biri: [düğüm, taraf, gecikme]
-var _bacaklar: Array[Node3D] = []
-var _kahraman: Node3D
-
-@onready var _bas: Node3D = find_child("kurk_bas")
-@onready var _karin: Node3D = find_child("kurk_karin")
+var _aci := randf() * TAU
+var _taraf := 1.0 if randf() < 0.5 else -1.0
+var _sira := 0.0
+var _yon := Vector3.FORWARD
+var _degdi := false
+var _vizilti: AudioStreamPlayer3D
 
 
-func _ready() -> void:
-	_yuva = global_position
-	_zaman = _yuva.x * 1.7 + _yuva.z * 0.9     # arılar aynı anda sallanmasın
-	_kahraman = get_tree().get_first_node_in_group("kahraman")
-	rotation = Vector3(burun, atan2(_bakis().x, _bakis().z), 0.0)
-	for kanat: MeshInstance3D in find_children("kanat_*", "MeshInstance3D", true, false):
-		var taraf := 1.0 if String(kanat.name).ends_with("sol") else -1.0
-		_kanatlar.append([kanat, taraf, 0.0])
-		# hızlı kanadın bulanıklığı: arkasından gelen iki soluk kopya
-		for i in IZ_SAYDAMLIGI.size():
-			var iz: MeshInstance3D = kanat.duplicate()
-			var zar: ShaderMaterial = kanat.mesh.surface_get_material(0).duplicate()
-			zar.set_shader_parameter("saydam", IZ_SAYDAMLIGI[i])
-			zar.set_shader_parameter("damar_renk", Color(0.75, 0.60, 0.42))
-			iz.material_override = zar
-			iz.transparency = 0.30 + 0.25 * i
-			kanat.get_parent().add_child(iz)
-			_kanatlar.append([iz, taraf, 0.010 * (i + 1)])
-	for bacak: Node3D in find_children("bacak_*", "Node3D", true, false):
-		_bacaklar.append(bacak)
+func _kur() -> void:
+	_sira = randf_range(0.4, bekleme.y)
+	_vizilti = Ses.dongu(self, "vizilti", -9.0, 4.0)
 
 
-func _physics_process(dt: float) -> void:
-	_zaman += dt
-	var hedef := _yuva + Vector3(sin(_zaman * 0.9) * 0.14, sin(_zaman * 1.7) * 0.10, cos(_zaman * 0.7) * 0.12)
-	var bakis := _bakis()
-	var yatay := Vector3(-bakis.x, 0.0, -bakis.z)
-	if yatay.length() < cekinme:
-		hedef += (yatay.normalized() if yatay.length() > 0.05 else Vector3.BACK) * (cekinme - yatay.length()) * 2.0 + Vector3.UP * 0.4
-	_hiz += ((hedef - global_position) * 9.0 - _hiz * 4.2) * dt
-	global_position += _hiz * dt
-	global_position.y = maxf(global_position.y, Kum.yukseklik(global_position.x, global_position.z) + 1.0)
-
-	rotation.y = rotate_toward(rotation.y, atan2(bakis.x, bakis.z), donme_hizi * dt)
-	var yerel_hiz := global_basis.inverse() * _hiz
-	rotation.x = lerpf(rotation.x, burun + clampf(yerel_hiz.z * 0.10, -0.3, 0.3), 5.0 * dt)
-	rotation.z = lerpf(rotation.z, clampf(-yerel_hiz.x * 0.14, -0.4, 0.4) + sin(_zaman * 1.3) * 0.05, 5.0 * dt)
-	_sallan()
-
-
-## Arının kahramana bakış vektörü. Sahnede kahraman yoksa ileri bakar.
-func _bakis() -> Vector3:
-	if _kahraman == null:
-		return Vector3.BACK * 100.0
-	return _kahraman.global_position + Vector3.UP * 0.9 - global_position
+func _davran(dt: float) -> void:
+	var hedef := _hedef_nokta()
+	if _vizilti:
+		_vizilti.pitch_scale = lerpf(_vizilti.pitch_scale, 1.55 if durum == Durum.HAZIRLANIR else 1.0 + velocity.length() * 0.03, 6.0 * dt)
+	govde.genlik = 0.55
+	match durum:
+		Durum.BEKLER:
+			_bekle(dt, hedef)
+		Durum.DOLANIR:
+			_dolan(dt, hedef)
+		Durum.HAZIRLANIR:
+			_hazirlan(dt, hedef)
+		Durum.SALDIRIR:
+			_saldir(dt)
+		Durum.TOPARLANIR:
+			_toparlan(dt, hedef)
+		_:
+			velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-4.0 * dt))
 
 
-func _sallan() -> void:
-	for k: Array in _kanatlar:
-		var aci := 0.12 + 0.55 * sin(TAU * CIRPMA * (_zaman - k[2]))
-		(k[0] as Node3D).rotation = Vector3(0.0, 0.0, k[1] * aci)
-	_bas.rotation = Vector3(sin(_zaman * 1.9) * 0.05, sin(_zaman * 1.1) * 0.12, 0.0)
-	_karin.rotation.x = sin(_zaman * 2.3) * 0.07 - 0.03
-	for i in _bacaklar.size():
-		_bacaklar[i].rotation.x = sin(_zaman * 2.1 + i * 1.3) * 0.09
+func _bekle(dt: float, hedef: Vector3) -> void:
+	_suzul(yuva + Vector3(sin(ani * 0.9), sin(ani * 1.7) * 0.6, cos(ani * 0.7)) * 0.25, 2.0, dt)
+	_don(global_position + Vector3(sin(ani * 0.4 + _aci), 0.0, cos(ani * 0.4 + _aci)), 1.2, dt)
+	if is_instance_valid(kahraman) and not Dovus.dur and global_position.distance_to(hedef) < 8.5 and kahraman.vurulabilir():
+		uyandir()
+
+
+func _dolan(dt: float, hedef: Vector3) -> void:
+	_duruslari_sifirla()
+	_aci += _taraf * dt * 0.62
+	var yer := hedef + Vector3(cos(_aci), 0.0, sin(_aci)) * uzaklik
+	yer.y = hedef.y + 0.75 + 0.45 * sin(ani * 1.3 + _aci)
+	_suzul(yer, 5.2, dt, 3.6)
+	_don(hedef, 4.0, dt)
+	if is_on_wall():
+		_taraf = -_taraf
+	_sira -= dt
+	if _sira <= 0.0 and _uzaklik() < uzaklik + 2.5 and _saldirabilir() and Dovus.sira_al(self):
+		gec(Durum.HAZIRLANIR)
+		_uyar(global_position + Vector3.UP * 0.3 + ileri() * 0.5)
+
+
+func _saldirabilir() -> bool:
+	return _kor <= 0.0 and is_instance_valid(kahraman) and kahraman.vurulabilir()
+
+
+func _hazirlan(dt: float, hedef: Vector3) -> void:
+	var u := clampf(ani / (hazirlik * _uyari_carpani()), 0.0, 1.0)
+	govde.parlama = smoothstep(0.0, 0.5, u) * (0.75 + 0.25 * sin(ani * 30.0))
+	govde.egim = lerpf(0.16, -0.75, smoothstep(0.0, 0.7, u))
+	govde.karin = 0.9 * smoothstep(0.1, 0.8, u)
+	govde.bacak = 0.5 * u
+	var geri := (global_position - hedef) * Vector3(1, 0, 1)
+	_suzul(hedef + geri.normalized() * 3.6 + Vector3.UP * (0.6 + 0.5 * u), 4.0, dt)
+	_don(hedef, 7.0, dt)
+	if u >= 1.0:
+		var ongoru := kahraman.velocity * 0.16 if is_instance_valid(kahraman) else Vector3.ZERO
+		_yon = (hedef + ongoru * Vector3(1, 0, 1) - Vector3.UP * 0.15 - global_position).normalized()
+		_degdi = false
+		gec(Durum.SALDIRIR)
+		Ses.cal("dalis_ari", global_position)
+
+
+func _saldir(_dt: float) -> void:
+	govde.egim = -0.55
+	govde.karin = 1.35
+	govde.parlama = 0.6
+	velocity = _yon * atilma * (1.0 if ani < atilma_suresi * 0.7 else 0.55)
+	rotation.y = atan2(_yon.x, _yon.z)
+	if not _degdi and Dovus.kahramana_vur(Hasar.yeni(hasar, "sokma", _yon, 6.0), global_position + _yon * 0.3, yaricap + 0.05):
+		_degdi = true
+		velocity = Vector3.ZERO
+		gec(Durum.TOPARLANIR)
+	elif ani >= atilma_suresi or (is_on_wall() and ani > 0.1):
+		gec(Durum.TOPARLANIR)
+
+
+func _toparlan(dt: float, hedef: Vector3) -> void:
+	govde.parlama = 0.0
+	_duruslari_sifirla()
+	govde.genlik = 0.35
+	velocity = velocity.lerp(Vector3(0.0, (hedef.y + 0.15 - global_position.y) * 1.5, 0.0) + _ayrik() * 0.5, 1.0 - exp(-3.2 * dt))
+	_don(hedef, 2.0, dt)
+	if ani >= soluklanma:
+		_sira = randf_range(bekleme.x, bekleme.y)
+		_aci = atan2(global_position.z - hedef.z, global_position.x - hedef.x)
+		gec(Durum.DOLANIR)
+
+
+func _duruslari_sifirla() -> void:
+	govde.egim = 0.16
+	govde.karin = 0.0
+	govde.bacak = 0.0
+	govde.parlama = move_toward(govde.parlama, 0.0, 0.1)

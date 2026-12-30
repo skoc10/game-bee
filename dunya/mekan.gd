@@ -1,0 +1,265 @@
+class_name Mekan
+extends Node3D
+## Bütün mekânların ortak yanı: zemin, eşya yerleştirme, girişler, karşılaşmalar ve görev işaretleri.
+## Her mekân bunu genişletip _kur() içinde kendini döşer.
+
+static var simdiki: Mekan
+static var menu := false              ## ana menü arkasında duruyorsa kahraman ve arılar gelmez
+
+var kimlik := ""                      ## veri/mekanlar.json'daki adı
+var arazi: Arazi
+var kum := true                       ## ayak izi ve kum tozu çıksın mı
+var alt := -60.0                      ## bundan aşağı düşen kahraman geri gelir
+var isaretler := {}                   ## ad -> yer: görevlerin ve pusulanın gösterdiği noktalar
+var girisler := {"Baslangic": [Vector3.ZERO, 0.0]}   ## ad -> [yer, bakış yönü (derece)]
+var yol: Array[Vector3] = []          ## girişten sona ana yol; iç mekânlarda pusula ve bot bunu izler
+var kahraman: Kahraman
+
+static var _sekiller := {}            # model adı -> çarpışma şekli
+
+
+func _enter_tree() -> void:
+	simdiki = self
+
+
+func _exit_tree() -> void:
+	if simdiki == self:
+		simdiki = null
+
+
+func _ready() -> void:
+	_kur()
+	if menu:
+		return
+	kahraman = (load("res://kahraman/kahraman.tscn") as PackedScene).instantiate()
+	var g: Array = girisler.get(Gecis.giris, girisler.get("Baslangic"))
+	kahraman.position = zemine(g[0], 0.05)
+	kahraman.rotation.y = deg_to_rad(g[1])
+	add_child(kahraman)
+	Pet.cagir(kahraman)
+	_basla()
+
+
+## Mekânın döşenmesi.
+func _kur() -> void:
+	pass
+
+
+## Kahraman geldikten sonra: karşılaşmalar, görevler, açılış sahneleri.
+func _basla() -> void:
+	pass
+
+
+# --- her yerden sorulanlar -------------------------------------------------
+
+## Düğümü bulunulan mekâna koyar.
+static func ekle(dugum: Node3D, yer: Vector3) -> Variant:
+	dugum.position = yer
+	simdiki.add_child(dugum)
+	return dugum
+
+
+static func kumlu() -> bool:
+	return simdiki != null and simdiki.kum
+
+
+static func alt_sinir() -> float:
+	return simdiki.alt if simdiki else -100.0
+
+
+## Verilen noktanın altındaki zeminin yüksekliği.
+static func zemin_yuksekligi(yer: Vector3) -> float:
+	if simdiki == null:
+		return 0.0
+	if simdiki.arazi:
+		return simdiki.arazi.yukseklik(yer.x, yer.z)
+	var c := simdiki.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(yer + Vector3.UP * 0.6, yer + Vector3.DOWN * 24.0, 1))
+	return c.position.y if not c.is_empty() else yer.y - 24.0
+
+
+## Görevin (ya da pusulada aranan yerin) işaretine giderken varılacak ilk nokta.
+func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
+	if isaret == "":
+		var g := Oyun.hedef()
+		isaret = g.isaret if g.mekan == kimlik else "cikis"
+	if not isaretler.has(isaret):
+		return Vector3.INF
+	var son: Vector3 = isaretler[isaret]
+	if yol.is_empty():
+		return son
+	var i := _yoldaki_yeri(yer)
+	var j := _yoldaki_yeri(son)
+	if absf(i - j) < 1.0:
+		return son
+	return yol[clampi(floori(i) + 1 if j > i else ceili(i) - 1, 0, yol.size() - 1)]
+
+
+## Noktanın yol üzerindeki yeri: 2.5, ikinci ile üçüncü noktanın ortası demektir.
+func _yoldaki_yeri(yer: Vector3) -> float:
+	var en_iyi := INF
+	var sonuc := 0.0
+	for i in yol.size() - 1:
+		var ara := yol[i + 1] - yol[i]
+		var u := clampf((yer - yol[i]).dot(ara) / ara.length_squared(), 0.0, 1.0)
+		var uzak := (yol[i] + ara * u).distance_squared_to(yer)
+		if uzak < en_iyi:
+			en_iyi = uzak
+			sonuc = i + u
+	return sonuc
+
+
+# --- döşeme ----------------------------------------------------------------
+
+func arazi_kur(orta: Vector2, yari: float, bicim: Callable, malzeme: Material, ufuk := 260.0) -> void:
+	arazi = Arazi.new()
+	arazi.name = "Kum"
+	arazi.orta = orta
+	arazi.yari = yari
+	arazi.ufuk = ufuk
+	arazi.bicim = bicim
+	arazi.malzeme = malzeme
+	add_child(arazi)
+	arazi.kur()
+
+
+## (x, z) ya da (x, _, z) noktasını zemine oturtur.
+func zemine(yer: Variant, ustu := 0.0) -> Vector3:
+	var x: float = yer.x
+	var z: float = yer.y if yer is Vector2 else yer.z
+	return Vector3(x, (arazi.yukseklik(x, z) if arazi else (yer.y if yer is Vector3 else 0.0)) + ustu, z)
+
+
+## Modeli yerleştirir. don derece, gomme kuma gömülme payıdır. carpisma: "ag", "kabuk" ya da "yok".
+func koy(model: String, yer: Variant, don := Vector3.ZERO, olcek := 1.0, ustu := 0.0, carpisma := "ag", ust: Node = null) -> Node3D:
+	var n: Node3D = (load("res://model/%s.glb" % model) as PackedScene).instantiate()
+	n.name = model.capitalize().replace(" ", "")
+	n.position = zemine(yer, ustu)
+	n.rotation_degrees = don
+	n.scale = Vector3.ONE * olcek
+	(ust if ust else self).add_child(n, true)
+	if carpisma != "yok":
+		carpisma_ekle(n, model, carpisma)
+	return n
+
+
+static func carpisma_ekle(n: Node3D, model: String, tur := "ag") -> StaticBody3D:
+	var govde := StaticBody3D.new()
+	n.add_child(govde)
+	var i := 0
+	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var anahtar := "%s/%s/%s" % [model, g.name, tur]
+		if not _sekiller.has(anahtar):
+			_sekiller[anahtar] = g.mesh.create_trimesh_shape() if tur == "ag" else g.mesh.create_convex_shape(true, true)
+		var s := CollisionShape3D.new()
+		s.shape = _sekiller[anahtar]
+		govde.add_child(s)
+		s.global_transform = g.global_transform
+		i += 1
+	return govde
+
+
+## Görünmez duvar kutusu.
+func duvar(yer: Vector3, boy: Vector3, don := 0.0) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	var s := CollisionShape3D.new()
+	var k := BoxShape3D.new()
+	k.size = boy
+	s.shape = k
+	b.add_child(s)
+	b.position = yer
+	b.rotation_degrees.y = don
+	add_child(b)
+	return b
+
+
+func isaretle(ad: String, yer: Vector3) -> void:
+	isaretler[ad] = yer
+
+
+func giris(ad: String, yer: Vector3, yon := 0.0) -> void:
+	girisler[ad] = [yer, yon]
+
+
+## Kahraman içine girince bir kez iş yapan alan.
+func bolge(yer: Vector3, yaricap: float, is_: Callable, bir_kez := true) -> Area3D:
+	var a := Area3D.new()
+	a.collision_layer = 0
+	a.collision_mask = 2
+	var s := CollisionShape3D.new()
+	var k := SphereShape3D.new()
+	k.radius = yaricap
+	s.shape = k
+	a.add_child(s)
+	a.position = yer
+	add_child(a)
+	a.body_entered.connect(func(_b: Node3D) -> void:
+		if bir_kez:
+			a.queue_free()
+		is_.call())
+	return a
+
+
+## Başka bir mekâna açılan kapı. Kilitliyse nedenini söyler.
+func kapi(yer: Vector3, metin: String, hedef: String, isaret := "Baslangic", acik := Callable(), mesafe := 3.4) -> Etkilesim:
+	var e := Etkilesim.new()
+	e.metin = metin
+	e.mesafe = mesafe
+	e.position = yer
+	add_child(e)
+	e.etkilesildi.connect(func(_k: Kahraman) -> void:
+		var neden: String = acik.call() if acik.is_valid() else ""
+		if neden != "":
+			Ekran.bildir(neden, Tema.KIRMIZI)
+		else:
+			Gecis.git(hedef, isaret))
+	return e
+
+
+## Bir öbek düşman. liste: [[tür, x, z], ...]
+func bulusma(olay: String, yer: Vector3, yaricap: float, dalgalar: Array, kapali := false) -> Bulusma:
+	var b := Bulusma.new()
+	b.olay = olay
+	b.yaricap = yaricap
+	b.dalgalar = dalgalar
+	b.kapali = kapali
+	b.position = yer
+	add_child(b)
+	return b
+
+
+func gunes(yon: Vector3, renk: Color, enerji: float, golge_uzakligi := 45.0) -> DirectionalLight3D:
+	var g := DirectionalLight3D.new()
+	g.name = "Gunes"
+	add_child(g)
+	g.look_at_from_position(yon.normalized() * 20.0, Vector3.ZERO)
+	g.light_color = renk
+	g.light_energy = enerji
+	g.light_volumetric_fog_energy = 1.25
+	g.light_angular_distance = 0.7
+	g.shadow_enabled = true
+	g.shadow_blur = 1.3
+	g.directional_shadow_split_1 = 0.12
+	g.directional_shadow_max_distance = golge_uzakligi
+	return g
+
+
+func ortam(dosya: String) -> Environment:
+	var w := WorldEnvironment.new()
+	w.name = "Ortam"
+	w.environment = (load(dosya) as Environment).duplicate()
+	add_child(w)
+	return w.environment
+
+
+func isik(yer: Vector3, renk: Color, enerji := 2.0, menzil := 8.0, golge := false, ust: Node = null) -> OmniLight3D:
+	var o := OmniLight3D.new()
+	o.position = yer
+	o.light_color = renk
+	o.light_energy = enerji
+	o.omni_range = menzil
+	o.shadow_enabled = golge
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 38.0
+	o.distance_fade_length = 10.0
+	(ust if ust else self).add_child(o)
+	return o

@@ -9,6 +9,11 @@ extends Node
 ## serit=ilk,aralik,n   n görüntüyü tek resimde yan yana dizer (sutun=4 en=480)
 ## kamera=x,y,z         kahramanın bedenine göre duran ikinci bir kamera (fov=34, bak=yükseklik ya da düğüm adı)
 ## olcum=saniye         bu süre boyunca kare hızını ölçüp yazar
+## giris=Ad             mekânın hangi girişinden başlanacağı;  isinla=x,z  kahramanı oraya koyar
+## hareket=ad:an,...    o anda kahramanın bedenine kahraman/hareketler.gd'deki hareketi yaptırır
+## bot=1                kahramanı arac/bot.gd oynatır
+## gorev=ad             ilerlemeyi o göreve gelmiş gibi hazırlar
+## oyun={"seviye":5}    ilerlemeyi değiştirir (cekirdek/oyun.gd'deki alanlar)
 
 const BOYUT := Vector2i(1920, 1080)
 
@@ -25,11 +30,22 @@ func _ready() -> void:
 	var pencere := get_window()
 	pencere.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	pencere.content_scale_size = BOYUT
+	KameraKolu.fareyi_yakala = false
+	if _arg.has("gorev"):
+		Bot.hazirla(Oyun, _arg.gorev)
+	Oyun.yukle_durum(JSON.parse_string(_arg.get("oyun", "{}")))
+	Oyun.can = float(_arg.get("can", Oyun.en_cok_can()))
+	Gecis.giris = _arg.get("giris", "Baslangic")
 	_oyun = (load(_arg.get("sahne", ProjectSettings.get_setting("application/run/main_scene"))) as PackedScene).instantiate()
-	var kol := _oyun.find_child("KameraKolu")
-	if kol:
-		kol.set("fareyi_yakala", false)
 	add_child(_oyun)
+	if _arg.has("bot"):
+		add_child(Bot.new())
+	var kol := _oyun.find_child("KameraKolu", true, false)
+	if _arg.has("isinla"):
+		var p := String(_arg["isinla"]).split_floats(",")
+		var k: Kahraman = Dovus.kahraman
+		k.global_position = Vector3(p[0], (p[2] if p.size() > 2 else Mekan.zemin_yuksekligi(Vector3(p[0], 0, p[1])) + 0.05), p[1])
+		k.reset_physics_interpolation()
 	if kol and _arg.has("yon"):
 		kol.set("yon", deg_to_rad(float(_arg["yon"])))
 	if kol and _arg.has("egim"):
@@ -64,12 +80,15 @@ func _process(dt: float) -> void:
 				Input.action_press(ad)
 			else:
 				Input.action_release(ad)
+	for h: String in String(_arg.get("hareket", "")).split(",", false):
+		if _zaman >= float(h.get_slice(":", 1)) and _zaman - dt < float(h.get_slice(":", 1)):
+			(_oyun.find_child("Beden", true, false) as Beden).oynat(h.get_slice(":", 0))
 	if _kamera:
-		var beden: Node3D = _oyun.find_child("Beden")
+		var beden: Node3D = _oyun.find_child("Beden", true, false)
 		var yer := beden.get_global_transform_interpolated()
 		var k := String(_arg["kamera"]).split_floats(",")
 		var bak: String = _arg.get("bak", "0.75")
-		var hedef := yer.origin + Vector3.UP * float(bak) if bak.is_valid_float() else (_oyun.find_child(bak) as Node3D).get_global_transform_interpolated().origin
+		var hedef := yer.origin + Vector3.UP * float(bak) if bak.is_valid_float() else (_oyun.find_child(bak, true, false) as Node3D).get_global_transform_interpolated().origin
 		_kamera.look_at_from_position(yer.origin + yer.basis * Vector3(k[0], k[1], k[2]), hedef)
 
 
