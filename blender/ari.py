@@ -195,6 +195,21 @@ def ceviz(bas, karin):
     ust(birlestir("dugme", d), karin)
 
 
+def kubbeli_somun(bas, karin):
+    """Madenci arının kubbeli somundan kaskı, alın lambası ve önündeki matkap ucu."""
+    don = Matrix.Translation((0, -.405, .125)) @ Matrix.Rotation(math.radians(13), 4, "X"); l = []
+    l.append(donustur(egri("somun", altigen(.355), [daire(.245, 40, ters=True)], kalin=.15, pah=.018, mat="pas_sari", pahcoz=2), don @ Matrix.Translation((0, 0, .06))))
+    l.append(donustur(boru("kubbe", [(0, 0, .12 + .235 * math.sin(b)) for b in [math.pi * .5 * i / 16 for i in range(17)]], [.285 * math.cos(math.pi * .5 * i / 16) + .003 for i in range(17)], 40, "pas_sari", yukari=(0, 1, 0), kapak=False), don))
+    l.append(donustur(boru("sira", [(.292 * math.cos(a), .292 * math.sin(a), .135) for a in [2 * math.pi * i / 48 for i in range(49)]], [.022] * 49, 8, "pirinc"), don))
+    for s, _ in YANLAR: l.append(boru(f"kayis{s}", catmull([(s * .27, -.40, .12), (s * .285, -.42, -.05), (s * .19, -.47, -.20), (0, -.50, -.255)], 18), [(.020, .008)] * 19, 8, "deri", yukari=(0, 1, 0)))
+    lamba = don @ Matrix.Translation((0, -.215, .285)) @ Matrix.Rotation(math.radians(-6), 4, "X")
+    l.append(donustur(boru("lamba", [(0, y, 0) for y in (.09, .06, -.06, -.10, -.085)], [.05, .085, .105, .11, .09], 26, "pirinc", yukari=(0, 0, 1)), lamba)); l.append(donustur(elips("isik", (0, -.088, 0), (.090, .030, .090), 22, 12, "isik_sari"), lamba))
+    bagla(birlestir("bas_kask", l), BOYUN, bas)
+    M = Vector((0, -.66, .135)); m = [boru("yuva", [M + Vector((0, y, 0)) for y in (.06, .03, -.05, -.07)], [.10, .125, .125, .10], 24, "demir_dovme", yukari=(0, 0, 1)),
+        boru("uc", [M + Vector((0, -.06 - .60 * i / 40, 0)) for i in range(41)], [(.092 if i < 24 else .092 * (1 - (i - 24) / 16.4)) + .003 for i in range(41)], 26, "celik", yukari=(0, 0, 1), sekil=lambda t, a: 1 - .34 * max(0, math.sin(2 * a - t * 24)) ** 1.5)]
+    bagla(birlestir("matkap", m), M, bas)
+
+
 if __name__ == "__main__":
     cikis = sys.argv[sys.argv.index("--") + 1]
     ari("ari.glb")
@@ -203,3 +218,4 @@ if __name__ == "__main__":
     ari("igneci.glb", igne_yastigi, altin=(1.0, .50, .06), krem=(1.0, .74, .34), koyu=(.10, .016, .020), sis=.78, boy=1.10, halka=7, polen=False)
     ari("akinci.glb", pilot, altin=(.96, .60, .16), krem=(.96, .84, .60), koyu=(.030, .040, .075), sis=.86, boy=1.06, kanat_boyu=1.16, antenli=False, polen=False)
     ari("tombul.glb", ceviz, altin=(1.0, .66, .16), krem=(1.0, .90, .62), koyu=(.10, .050, .025), sis=1.62, boy=.98, gogus_olcek=(1.18, 1.06, 1.14), kanat_boyu=.90, bacak_boyu=1.10, antenli=False)
+    ari("madenci.glb", kubbeli_somun, altin=(.86, .50, .14), krem=(.95, .76, .46), koyu=(.075, .050, .040), sis=1.12, boy=.92, gogus_olcek=(1.06, 1.0, 1.05), kanat_boyu=.95, antenli=False, polen=False)

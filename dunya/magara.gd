@@ -6,7 +6,6 @@ const DIP := Vector3(6.0, -24.0, -122.0)
 const MANTAR := Color(0.20, 0.95, 0.82)
 const KOR := Color(1.0, 0.42, 0.12)
 
-var _rota: Rota
 var _r := RandomNumberGenerator.new()
 var _kayma: Kayma
 var _kizak: Node3D
@@ -23,7 +22,6 @@ func _kur() -> void:
 	alt = -125.0
 	ic_kur("magara")
 	ic_kur("magara_kayma", false)
-	_rota = Rota.kur(yol)
 	giris("Baslangic", Vector3(0, 0, 5.6))
 	isaretle("dip", zemine(DIP))
 	isaretle("cikis", zemine(Vector3(14.4, -24, -138.5)))
@@ -34,15 +32,6 @@ func _kur() -> void:
 	_sandiklari_kur()
 	_ucurumu_kur()
 	_dibi_kur()
-
-
-## Kabuğun duvar dibinde bir nokta: yolun s metresinde, sağda (1) ya da solda (-1), duvardan pay kadar içeride.
-func kenar(s: float, taraf: float, pay := 0.7) -> Vector3:
-	var yan := _rota.yan(s) * taraf
-	var p := _rota.yer(s) + Vector3.UP
-	var c := kabuga(p, yan)
-	var n: Vector3 = c.position if not c.is_empty() else p + yan * 3.0
-	return zemine(n - yan * pay - Vector3.UP)
 
 
 ## Ağızdan giren akşam güneşi, devrik mangaldan dökülen kömürler ve bir fotoğraf makinesi.
@@ -77,20 +66,13 @@ func _mantarlari_ek() -> void:
 	while s < 158.0:
 		var p := kenar(s, taraf, 0.75)
 		var m := koy("mantar_%d" % _r.randi_range(1, 2), p, Vector3(_r.randf_range(-6, 6), _r.randf_range(0, 360), 0), _r.randf_range(0.7, 1.35), -0.06, "kabuk")
-		_uzakta_gizle(m, 46.0)
-		isik(p + Vector3.UP * 1.3 - _rota.yan(s) * taraf * 0.5, MANTAR, 1.5, 6.5)
-		var k := duvara("mantar_%d" % _r.randi_range(1, 2), _rota.yer(s + 2.0) + Vector3.UP * _r.randf_range(1.6, 2.6), _rota.yan(s) * -taraf + Vector3.UP * 0.1, _r.randf_range(0.35, 0.6), 0.05)
+		uzakta_gizle(m, 46.0)
+		isik(p + Vector3.UP * 1.3 - rota.yan(s) * taraf * 0.5, MANTAR, 1.5, 6.5)
+		var k := duvara("mantar_%d" % _r.randi_range(1, 2), rota.yer(s + 2.0) + Vector3.UP * _r.randf_range(1.6, 2.6), rota.yan(s) * -taraf + Vector3.UP * 0.1, _r.randf_range(0.35, 0.6), 0.05)
 		if k:
-			_uzakta_gizle(k, 34.0)
+			uzakta_gizle(k, 34.0)
 		s += _r.randf_range(8.0, 12.0)
 		taraf = -taraf
-
-
-func _uzakta_gizle(n: Node3D, uzak: float) -> void:
-	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
-		g.visibility_range_end = uzak
-		g.visibility_range_end_margin = 4.0
-		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 ## Çökerken mağaraya karışmış bahçe eşyaları ve tavandan sarkan kökler.
@@ -108,7 +90,7 @@ func _esyalari_sac() -> void:
 	koy("atac", kenar(136.0, 1.0, 1.2), Vector3(70, 40, 0), 0.9, 0.3)
 	koy("ampul", Vector3(-6.4, -22.0, -110.0), Vector3(70, 20, 0), 0.8, 1.0)
 	for k: Array in [[34.0, 0.4, 0.6], [52.0, -0.5, 0.7], [70.0, 0.3, 0.8], [98.0, -0.3, 0.6], [116.0, 0.4, 0.8], [140.0, -0.4, 0.6], [165.0, 0.3, 0.8]]:
-		duvara("kok", _rota.yer(k[0]) + Vector3.UP * 2.2, Vector3(k[1], 1.0, k[1] * 0.4), k[2] * 0.7, 0.6)
+		duvara("kok", rota.yer(k[0]) + Vector3.UP * 2.2, Vector3(k[1], 1.0, k[1] * 0.4), k[2] * 0.7, 0.6)
 
 
 ## Kibriti tazeleyen közler ve odaları aydınlatan mumlar.

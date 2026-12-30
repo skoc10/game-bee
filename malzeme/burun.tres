@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.93, 0.46, 0.47, 1)
+roughness = 0.34
+rim_enabled = true
+rim = 0.5
+rim_tint = 0.6
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.4

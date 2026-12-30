@@ -31,6 +31,7 @@ var gorunmez := 0.0                   ## Kum Perdesi'nin kalan süresi
 var demir := 0.0                      ## Demir Deri'nin kalan süresi
 var nisanda := false
 var binek: Node3D
+var binek_durusu := "otur"            ## binekteki hareketi; vagonda boştur, ayakta durur
 var mesale: Mesale                    ## elde yanan kibrit; yoksa null
 
 var _istek := {}                      # tuş -> hatırlanan süre
@@ -646,13 +647,17 @@ func bin(b: Node3D) -> void:
 	_yakindaki = null
 	Ekran.gostergeler.istem = ""
 	_gec(Durum.BINEK)
-	beden.oynat("otur")
+	beden.birak()
+	if binek_durusu != "":
+		beden.oynat(binek_durusu)
 	$Sekil.set_deferred("disabled", true)
 	silahi_tak()
 
 
 func in_() -> void:
 	binek = null
+	binek_durusu = "otur"
+	kamera.hiz_acisi = 5.0
 	$Sekil.set_deferred("disabled", false)
 	beden.birak()
 	_gec(Durum.SERBEST)
@@ -685,9 +690,9 @@ func _binekte(dt: float) -> void:
 						Efekt.dondur(0.05)
 						Efekt.sars(0.2)
 						Ses.cal("vurus", h.yer)
-	if not beden.oynuyor():
-		beden.oynat("otur")
-	beden.savasta = false
+	if not beden.oynuyor() and binek_durusu != "":
+		beden.oynat(binek_durusu)
+	beden.savasta = binek_durusu == ""
 	beden.guncelle(dt, Vector3.ZERO, true)
 
 

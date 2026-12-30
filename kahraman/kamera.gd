@@ -13,6 +13,7 @@ var yon := 0.0                        ## yatay bakış yönü; 0 iken -Z'ye baka
 var egim := -0.10
 var uzaklik := 3.4                    ## mekân ya da boss değiştirebilir
 var binek_uzakligi := 7.2             ## sürüş kendi uzaklığını verir
+var hiz_acisi := 5.0                  ## hızlanınca görüş bu kadar genişler (derece)
 
 var _hiz_payi := 0.0
 var _omuz := 0.0
@@ -71,7 +72,7 @@ func _process(dt: float) -> void:
 	_kamera.rotation = titrek
 	var hiz := Vector2(hedef.velocity.x, hedef.velocity.z).length() if hedef is CharacterBody3D else 0.0
 	_hiz_payi = lerpf(_hiz_payi, clampf(hiz / 5.4, 0.0, 1.6), 1.0 - exp(-4.0 * dt))
-	_kamera.fov = lerpf(_aci + 5.0 * _hiz_payi, 38.0, _omuz)
+	_kamera.fov = lerpf(_aci + hiz_acisi * _hiz_payi, 38.0, _omuz)
 
 
 ## Ekranın ortasındaki noktanın dünyadaki yeri; yolda bir arı varsa orası.

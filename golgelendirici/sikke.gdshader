@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 // Madeni para: yüzünde petek kabartması, kenarında tırtık. UV yüzde 0..1, kenarda y > 1.5'tir.
 uniform vec3 renk : source_color = vec3(1.0, 0.60, 0.19);
+uniform float metal = 0.95;
+uniform float isilti = 0.10;      // karanlıkta da seçilsin
 uniform sampler2D gurultu : repeat_enable, filter_linear_mipmap;
 varying vec3 p0;
 float petek(vec2 p){
@@ -18,6 +20,6 @@ void fragment(){
 		vec2 p = UV*2.0-1.0; float e = 0.012; float h = yuk(p); float uz = clamp(1.0-fwidth(p.x)*14.0, 0.0, 1.0);
 		NORMAL = normalize(NORMAL - (TANGENT*(yuk(p+vec2(e,0.0))-h) + BINORMAL*(yuk(p+vec2(0.0,e))-h))*2.4*uz); c = mix(0.62, 1.05, h);
 	}
-	ALBEDO = mix(renk, vec3(0.36,0.17,0.06), smoothstep(0.50,0.72,n)*0.55)*mix(0.85,1.1,n2)*c; METALLIC = 0.95; ROUGHNESS = 0.20+0.30*n2*n+0.15*(1.0-c);
-	EMISSION = renk * 0.10 * c;      // karanlıkta da seçilsin
+	ALBEDO = mix(renk, vec3(0.36,0.17,0.06), smoothstep(0.50,0.72,n)*0.55)*mix(0.85,1.1,n2)*c; METALLIC = metal; ROUGHNESS = 0.20+0.30*n2*n+0.15*(1.0-c);
+	EMISSION = renk * isilti * c;
 }

@@ -13,6 +13,7 @@ var alt := -60.0                      ## bundan aşağı düşen kahraman geri g
 var isaretler := {}                   ## ad -> yer: görevlerin ve pusulanın gösterdiği noktalar
 var girisler := {"Baslangic": [Vector3.ZERO, 0.0]}   ## ad -> [yer, bakış yönü (derece)]
 var yol: Array[Vector3] = []          ## girişten sona ana yol; iç mekânlarda pusula ve bot bunu izler
+var rota: Rota                        ## iç mekânın ana yolu, başından uzaklıkla okunur
 var kahraman: Kahraman
 var hava: Environment                 ## mekânın ışığı ve sisi
 var varis_kaydi := true               ## gelince yeri sessizce kaydedilsin mi
@@ -191,6 +192,7 @@ func ic_kur(ad: String, yol_olsun := true) -> Node3D:
 	if yol_olsun:
 		for p: Array in Veri.al("ic_mekanlar")[ad].yollar[0]:
 			yol.append(Vector3(p[0], p[1], p[2]))
+		rota = Rota.kur(yol)
 	return n
 
 
@@ -217,6 +219,32 @@ func duvara(model: String, bas: Vector3, yon: Vector3, olcek := 1.0, gomme := 0.
 	n.transform = Transform3D(Basis.looking_at(-dik.cross(on).cross(dik).normalized(), dik).scaled(Vector3.ONE * olcek), c.position - dik * gomme)
 	add_child(n)
 	return n
+
+
+## İç mekânda duvar dibinde bir nokta: ana yolun s metresinde, sağda (1) ya da solda (-1), duvardan pay kadar içeride.
+func kenar(s: float, taraf: float, pay := 0.7) -> Vector3:
+	var yan := rota.yan(s) * taraf
+	var p := rota.yer(s) + Vector3.UP
+	var c := kabuga(p, yan)
+	var n: Vector3 = c.position if not c.is_empty() else p + yan * 3.0
+	return zemine(n - yan * pay - Vector3.UP)
+
+
+## Modelin eski adlı malzemesini yenisiyle değiştirir (malzeme/ klasöründeki adlar).
+static func malzeme_degis(n: Node3D, eski: String, yeni: String) -> void:
+	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in g.mesh.get_surface_count():
+			var m := g.mesh.surface_get_material(i)
+			if m and m.resource_path.ends_with("/%s.tres" % eski):
+				g.set_surface_override_material(i, load("res://malzeme/%s.tres" % yeni))
+
+
+## Bu kadar uzaktan sonra çizilmez; küçük süsler için.
+static func uzakta_gizle(n: Node3D, uzak: float) -> void:
+	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+		g.visibility_range_end = uzak
+		g.visibility_range_end_margin = 4.0
+		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 ## Düşünce ya da değince canı biraz götürüp kahramanı son bastığı yere döndüren kutu: kor çukuru, uçurum.

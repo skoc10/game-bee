@@ -8,7 +8,7 @@ extends EditorScenePostImport
 ## Hazır modeller (model/hazir/) kendi malzemeleriyle gelir. Hepsi hareketli sayılır: dolaylı ışığı (SDFGI)
 ## yalnızca Mekan.koy() ile yere konanlar yansıtır, hareket eden bir model orada iz bırakırdı.
 
-const TUYLU := ["kurk", "karin", "polen"]
+const TUYLU := ["kurk", "kurk_dev", "karin", "polen"]
 
 
 func _post_import(sahne: Node) -> Object:

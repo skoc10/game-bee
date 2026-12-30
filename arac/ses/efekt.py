@@ -446,6 +446,42 @@ def vantilator(i):
     n = int(3 * SR); t = np.arange(n) / SR; return .7 * dongu(3, lambda f: tepe(f, 150, 1.0) + .3 * tepe(f, 900, .8)) * (.45 + .55 * (.5 + .5 * np.sin(2 * np.pi * 5 * t)) ** 2) + .22 * sum(np.sin(2 * np.pi * 50 * k * t) / k for k in (1, 2, 3, 4, 6))
 
 
+@ses("matkap", .55, 0, True)
+def matkap(i):
+    n = int(1.5 * SR); t = np.arange(n) / SR; c = sum(np.sin(2 * np.pi * 140 * k * t + k * k) / k ** .9 for k in range(1, 26)) * (1 + .5 * np.sin(2 * np.pi * 28 * t))
+    return .5 * np.tanh(c) + .5 * dongu(1.5, lambda f: tepe(f, 2600, .7)) * (.6 + .4 * np.sin(2 * np.pi * 56 * t))
+
+
+@ses("miknatis", .6, 0, True)
+def miknatis(i):
+    n = int(2 * SR); t = np.arange(n) / SR; return sum(np.sin(2 * np.pi * 50 * k * t) * a for k, a in ((1, 1), (2, .8), (3, .35), (4, .5), (6, .25), (9, .14))) * (1 + .35 * np.sin(2 * np.pi * 3 * t)) + .12 * dongu(2, lambda f: tepe(f, 3400, .5)) * (.5 + .5 * np.sin(2 * np.pi * 3 * t)) ** 2
+
+
+@ses("horultu", .6, 0, True)
+def horultu(i):
+    """Derinden gelen horultu: soluk alırken tıkırdar, verirken ıslık çalar."""
+    s = 4.0; c = np.zeros(int(s * SR)); a = 1.5; t = T(a); z = np.sin(np.pi * np.clip(t / a, 0, 1)) ** .8
+    koy(c, .05, suz(gurultu(a), 70, 420) * z * (.25 + .75 * np.maximum(0, np.sin(2 * np.pi * 21 * t)) ** 2), 1.0); koy(c, .05, np.tanh(3 * np.sin(2 * np.pi * 42 * t)) * z * .35 * np.maximum(0, np.sin(2 * np.pi * 21 * t)))
+    b = 1.6; t = T(b); z = np.sin(np.pi * np.clip(t / b, 0, 1)); koy(c, 2.0, suz(gurultu(b), 250, 900) * z * .30 + .05 * np.sin(2 * np.pi * np.cumsum(430 + 60 * np.sin(np.pi * t / b)) / SR) * z); return c
+
+
+@ses("kostebek", .95)
+def kostebek(i):
+    """Dev köstebeğin homurtusu: kalın bir gümbürtüyle başlar, burnundan bir ciyaklamayla biter."""
+    s = 1.9; t = T(s); f = 62 + 26 * np.exp(-((t - .5) / .35) ** 2) - 12 * t / s; z = egri(s, (0, 0), (.10, .9), (.7, 1), (1.3, .6), (s, 0)); a = agizdan(s, f, "o", (300, 600, 2000), .10, z, .7)
+    c = np.tanh(2.0 * a / np.abs(a).max()) + .5 * suz(gurultu(s), 60, 500) * z; b = .55; u = T(b); g = 520 + 260 * np.sin(np.pi * u / b); koy(c, 1.05, agizdan(b, g, "i", None, .05, egri(b, (0, 0), (.05, 1), (.3, .7), (b, 0)), .3), .30); return c
+
+
+@ses("kokla", .5, 2)
+def kokla(i): return suz(gurultu(.16), 500, 3800) * egri(.16, (0, 0), (.05, 1), (.11, .8), (.16, 0)) * (1 + .5 * np.sin(2 * np.pi * (60 + 12 * i) * T(.16)))
+
+
+@ses("hapsuruk", .95)
+def hapsuruk(i):
+    c = np.zeros(int(1.5 * SR)); koy(c, 0, suz(gurultu(.32), 400, 3000) * egri(.32, (0, 0), (.26, 1), (.32, 0)), .5); s = 1.0; t = T(s)
+    koy(c, .34, np.tanh(3 * (suz(gurultu(s), 300, 7000) * son(s, 7) + .8 * gum(s, 190, 60, 9, 6)))); koy(c, .36, agizdan(.4, 170 * np.exp(-T(.4) * 1.6), "u", (300, 1400, 2600), .1), .5); return c
+
+
 @ses("ray", .55, 0, True)
 def ray(i):
     c = .55 * dongu(2.0, lambda f: tepe(f, 130, .9) + .25 * tepe(f, 1300, .8))

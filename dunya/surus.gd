@@ -104,6 +104,8 @@ func carpti(_e: Dictionary) -> void:
 func para_koy(ps: float, px: float, py := 0.0) -> void:
 	var m := Ganimet.model("para")
 	m.scale = Vector3.ONE * 1.7
+	for g: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		g.material_override = load("res://malzeme/sikke_isil.tres")      # hızla geçerken uzaktan seçilsin
 	add_child(m)
 	m.global_position = rota.nokta(ps, px, py + taban(px) + 0.7)
 	m.rotation.y = rota.cerceve(ps).get_euler().y
