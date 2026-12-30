@@ -6,5 +6,6 @@
 	"sovalye_mizrak": {"ad": "Şövalye Arı", "betik": "sovalye", "model": "sovalye_ari", "olcek": 1.05, "yaricap": 0.65, "can": 70, "hasar": 20, "deneyim": 40, "para": 10, "dusen": {"demir": 0.5, "igne": 0.5}},
 	"sovalye_kilic": {"ad": "Kılıçlı Şövalye", "betik": "sovalye", "model": "sovalye_kilic", "olcek": 1.05, "yaricap": 0.65, "can": 80, "hasar": 16, "deneyim": 35, "para": 10, "dusen": {"demir": 0.5}},
 	"madenci":       {"ad": "Madenci Arı", "betik": "madenci", "model": "madenci", "olcek": 0.92, "yaricap": 0.62, "can": 55, "hasar": 14, "deneyim": 22, "para": 6, "dusen": {"demir": 0.8, "komur": 0.4}},
+	"parasutcu":     {"ad": "Paraşütçü Arı", "betik": "parasutcu", "model": "parasutcu", "olcek": 0.84, "yaricap": 0.55, "can": 36, "hasar": 11, "deneyim": 16, "para": 5, "dusen": {"igne": 0.5, "balmumu": 0.5}},
 	"bal_yavru":     {"ad": "Bal Parçası", "betik": "ari", "model": "bal_arisi", "olcek": 1.15, "yaricap": 0.55, "can": 42, "hasar": 9, "deneyim": 5, "para": 1, "dusen": {"balmumu": 0.4}}
 }

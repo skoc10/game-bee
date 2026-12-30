@@ -9,6 +9,7 @@ static var menu := false              ## ana menü arkasında duruyorsa kahraman
 var kimlik := ""                      ## veri/mekanlar.json'daki adı
 var arazi: Arazi
 var kum := true                       ## ayak izi ve kum tozu çıksın mı
+var tasli := false                    ## arazinin üstünde kaya da var: basılan yer ışınla bulunur
 var alt := -60.0                      ## bundan aşağı düşen kahraman geri gelir
 var isaretler := {}                   ## ad -> yer: görevlerin ve pusulanın gösterdiği noktalar
 var girisler := {"Baslangic": [Vector3.ZERO, 0.0]}   ## ad -> [yer, bakış yönü (derece)]
@@ -86,9 +87,11 @@ static func alt_sinir() -> float:
 static func zemin_yuksekligi(yer: Vector3) -> float:
 	if simdiki == null:
 		return 0.0
-	if simdiki.arazi:
+	if simdiki.arazi and not simdiki.tasli:
 		return simdiki.arazi.yukseklik(yer.x, yer.z)
 	var c := simdiki.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(yer + Vector3.UP * 0.6, yer + Vector3.DOWN * 24.0, 1))
+	if c.is_empty() and simdiki.arazi:
+		return simdiki.arazi.yukseklik(yer.x, yer.z)
 	if c.is_empty():      # fizik daha hazır değilse ya da nokta kabuğun içinde kaldıysa
 		c = simdiki.kabuga(yer + Vector3.UP * 1.2, Vector3.DOWN)
 	return c.position.y if not c.is_empty() else yer.y - 24.0
@@ -115,7 +118,10 @@ func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
 	var j := _yoldaki_yeri(son)
 	if absf(i - j) < 1.0:
 		return son
-	return yol[clampi(floori(i) + 1 if j > i else ceili(i) - 1, 0, yol.size() - 1)]
+	var k := clampi(floori(i) + 1 if j > i else ceili(i) - 1, 0, yol.size() - 1)
+	if Vector2(yol[k].x - yer.x, yol[k].z - yer.z).length() < 1.2:      # varılmış sayılır, bir sonrakine
+		k = clampi(k + (1 if j > i else -1), 0, yol.size() - 1)
+	return yol[k]
 
 
 ## Sıradaki görevin bu mekândaki işareti; görev başka yerdeyse oraya giden kapının işareti.
@@ -156,11 +162,13 @@ func _yoldaki_yeri(yer: Vector3) -> float:
 
 # --- döşeme ----------------------------------------------------------------
 
-func arazi_kur(orta: Vector2, yari: float, bicim: Callable, malzeme: Material, ufuk := 260.0) -> void:
+## yari_z verilirse alan z boyunca uzun bir dikdörtgendir.
+func arazi_kur(orta: Vector2, yari: float, bicim: Callable, malzeme: Material, ufuk := 260.0, yari_z := 0.0) -> void:
 	arazi = Arazi.new()
 	arazi.name = "Kum"
 	arazi.orta = orta
 	arazi.yari = yari
+	arazi.yari_z = yari_z
 	arazi.ufuk = ufuk
 	arazi.bicim = bicim
 	arazi.malzeme = malzeme
@@ -319,6 +327,11 @@ static func carpisma_ekle(n: Node3D, model: String, tur := "ag") -> StaticBody3D
 		s.global_transform = g.global_transform
 		i += 1
 	return govde
+
+
+## carpisma_ekle ile kurulmuş bir parçanın şekli.
+static func carpisma_sekli(model: String, parca: String, tur := "ag") -> Shape3D:
+	return _sekiller.get("%s/%s/%s" % [model, parca, tur])
 
 
 ## Görünmez duvar kutusu.
@@ -495,7 +508,12 @@ func bulusma(olay: String, yer: Vector3, yaricap: float, dalgalar: Array, kapali
 	return b
 
 
-func gunes(yon: Vector3, renk: Color, enerji: float, golge_uzakligi := 45.0) -> DirectionalLight3D:
+## gokte ise gökyüzündeki güneş de oraya taşınır.
+func gunes(yon: Vector3, renk: Color, enerji: float, golge_uzakligi := 45.0, gokte := false) -> DirectionalLight3D:
+	if gokte and hava and hava.sky:
+		hava.sky = hava.sky.duplicate()
+		hava.sky.sky_material = hava.sky.sky_material.duplicate()
+		(hava.sky.sky_material as ShaderMaterial).set_shader_parameter("gunes", yon.normalized())
 	var g := DirectionalLight3D.new()
 	g.name = "Gunes"
 	add_child(g)

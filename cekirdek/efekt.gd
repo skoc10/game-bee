@@ -12,6 +12,7 @@ const TURLER := {
 	"duman":    {"adet": 400, "omur": 1.8, "boy": 0.55, "renk": ["4a405000", "4a4050a0", "38304000"], "cekim": 0.9, "sonum": 2.2, "egri": [0.4, 1.0, 1.8], "doku": "bulut", "isikli": true},
 	"kor":      {"adet": 700, "omur": 1.4, "boy": 0.045, "renk": ["ffe6a8", "ff8a2c", "c8280000"], "cekim": 1.6, "sonum": 1.2, "egri": [1.0, 0.8, 0.0], "doku": "nokta", "parlak": 6.0},
 	"bal":      {"adet": 400, "omur": 0.9, "boy": 0.075, "renk": ["ffc648", "f79a14", "e07c0000"], "cekim": -11.0, "sonum": 0.4, "egri": [1.0, 1.0, 0.6], "doku": "nokta", "parlak": 1.5},
+	"su":       {"adet": 500, "omur": 0.8, "boy": 0.05, "renk": ["eafcff", "bfeaf6", "9adcf000"], "cekim": -11.0, "sonum": 0.5, "egri": [1.0, 1.0, 0.5], "doku": "nokta", "isikli": true},
 	"yildiz":   {"adet": 400, "omur": 1.2, "boy": 0.11, "renk": ["ffffff", "ffe08a", "ffb84a00"], "cekim": -1.5, "sonum": 2.0, "egri": [0.3, 1.0, 0.0], "doku": "yildiz", "parlak": 3.5},
 	"tuy":      {"adet": 300, "omur": 1.6, "boy": 0.05, "renk": ["ffcf6e", "e9a53c", "d9922c00"], "cekim": -0.8, "sonum": 3.0, "egri": [1.0, 1.0, 0.5], "doku": "nokta", "uzun": 2.6},
 	"misir":    {"adet": 260, "omur": 1.5, "boy": 0.17, "renk": ["fffbe9", "fff2cc", "ffe9b8"], "cekim": -10.0, "sonum": 0.5, "egri": [0.4, 1.0, 0.0], "doku": "misir", "isikli": true},
@@ -172,6 +173,11 @@ func _sac(tur: String) -> GPUParticles3D:
 
 
 # --- kodla çizilen küçük dokular -------------------------------------------
+
+## Parçacık dokusu: "nokta", "bulut", "yildiz" ya da "misir".
+func doku(ad: String) -> Texture2D:
+	return _dokular[ad]
+
 
 func _doku(boy: int, piksel: Callable) -> ImageTexture:
 	var r := Image.create(boy, boy, false, Image.FORMAT_RGBA8)

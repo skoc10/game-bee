@@ -6,7 +6,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://arac/bot.tscn -- bas=tepe bit=pusu sinir=300
 ##
 ## bas, bit    veri/gorevler.json'daki görev adları;  sinir  bu kadar oyun saniyesi içinde bitmezse başarısız olur
-## iz=3        her 3 saniyede bir kahramanın yerini yazar
+## iz=3        her 3 saniyede bir kahramanın yerini yazar;  yara=1  alınan her yarayı ve boss'un o anki işini yazar
 ## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
 
 const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar", "pusula"]
@@ -33,6 +33,7 @@ var _rastgele := RandomNumberGenerator.new()
 var _deneme := 0
 var _aranan := {}                    ## eşya -> ona gitmek için geçen süre
 var _kullanilan := {}                ## etkileşim -> kullanıldığı an; hemen yeniden kullanmasın
+var _son_can := 0
 
 
 func _ready() -> void:
@@ -124,6 +125,11 @@ func _physics_process(dt: float) -> void:
 		var k := Dovus.kahraman
 		print("%6.1f  yer %s  durum %d  can %d  savaş %s  yakın %s  hedef %s" % [sure, k.global_position.snapped(Vector3.ONE * 0.1), k.durum, Oyun.can, Dovus.savas_var(),
 			k._yakindaki.etkilesim_metni() if k._yakindaki else "-", _hedef(k).snapped(Vector3.ONE * 0.1)])
+	if arg.has("yara"):
+		if Oyun.can < _son_can:
+			var b: Variant = Ekran.gostergeler.boss
+			print("%6.1f  yara %d -> %d  boss %s" % [sure, Oyun.can - _son_can, Oyun.can, "%s/%d can %.0f evre %d uzak %.1f" % [b.saldiri, b.durum, b.can, b.evre, b.global_position.distance_to(Dovus.kahraman.global_position)] if is_instance_valid(b) else "-"])
+		_son_can = Oyun.can
 	if Oyun.gecti(String(arg.get("bit", "kralice"))) and not Sinema.acik and not Gecis.gecerken:
 		_bitir(true)
 	elif sure > float(arg.get("sinir", "300")) or sure - _gorev_ani > float(arg.get("gorev_siniri", "150")):

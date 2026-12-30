@@ -180,7 +180,10 @@ func _cicekle_konus() -> void:
 	else:
 		_m.kahraman.don(cicek.global_position)
 		cicek.sevin()
-		Ses.mirilda("cicek_adam", "Buyur bakalım")
+		if Oyun.oldu("vaha") and not Oyun.oldu("cicek_vaha"):
+			await _vaha_sevinci()
+		else:
+			Ses.mirilda("cicek_adam", "Buyur bakalım")
 	var p := Ekran.ac_pencere("res://arayuz/dukkan.gd")
 	await Ekran.pencere_kapandi
 	if is_instance_valid(p) and p.get("alinan") == "yay":
@@ -200,6 +203,23 @@ func _cicek_tanisma() -> void:
 	cicek.duygu = "mutlu"
 	await Sinema.konus("cicek_adam", "Bir misafir! Kökleri olmayan bir misafir! Ne güzel, yürüyerek geliyorlar.")
 	await Sinema.konus("cicek_adam", "Bopçu, ok, nektar... Paran varsa hepsi senindir. Prenses bizi hep sulardı, onu geri getir.")
+	cicek.duygu = "saskin"
+	await Sinema.konus("cicek_adam", "O gideli arılar vahanın suyunu da kesti. Meydanın batısında, sulama kabının orada.")
+	cicek.duygu = "sakin"
+	await Sinema.bitir(0.5)
+
+
+## Vaha uyandıktan sonraki ilk karşılaşma.
+func _vaha_sevinci() -> void:
+	Oyun.isaretle("cicek_vaha")
+	var c := cicek.global_position
+	Sinema.basla()
+	_cek(c, _m.zemine(c + Vector3(2.0, 0, 0.4)), 1.1, 0.8)
+	await _karsisina(c, Vector3(2.0, 0, 0.4))
+	cicek.sevin()
+	cicek.duygu = "mutlu"
+	await Sinema.konus("cicek_adam", "Köklerimde hissettim! Su geri geldi! Sen yaptın, değil mi?")
+	await Sinema.konus("cicek_adam", "Bundan sonra sana her şey yüzde yirmi ucuz. Bu bir çiçek sözüdür.")
 	cicek.duygu = "sakin"
 	await Sinema.bitir(0.5)
 

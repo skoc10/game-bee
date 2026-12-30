@@ -27,12 +27,13 @@ func _init(serit: MeshInstance3D, boy: float, faz: float) -> void:
 
 
 ## govde: kahramanın yeri ve yönü; atkının bedenin içinden geçmemesi için kullanılır.
-func ilerlet(dt: float, govde: Transform3D) -> void:
+## ek: mekânın o andaki rüzgârı.
+func ilerlet(dt: float, govde: Transform3D, ek := Vector3.ZERO) -> void:
 	_zaman += dt
 	var kok := _serit.global_transform
 	if _yer.is_empty() or _yer[0].distance_to(kok.origin) > 2.0:
 		_bastan(kok)
-	var esinti := RUZGAR * (0.75 + 0.45 * sin(_zaman * 1.3 + _faz) + 0.25 * sin(_zaman * 3.7 + _faz * 2.0))
+	var esinti := RUZGAR * (0.75 + 0.45 * sin(_zaman * 1.3 + _faz) + 0.25 * sin(_zaman * 3.7 + _faz * 2.0)) + ek
 	for i in range(1, NOKTA):
 		var hiz := (_yer[i] - _onceki[i]) / dt
 		var titrek := Vector3(sin(_zaman * 5.1 + i * 0.9 + _faz), sin(_zaman * 6.7 - i * 1.1), cos(_zaman * 4.3 + i * 0.7)) * 2.6

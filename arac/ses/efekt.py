@@ -503,3 +503,27 @@ def kum_alti(i): return dongu(3.0, lambda f: tepe(f, 95, .6) + .45 * tepe(f, 700
 @ses("kanat_buyuk", .5, 0, True)
 def kanat_buyuk(i):
     n = int(2 * SR); t = np.arange(n) / SR; return dongu(2, lambda f: tepe(f, 330, .9) + .3 * tepe(f, 1700, .7)) * (.25 + .75 * np.abs(np.sin(np.pi * 26 * t)) ** 1.4) + .25 * dongu(2, lambda f: sum(np.exp(-.5 * ((f - 52 * k) / 1.5) ** 2) / k for k in range(1, 8)))
+
+
+# --- Fırtına Vadisi
+
+@ses("islik", .55)
+def islik(i):
+    s = 2.0; t = T(s); z = egri(s, (0, 0), (.5, .35), (1.45, 1), (s, 0)); c = np.zeros(len(t))
+    for f0, f1, g, faz in ((620, 1500, 1.0, 0), (910, 2050, .5, 1.7), (430, 960, .6, 3.1)):      # dar boğazlardan geçen rüzgârın ıslığı
+        f = f0 * (f1 / f0) ** np.clip(t / 1.5, 0, 1) * (1 + .05 * np.sin(2 * np.pi * 2.3 * t + faz)); c += g * np.sin(2 * np.pi * np.cumsum(f) / SR + 2.2 * suz(gurultu(s), 3, 60)) * (.55 + .45 * np.sin(2 * np.pi * 1.3 * t + faz))
+    return .55 * c * z ** 1.6 + .9 * supur(gurultu(s), lambda u: 260 * (4.2 ** u), .8) * z
+
+
+@ses("kivilcim", .6, 3)
+def kivilcim(i):
+    c = np.zeros(int(.34 * SR))
+    for k in range(7 + 3 * i): koy(c, rast(0, .24), cit(rast(.001, .005), rast(1500, 3200)), rast(.4, 1.2))
+    koy(c, 0, suz(gurultu(.2), 2600, 9000) * son(.2, 17) * (np.sin(2 * np.pi * 100 * T(.2)) > .2), .6); return c
+
+
+@ses("cam_dokul", .6, 2)
+def cam_dokul(i):
+    c = np.zeros(int(1.1 * SR))
+    for k in range(13): f = rast(1900, 5200); koy(c, rast(0, .55) ** 1.3, cinla(.35, [f, f * 1.52, f * 2.31], [1, .5, .3], [16, 22, 30]), rast(.15, .6))
+    return c

@@ -33,6 +33,7 @@ var bak: Variant = null        ## başın döneceği nokta ya da düğüm
 var duygu := "sakin"
 var konusuyor := false          ## ağzı oynar
 var titreme := 0.0             ## soğuk ya da korkuda
+var esinti := Vector3.ZERO     ## üstüne esen rüzgâr (0..1 uzunlukta): ona karşı eğilir, atkısı savrulur
 
 var _p := {}                   # parça adı -> düğüm
 var _atki: Array[Atki] = []
@@ -70,6 +71,7 @@ var _ayak_hedefi := {}
 var _basili := {"sol": true, "sag": true}
 var _takili := {}
 var _saydam := 0.0
+var _dayanma := Vector2.ZERO   # rüzgâra karşı eğilme: x öne, y yana
 
 
 func _ready() -> void:
@@ -194,7 +196,7 @@ func guncelle(dt: float, hareket: Vector3, yerde: bool, zemin := Vector3.UP) -> 
 	_yayi_kur()
 	_yuzu_kur(dt)
 	for uc in _atki:
-		uc.ilerlet(dt, global_transform)
+		uc.ilerlet(dt, global_transform, esinti * 16.0)
 
 
 func _eylemi_ilerlet(dt: float) -> void:
@@ -254,6 +256,9 @@ func _govdeyi_kur(adim_boyu: float, dt: float) -> void:
 		lerpf(-0.07 + nefes * 0.012 + 0.12 * _hazir, 0.20, kos) + _ivme + lerpf(-0.10, 0.16, _dusme) * _havada * (1.0 - _suzul) + 0.38 * _suzul - _yay * 1.6,
 		0.30 * kos * cos(TAU * _faz) + 0.14 * (1.0 - kos) * (1.0 - _havada) + 0.16 * _hazir * (1.0 - kos),
 		_yatis + titreme * 0.02 * sin(_zaman * 47.0))
+	var karsi := global_basis.orthonormalized().inverse() * -esinti
+	_dayanma = _dayanma.lerp(Vector2(karsi.z, -karsi.x) * (1.0 - 0.6 * _havada), 1.0 - exp(-5.0 * dt))
+	hedef += Vector3(_dayanma.x * (0.42 + 0.05 * sin(_zaman * 9.0)), 0.0, _dayanma.y * 0.26)
 	ek = _oku("govde")
 	_govde = _yaklas3(_govde, ek[0] if not ek.is_empty() else hedef, 60.0 if not ek.is_empty() else 22.0, dt)
 	(_p["govde"] as Node3D).basis = Basis.from_euler(_govde)

@@ -3,6 +3,7 @@ extends Control
 ## Hepsi tek yerde çizilir; ölçüler 1920x1080 içindir.
 
 var istem := ""                 ## "E" tuşunun şu an yapacağı iş
+var istem_payi := 0.0           ## basılı tutulan işlerde ne kadarı bitti (0..1)
 var boss: Dusman
 var nisan := false
 var nisan_dolu := 0.0
@@ -195,6 +196,8 @@ func _istemi(p: Vector2) -> void:
 	var a := smoothstep(0.0, 1.0, _istem_acilis)
 	draw_set_transform(p, 0.0, Vector2.ONE * lerpf(0.8, 1.0, a))
 	draw_style_box(Tema.kutu(Color(Tema.MOR, 0.80 * a), 30, Color(Tema.BAL, 0.6 * a), 2), Rect2(-en * 0.5 - 52, -30, en + 104, 60))
+	if istem_payi > 0.01:
+		draw_style_box(Tema.kutu(Color(Tema.BAL, 0.85 * a), 26), Rect2(-en * 0.5 - 48, -26, maxf(52.0, (en + 96) * minf(istem_payi, 1.0)), 52))
 	draw_style_box(Tema.kutu(Color(Tema.KREM, a), 10), Rect2(-en * 0.5 - 40, -21, 42, 42))
 	_yaz(Vector2(-en * 0.5 - 19, 12), tus, 30, Color(Tema.MOR, a), HORIZONTAL_ALIGNMENT_CENTER, false)
 	_yaz(Vector2(-en * 0.5 + 18, 11), metin, 30, Color(Tema.KREM, a))

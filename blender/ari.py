@@ -210,8 +210,39 @@ def kubbeli_somun(bas, karin):
     bagla(birlestir("matkap", m), M, bas)
 
 
+def kagit_sapka(bas, karin):
+    """Paraşütçü arının gazete kâğıdından katlanmış şapkası ve tohumu tutan kayışları."""
+    L, W, H = .43, .30, .40; N = 28; l = []; don = Matrix.Translation((0, -.395, .150)) @ Matrix.Rotation(math.radians(12), 4, "X")
+    def on(x, s, t): k = abs(x); return Vector((x * L, s * W * (1 - k ** 1.7) * (1 - t) ** .85 + s * .012, H * t * (1 - .82 * k ** 1.15) + .05 * k * (1 - t)))
+    def yuzey(ad, f, mat, M=8):
+        v = []; uv = []; y = []
+        for i in range(N + 1):
+            for j in range(M + 1): v.append(f(i / N * 2 - 1, j / M)); uv.append((i / N * 5, j / M * 3))
+        for i in range(N):
+            for j in range(M): k = i * (M + 1) + j; y.append((k, k + M + 1, k + M + 2, k + 1))
+        l.append(donustur(kalinlastir(nesne(ad, v, y, uv, mat=mat, kaynak=False), .008), don))
+    for s, _ in YANLAR:
+        yuzey(f"on{s}", lambda x, t: on(x, s, t), "kagit_beyaz")
+        yuzey(f"kenar{s}", lambda x, t: on(x, s, .02 + .30 * t) + Vector((0, s * (.018 + .040 * t), 0)), "kagit_kirmizi", 4)
+        for q in range(5):      # gazetenin satırları
+            z = .42 + .075 * q
+            if q == 2: continue
+            m = [on(-.42 + .84 * i / 12 * (1 - .10 * q), s, z) + Vector((0, s * .012, 0)) for i in range(13)]; l.append(donustur(boru("satir", m, [(.006, .010)] * 13, 4, "goz_bebek", yukari=(0, 0, 1)), don))
+    bagla(birlestir("bas_sapka", l), BOYUN, bas)
+    k = []
+    for s, _ in YANLAR:
+        k.append(boru(f"kayis{s}", catmull([(s * .05, .10, .44), (s * .26, .06, .28), (s * .37, .02, .02), (s * .28, .00, -.22), (s * .05, .00, -.34)], 22), [(.026, .009)] * 23, 8, "deri", yukari=(0, 1, 0)))
+        k.append(boru(f"kayis2{s}", catmull([(s * .05, .10, .44), (s * .24, -.12, .30), (s * .33, -.24, .06), (s * .22, -.28, -.16), (s * .03, -.22, -.30)], 22), [(.022, .008)] * 23, 8, "deri", yukari=(0, 1, 0)))
+    k.append(boru("halka", [(.075 * math.cos(a), .10, .52 + .075 * math.sin(a)) for a in [2 * math.pi * i / 26 for i in range(27)]], [.017] * 27, 8, "pirinc", yukari=(0, 1, 0)))
+    birlestir("kayis", k)
+
+
 if __name__ == "__main__":
     cikis = sys.argv[sys.argv.index("--") + 1]
+    istenen = os.environ.get("ARI")
+    if istenen:      # yalnızca bir tanesi
+        _ari = ari
+        def ari(dosya, *a, **b): return _ari(dosya, *a, **b) if dosya[:-4] in istenen.split(",") else None
     ari("ari.glb")
     ari("sovalye_ari.glb", mizrakli, antenli=False)
     ari("sovalye_kilic.glb", kilicli, antenli=False, altin=(.98, .52, .10), krem=(1.0, .76, .42))
@@ -219,3 +250,4 @@ if __name__ == "__main__":
     ari("akinci.glb", pilot, altin=(.96, .60, .16), krem=(.96, .84, .60), koyu=(.030, .040, .075), sis=.86, boy=1.06, kanat_boyu=1.16, antenli=False, polen=False)
     ari("tombul.glb", ceviz, altin=(1.0, .66, .16), krem=(1.0, .90, .62), koyu=(.10, .050, .025), sis=1.62, boy=.98, gogus_olcek=(1.18, 1.06, 1.14), kanat_boyu=.90, bacak_boyu=1.10, antenli=False)
     ari("madenci.glb", kubbeli_somun, altin=(.86, .50, .14), krem=(.95, .76, .46), koyu=(.075, .050, .040), sis=1.12, boy=.92, gogus_olcek=(1.06, 1.0, 1.05), kanat_boyu=.95, antenli=False, polen=False)
+    ari("parasutcu.glb", kagit_sapka, altin=(.98, .70, .30), krem=(1.0, .90, .70), koyu=(.16, .085, .050), sis=.94, boy=.88, gogus_olcek=(1.08, .98, 1.06), kanat_boyu=.80, antenli=False, polen=False)

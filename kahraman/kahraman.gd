@@ -25,7 +25,8 @@ const DOLUM := 0.35                   ## yayın gerilme süresi
 
 var durum := Durum.SERBEST
 var yon := Vector3.FORWARD            ## bedenin baktığı yön
-var ruzgar := Vector3.ZERO            ## rüzgâr alanları her adımda doldurur
+var ruzgar := Vector3.ZERO            ## rüzgâr alanları her adımda doldurur; yukarı esen, açık kanadı kaldırır
+var surukleme := Vector3.ZERO         ## esintinin sürüklediği hız (m/sn); her adımda yeniden verilir
 var yapiskan := 0.0                   ## bala basınca 1 olur, kendiliğinden geçer
 var gorunmez := 0.0                   ## Kum Perdesi'nin kalan süresi
 var demir := 0.0                      ## Demir Deri'nin kalan süresi
@@ -246,7 +247,11 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 			dikey *= 0.45    # kısa basınca kısa zıplar
 		if not yerde and velocity.y < 1.0 and _suzulme > 0.0 and girdi_acik() and Input.is_action_pressed("zipla") and _yerden_ayrilali > 0.18:
 			beden.suzuluyor = true
-			_suzulme -= dt
+			if ruzgar.y > 2.0:      # hava sütununda kanat yorulmaz
+				_suzulme = minf(Oyun.suzulme_suresi(), _suzulme + dt * 6.0)
+				_cift = false
+			else:
+				_suzulme -= dt
 			dikey = lerpf(velocity.y, maxf(-1.7, ruzgar.y - 1.7), 1.0 - exp(-7.0 * dt))
 			yatay += Vector3(ruzgar.x, 0.0, ruzgar.z) * dt * 2.2
 	yatay += Vector3(ruzgar.x, 0.0, ruzgar.z) * dt * (0.6 if yerde else 0.3)
@@ -255,7 +260,7 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 		dikey = -25.0
 	velocity = Vector3(yatay.x, maxf(dikey, -32.0), yatay.z)
 	_inis_hizi = -velocity.y
-	move_and_slide()
+	_suruklen()
 	_arenada_tut()
 	# dar bir yarıkta asılı kalan dalış ya da düşüş biter
 	_sikisma = _sikisma + dt if not is_on_floor() and get_real_velocity().length() < 0.6 else 0.0
@@ -277,6 +282,20 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 			_indi()
 	if global_position.y < Mekan.alt_sinir():
 		dustu()
+
+
+## Kendi hızına esintininkini ekleyip ilerler; sonra yine yalnızca kendi hızını bilir ki koşusu ve yönü bozulmasın.
+func _suruklen() -> void:
+	if surukleme == Vector3.ZERO:
+		move_and_slide()
+		return
+	var esen := surukleme.normalized()
+	var kendi := velocity.dot(esen)
+	velocity += surukleme
+	move_and_slide()
+	velocity -= surukleme
+	velocity += esen * maxf(0.0, minf(kendi, 0.0) - velocity.dot(esen))      # arkası duvara dayanınca geri tepmesin
+	surukleme = Vector3.ZERO
 
 
 func _indi() -> void:

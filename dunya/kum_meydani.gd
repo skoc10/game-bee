@@ -23,7 +23,8 @@ func bicim(x: float, z: float) -> float:
 	y = _duz(y, x, z, 0.0, -34.0, 17.0, 0.2)
 	y = _duz(y, x, z, 8.0, -68.0, 21.0, 0.0)
 	y = _duz(y, x, z, -34.0, -76.0, 12.0, 0.3)
-	y = _duz(y, x, z, -62.0, 30.0, 17.0, -1.0)
+	y = _duz(y, x, z, -58.0, 28.0, 19.0, Vaha.ZEMIN)
+	y = _duz(y, x, z, -75.0, 32.5, 7.0, 0.4)
 	y = _duz(y, x, z, 60.0, -2.0, 9.0, 1.0)
 	# çevredeki kumullar; Yarık tarafı açık kalır
 	var kenar := maxf(maxf(-(x + 80.0), absf(z + 10.0) - 82.0), 0.0)
@@ -31,7 +32,8 @@ func bicim(x: float, z: float) -> float:
 	# Yarık: dik inen derin boşluk
 	var ucurum := 70.0 + _g.get_noise_1d(z * 0.6) * 5.0
 	y -= smoothstep(ucurum, ucurum + 5.5, x) * 48.0
-	return y
+	y = VadiGirisi.bicim(y, x, z)
+	return Vaha.bicim(y, x, z)
 
 
 func _duz(y: float, x: float, z: float, mx: float, mz: float, r: float, yer: float) -> float:
@@ -61,17 +63,18 @@ func _kur() -> void:
 	isaretle("demirci", zemine(Vector2(8.2, 45.4)))
 	isaretle("cicek_adam", zemine(Vector2(-7.6, 46.4)))
 	isaretle("yusufcuk", zemine(Vector2(61.4, -0.8)))
-	isaretle("vadi", zemine(Vector2(-76, -78)))
 	isaretle("magara", zemine(Vector2(-34.6, -81.4)))
 	giris("Magara", zemine(Vector2(-32.0, -76.6)), 208.0)
 	giris("Kayma", zemine(Vector2(-1.6, 47.0)), 0.0)
-	isaretle("vaha", zemine(Vector2(-52, 26)))
+	isaretle("vaha", zemine(Vector2(-46.5, 25)))
 	YarikKiyisi.uzak_duvar(self)
 	_kampi_kur()
 	_yolu_kur()
 	_pusu_yeri()
 	_uzaklari_kur()
 	_mangali_kur()
+	add_child(Vaha.new())
+	add_child(VadiGirisi.new())
 	fotograf("Kameraman", isaretler.kameraman, -90.0, 1.0, "foto1")
 	giris("Yarik", zemine(Vector2(52.0, 5.0)), -90.0)
 	giris("Yusufcuk", zemine(Vector2(58.6, 0.0)), 90.0)
@@ -132,7 +135,6 @@ func _uzaklari_kur() -> void:
 	koy("komur_yigini", Vector2(-24, -80), Vector3(0, 60, 0), 1.0, -0.2)
 	koy("komur_1", Vector2(-26, -72), Vector3(0, 10, 0), 1.0, -0.1)
 	koy("komur_2", Vector2(-39, -70), Vector3(20, 80, 0), 1.0, -0.1)
-	koy("sulama_kabi", Vector2(-66, 34), Vector3(0, 200, 78), 1.0, 4.0)
 
 
 ## Devrik mangal: közünden kibrit yakılır, ağzından Mağara'ya inilir.
@@ -205,6 +207,10 @@ func _basla() -> void:
 	pusu.bitti.connect(func() -> void: Oyun.gorev_bitir("pusu"))
 	if not Oyun.oldu("pusu"):
 		bolge(isaretler.pusu, 13.0, _pusu_sahnesi.bind(pusu))
+	sandik("kum_ordek", zemine(Vector2(-53.0, -40.0)), 60.0)
+	sandik("kum_cuce", zemine(Vector2(37.0, 45.5)), -150.0)
+	sandik("kum_kova", zemine(Vector2(36.5, -80.5)), -30.0)
+	sandik("kum_gizli", zemine(Vector2(58.0, -44.0)), -70.0, "", {"bopcu": 2, "nektar": 1, "para": 35}, true)
 	bulusma("igneciler", zemine(Vector2(-14, -52)), 11.0, [[["igneci", -3.0, -2.0, 2.6], ["igneci", 3.0, -3.0, 2.2], ["normal", 0.0, 0.0]]])
 	bulusma("gezgin1", zemine(Vector2(30, 26)), 10.0, [[["normal", 0.0, 0.0], ["normal", 3.0, 2.0]]])
 	bulusma("gezgin2", zemine(Vector2(-34, 8)), 10.0, [[["normal", 0.0, 0.0], ["igneci", 2.0, 3.0, 2.4]]])
