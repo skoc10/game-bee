@@ -490,16 +490,16 @@ func _hizli_ok(istenen: Vector3) -> void:
 		return
 	_hedefe_don(istenen, 22.0)
 	beden.oynat("yay", 1.35)
-	var hedef := _hedef
-	_sonraki_is = func() -> void:
-		ok_at(hedef.global_position if is_instance_valid(hedef) else global_position + Vector3.UP * 0.9 + yon * 20.0, 0.8)
+	_sonraki_is = func() -> void:      # hedef üye değişkenden okunur; ok çıkana dek yenilmiş olabilir
+		ok_at(_hedef.global_position if is_instance_valid(_hedef) else global_position + Vector3.UP * 0.9 + yon * 20.0, 0.8)
 	_is_ani = 0.31
 
 
 func ok_at(nokta: Vector3, guc: float) -> void:
 	if not Oyun.harca("ok"):
-		Ekran.bildir("Ok kalmadı", Tema.KIRMIZI)
+		Ekran.bildir("Ok kalmadı, yakın silaha geçtin", Tema.KIRMIZI)
 		Ses.cal("bos", Vector3.INF, -8.0)
+		Oyun.silah_sec(Oyun.yakin_silah)
 		return
 	var cikis := beden.silah_yeri("sol").origin
 	var ok: Ok = Mekan.ekle(Ok.new(), cikis)
@@ -663,8 +663,9 @@ func in_() -> void:
 func _binekte(dt: float) -> void:
 	if _tuket("vurus") and _kombo_bekle <= 0.0:
 		_kombo_bekle = 0.42
+		var yakin := not Dovus.alandakiler(global_position + Vector3.UP * 0.6, 2.8).is_empty()
 		_hedef = Dovus.hedef_sec(global_position, yon, 30.0 if Oyun.silah == "yay" else 5.0)
-		if Oyun.silah == "yay":
+		if Oyun.silah == "yay" and not yakin:      # dibine girene yayın gövdesiyle vurur
 			var hedef := _hedef
 			beden.oynat("yay", 1.5)
 			ok_at(hedef.global_position if is_instance_valid(hedef) else kamera.nisan_noktasi(40.0), 1.0)

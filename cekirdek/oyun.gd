@@ -2,7 +2,7 @@ extends Node
 ## Oyuncunun ilerlemesi: can, seviye, çanta, silahlar, görev. Kayıt dosyasına bunlar yazılır.
 
 signal degisti                               ## göstergeler yenilensin
-signal seviye_atladi(yeni: int)
+signal seviye_atladi(yeni: int, kac: int)
 signal esya_geldi(ad: String, adet: int)
 signal gorev_degisti
 signal silah_degisti
@@ -32,7 +32,9 @@ var giris := "Baslangic"
 var sure := 0.0
 
 var guc_dolum := 1.0            # 1 olunca özel güç hazır
+var yakin_silah := "ikiz"       # ok bitince dönülen silah
 var kibrit := 1.0               # meşalenin kalan payı
+var aranan := ""                # pusulada aranan yer (veri/mekanlar.json'daki adı); varınca boşalır
 
 
 func _process(dt: float) -> void:
@@ -95,11 +97,13 @@ func deneyim_ver(miktar: int) -> void:
 	if seviye >= denge().seviye_tavani:
 		return
 	deneyim += miktar
+	var once := seviye
 	while deneyim >= deneyim_gerek() and seviye < denge().seviye_tavani:
 		deneyim -= deneyim_gerek()
 		seviye += 1
+	if seviye > once:
 		can = en_cok_can()
-		seviye_atladi.emit(seviye)
+		seviye_atladi.emit(seviye, seviye - once)
 	degisti.emit()
 
 
@@ -141,6 +145,8 @@ func silah_ver(yeni: String) -> void:
 
 func silah_sec(yeni: String) -> void:
 	if yeni in silahlar and yeni != silah and Veri.al("silahlar").has(yeni):
+		if silah != "yay":
+			yakin_silah = silah
 		silah = yeni
 		silah_degisti.emit()
 		degisti.emit()
@@ -188,9 +194,12 @@ func gorev_bitir(kimlik: String) -> void:
 	isaretle("gorev:" + kimlik)
 	var once := gorev
 	var son: int = Veri.al("gorevler").sira.size() - 1
+	var puan := 0
 	while gorev < son and oldu("gorev:" + hedef().kimlik):
+		puan += int(hedef().deneyim)
 		gorev += 1
 	if gorev != once:
+		deneyim_ver(puan)
 		gorev_degisti.emit()
 		degisti.emit()
 
@@ -229,6 +238,8 @@ func yukle_durum(d: Dictionary) -> void:
 		if d.has(alan):
 			set(alan, d[alan])
 	guc_dolum = 1.0
+	yakin_silah = silah if silah != "yay" else "ikiz"
+	aranan = ""
 	can = clampf(can, 1.0, en_cok_can())
 	silah_degisti.emit()
 	gorev_degisti.emit()

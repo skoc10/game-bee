@@ -387,8 +387,95 @@ def kizak():
     nesne("kapak", v, f, uv, mat="kapak"); bitir("kizak")
 
 
+# ================================================================ Yarık
+
+def ag():
+    """İki dala gerilmiş eski file; yusufçuk buna takılır. Ortadan iki yana ayrılır (ag_sol, ag_sag)."""
+    basla(81); GEN, ALT, UST = 2.9, .35, 4.3
+    for s, ad in YANLAR:
+        parca("direk_" + ad, None); boru("dal", [(s * (GEN + .05 + .10 * math.sin(q * .9 + s)), .10 * math.cos(q * 1.3), -.8 + q * .62) for q in range(10)], [.17 - .009 * q for q in range(10)], 12, "ahsap_kabuk", yukari=DIK, sekil=lambda t, a: 1 + .10 * math.sin(a * 3 + t * 20))
+        boru("surgun", [(s * GEN, 0, 3.0), (s * (GEN + .5), -.1, 3.5), (s * (GEN + .7), -.05, 4.1)], [.08, .06, .03], 8, "ahsap_kabuk", yukari=DIK)
+        for z in (.6, 1.8, 3.0, 4.1): boru("bag", [(s * (GEN + .05) + .21 * math.cos(a), .21 * math.sin(a), z + .03 * math.sin(a * 3)) for a in [i * .45 for i in range(29)]], [.028] * 29, 6, "ip", yukari=(0, 0, 1))
+    def y(u, z): return -.75 * (1 - u * u) * math.sin(math.pi * (z - ALT) / (UST - ALT)) ** .7 if ALT < z < UST else 0.0
+    def nokta(u, w): u += .035 * noise.noise(Vector((u * 4, w * 4, 1))); z = ALT + (UST - ALT) * w - .22 * (1 - u * u) * w; return Vector((u * GEN, y(u, z), z + .05 * noise.noise(Vector((u * 5, w * 5, 7)))))
+    for s, ad in YANLAR:
+        parca("ag_" + ad, None, (s * GEN, 0, 2.2), (s * GEN, 0, 2.2)); N = 9
+        for q in range(N + 1): u = s * q / N; boru("dik", [nokta(u, i / 24) for i in range(25)], [.022 if 0 < q else .03] * 25, 5, "ip", yukari=DIK)
+        for q in range(14): w = q / 13; boru("yatay", [nokta(s * i / 16, w) for i in range(17)], [.036 if q in (0, 13) else .022] * 17, 5, "ip", yukari=(0, 0, 1))
+    bitir("ag")
+
+
+def camasir():
+    """Yarık'ın iki yakasına gerilmiş çamaşır ipi: çoraplar ve bir mendil. Ortası x = 0, uçları x = ±38."""
+    basla(82); ip = lambda x: 6.0 * (x / 38) ** 2 - 6.0
+    boru("ip", [(x, 0, ip(x)) for x in [-38 + 76 * i / 90 for i in range(91)]], [.17] * 91, 8, "ip", yukari=DIK, sekil=lambda t, a: 1 + .16 * math.sin(a * 3 + t * 900))
+    def mandal(x):
+        for s in (1, -1): kutu("m", (x, s * .22, ip(x) - .35), (.55, .26, 2.6), "ahsap_acik", .06, Matrix.Rotation(s * .10, 4, "X"))
+        boru("yay", [(x - .34 + .68 * i / 20, .30 * math.cos(i * 1.9), ip(x) - .1 + .30 * math.sin(i * 1.9)) for i in range(21)], [.05] * 21, 6, "celik", yukari=DIK)
+    def corap(x, renk, renk2, yon=1, boy=8.6):
+        z0 = ip(x) - .9; m = catmull([(x, 0, z0), (x + .1 * yon, .1, z0 - boy * .35), (x + .1 * yon, 0, z0 - boy * .70), (x + .7 * yon, -.1, z0 - boy * .92), (x + 2.4 * yon, -.1, z0 - boy * 1.02), (x + 4.3 * yon, 0, z0 - boy * 1.0)], 72)
+        n = len(m); r = [(ara([1.55, 1.42, 1.30, 1.38, 1.62, 1.45, 1.28, .30], i / (n - 1)), ara([.42, .55, .70, .85, .95, .85, .70, .15], i / (n - 1))) for i in range(n)]; adim = 6
+        for q in range(0, n - 1, adim): bit = min(n, q + adim + 1); boru("corap", m[q:bit], r[q:bit], 26, renk if (q // adim) % 2 == 0 or q > n - 12 else renk2, yukari=DIK, kapak=q + adim >= n - 1, sekil=lambda t, a: 1 + .018 * math.sin(a * 30))
+        boru("lastik", [m[0] + Vector((0, 0, d)) for d in (.18, .10, -.75, -.85)], [(1.45, .36), (1.68, .52), (1.68, .58), (1.5, .5)], 30, renk2, yukari=DIK, kapak=False, sekil=lambda t, a: 1 + .035 * math.sin(a * 26))
+        mandal(x - .9); mandal(x + .9)
+    corap(-20.5, "kumas_kirmizi", "kumas_krem"); corap(-11.5, "kumas_kirmizi", "kumas_krem", 1, 9.2); corap(20.0, "kumas_mor", "kumas_hardal", -1, 7.6)
+    v = []; uv = []; f = []; W, H = 9.0, 7.5; N = 26   # mendil: ipten sarkan, rüzgârda kabarmış kumaş
+    for i in range(N + 1):
+        for j in range(N + 1): u, w = i / N, j / N; x = 8.6 + (u - .5) * W * (1 - .06 * math.sin(math.pi * u) * w); v.append((x, .55 * math.sin(u * 11 + w * 2) * w ** .6 + 1.5 * w * w * math.sin(math.pi * u), ip(x) - .1 - H * w - .5 * math.sin(math.pi * u) * w)); uv.append((u * 4, w * 4))
+    for i in range(N):
+        for j in range(N): k = i * (N + 1) + j; f.append((k, k + 1, k + N + 2, k + N + 1))
+    kalinlastir(nesne("mendil", v, f, uv, mat="kumas_mavi"), .10); mandal(4.6); mandal(12.6)
+    bitir("camasir")
+
+
+ORUMCEK_DELIK = (5.0, 1.5, 4.0)      # x, y (yukarı), yarıçap; dunya/ucus.gd ile aynı
+
+def orumcek():
+    """Kanyonu kapatan örümcek ağı; bir yeri yırtık. Merkezi (0, 0), göbeğinden 30 m öteye tutunur."""
+    basla(83); hx, hz, hr = ORUMCEK_DELIK; N = 18; aci = [2 * math.pi * i / N + random.uniform(-.09, .09) for i in range(N)]; boy = [random.uniform(27, 33) * (1 if abs(math.cos(a)) > .5 else .72) for a in aci]
+    def acik(p): return math.hypot(p.x - hx, p.z - hz) > hr + .35 * math.sin(math.atan2(p.z - hz, p.x - hx) * 7)
+    def ciz(ad, p, r):
+        parcalar = [[]]
+        for q in p:
+            if acik(q): parcalar[-1].append(q)
+            elif parcalar[-1]: parcalar.append([])
+        for l in parcalar:
+            if len(l) > 2: boru(ad, l, [r] * len(l), 5, "ipek", yukari=DIK)
+    for a, b in zip(aci, boy): ciz("kol", [Vector((math.cos(a) * b * i / 40, .4 * math.sin(i * .16), math.sin(a) * b * i / 40)) for i in range(41)], .075)
+    for q in range(13):
+        r = 1.6 + q * 1.28; l = []
+        for i in range(N + 1):
+            a0, a1 = aci[i % N] + (2 * math.pi if i >= N else 0), aci[(i + 1) % N] + (2 * math.pi if i + 1 >= N else 0)
+            for j in range(6): t = j / 6; a = a0 + (a1 - a0) * t; l.append(Vector((math.cos(a), 0, math.sin(a))) * (r + 1.28 * i / N) * (1 - .10 * math.sin(math.pi * t)) + Vector((0, .15 * math.sin(a * 3 + q), 0)))
+            if i == N: break
+        ciz("tur", l, .055)
+        for i in range(0, len(l), 5):
+            if acik(l[i]) and random.random() < .55: elips("cig", l[i] + Vector((0, 0, -.12)), (.17, .17, .20), 10, 7, "cig")
+    for q in range(9): a = 2 * math.pi * q / 9; p = Vector((hx + math.cos(a) * hr, 0, hz + math.sin(a) * hr)); boru("sarkan", [p + Vector((.25 * math.sin(i * 1.1 + q), 0, -i * random.uniform(.18, .34))) for i in range(6)], [.045] * 6, 4, "ipek", yukari=DIK)
+    bitir("orumcek")
+
+
+def kok_boru(ad, yol, r0, r1, seg=22, sal=.35, adim=70):
+    """Boğumlu, burulan kök: kalın başlar, incelir."""
+    m = catmull([Vector(q) for q in yol], adim); n = len(m); f = random.uniform(0, 99)
+    m = [q + Vector((noise.noise(Vector((i * .16, f, 0))), noise.noise(Vector((i * .16, f, 5))), noise.noise(Vector((i * .16, f, 9))))) * sal * min(1, i / 6) for i, q in enumerate(m)]
+    r = [(r0 + (r1 - r0) * (i / (n - 1)) ** .85) * (1 + .16 * noise.noise(Vector((i * .22, f, 3)))) for i in range(n)]
+    d = (m[1] - m[0]).normalized(); boru(ad, m, r, seg, "ahsap_kabuk", yukari=(0, 1, 0) if abs(d.y) < .8 else (0, 0, 1), sekil=lambda t, a: 1 + .13 * math.sin(a * 3 + t * 9 + f) + .07 * math.sin(a * 7 - t * 15), uvy=(0, 6)); return m
+
+
+def dev_kokler():
+    """Yarık'ın duvarından çıkan kökler. kok_dik ortada aşağı sarkar (x = 0), kok_yatay karşıdan karşıya geçer (z = 0)."""
+    basla(84); m = kok_boru("ana", [(-36, 2, 15), (-24, 0, 14), (-12, -1.5, 12.5), (-4, -.6, 8), (-.4, 0, 0), (.4, .3, -11), (-.3, 0, -22), (.3, .2, -34)], 2.3, .12)
+    for i, (dx, dy, boy, r) in {14: (-3, 2, 9, .42), 22: (2, -3, 7, .36), 30: (3.5, 1.5, 12, .45), 38: (-3.2, 1.6, 9, .34), 46: (2.6, -1.4, 8, .28), 54: (-2.2, -1.2, 6, .2)}.items():
+        p = m[i]; kok_boru("yan", [p, p + Vector((dx * .5, dy * .5, -boy * .2)), p + Vector((dx, dy, -boy * .6)), p + Vector((dx * 1.1, dy * 1.2, -boy))], r, .03, 12, .2, 26)
+    bitir("kok_dik"); basla(85)
+    m = kok_boru("ana", [(-38, 0, 5), (-24, 1, 2.6), (-10, -.6, .3), (0, 0, 0), (12, .6, .4), (25, -.8, 2.2), (38, 0, 6)], 1.9, 1.25, 22, .3)
+    for i in range(6, 66, 6): p = m[i]; boy = random.uniform(2.5, 6.5); x, y = random.uniform(-1, 1), random.uniform(-1, 1); kok_boru("sacak", [p, p + Vector((x * .4, y * .4, -boy * .35)), p + Vector((x, y, -boy))], random.uniform(.12, .26), .02, 9, .15, 16)
+    kok_boru("dal", [m[20], m[20] + Vector((3, 3, 2.5)), m[20] + Vector((9, 4, 3.5)), m[20] + Vector((17, 1, 1.5))], .7, .3, 14, .2, 34); bitir("kok_yatay")
+
+
 if __name__ == "__main__":
-    hepsi = [dikis_kutusu, ors, cay_mumu, tezgah, tabela, mangal, komur_yigini, karakol_dis, ray, vagon, ahsap_destek, hurda, vantilator, fis, petek_kapi, bal_kafes, taht, petek_sutun, esyalar, bahce, mantarlar, kizak]
+    hepsi = [dikis_kutusu, ors, cay_mumu, tezgah, tabela, mangal, komur_yigini, karakol_dis, ray, vagon, ahsap_destek, hurda, vantilator, fis, petek_kapi, bal_kafes, taht, petek_sutun, esyalar, bahce, mantarlar, kizak, ag, camasir, orumcek, dev_kokler]
     istenen = os.environ.get("ESYA", "").split(",") if os.environ.get("ESYA") else None
     for is_ in hepsi:
         if not istenen or is_.__name__ in istenen: is_()

@@ -9,6 +9,7 @@ var olay := ""                       ## Oyun.olaylar'daki adı
 var yaricap := 12.0                  ## kahraman bu kadar yaklaşınca başlar
 var dalgalar := []                   ## [[[tür, x, z], ...], ...]; yerler merkeze göre
 var kapali := false                  ## dövüş bitene dek alandan çıkılamaz
+var sinir := true                    ## kapalıysa petek duvar görünsün; odalarda kapılar yeter
 var kendiliginden := true            ## yanlışsa başlat() beklenir
 var alan := 0.0                      ## kapalı alanın yarıçapı; 0 ise yaricap
 var arilar: Array[Dusman] = []
@@ -39,9 +40,10 @@ func baslat() -> void:
 	if kapali:
 		Dovus.arena_merkezi = global_position
 		Dovus.arena_yaricapi = alan
-		_sinir = ArenaSiniri.new()
-		_sinir.yaricap = alan
-		add_child(_sinir)
+		if sinir:
+			_sinir = ArenaSiniri.new()
+			_sinir.yaricap = alan
+			add_child(_sinir)
 	for a in arilar:
 		if is_instance_valid(a):
 			a.uyandir()

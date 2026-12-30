@@ -20,7 +20,7 @@ func kur(r: float, sure: float, tuzak := false) -> void:
 	s.radial_segments = 48
 	s.rings = 16
 	_g.mesh = s
-	_g.material_override = load("res://malzeme/bal.tres")
+	_g.material_override = load("res://malzeme/bal_birikinti.tres")
 	_g.scale = Vector3(0.1, 0.05, 0.1)
 	add_child(_g)
 	var t := create_tween()

@@ -10,6 +10,7 @@ var kanat := 1.0                ## süzülme gücü 0..1
 var pusula_yonu := NAN          ## hedefin kameraya göre yönü; NAN ise gizli
 var pusula_yazisi := ""
 var mesale := -1.0              ## kibritin kalan payı; -1 ise elde yok
+var binek_can := -1             ## uçarken yusufçuğun kaç vuruşa daha dayanacağı; -1 ise gizli
 var ogretilen := []             ## [[tuş adı, ne yaptığı], ...]: ekranın altında bir süre görünür
 
 var _can := 1.0
@@ -107,6 +108,8 @@ func _draw() -> void:
 		_pusula(Vector2(w * 0.5, 66))
 	if mesale >= 0.0:
 		_kibrit(Vector2(48, h - 196))
+	if binek_can >= 0:
+		_binegi(Vector2(48, h - 216))
 
 
 func _canlar(p: Vector2) -> void:
@@ -255,6 +258,17 @@ func _pusula(p: Vector2) -> void:
 	draw_polyline(PackedVector2Array([Vector2(0, -34), Vector2(20, 18), Vector2(0, 7), Vector2(-20, 18), Vector2(0, -34)]), Tema.MOR, 3.0, true)
 	draw_set_transform(Vector2.ZERO)
 	_yaz(p + Vector2(0, 58), pusula_yazisi, 26, Tema.KREM, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## Yusufçuğun kalan gücü: üç küçük kanat.
+func _binegi(p: Vector2) -> void:
+	var resim := Tema.ikon("pet_yusufcuk")
+	for i in 3:
+		var dolu := i < binek_can
+		var r := Rect2(p + Vector2(i * 56.0, 0.0), Vector2(50, 50))
+		_altigen(r.get_center(), 27.0, Color(Tema.MOR, 0.78 if dolu else 0.4), Tema.YESIL if dolu else Color(Tema.KREM, 0.25), 3.0)
+		if resim:
+			draw_texture_rect(resim, r.grow(-6.0), false, Color.WHITE if dolu else Color(0.2, 0.15, 0.25, 0.7))
 
 
 func _kibrit(p: Vector2) -> void:

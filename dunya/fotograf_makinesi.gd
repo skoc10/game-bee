@@ -20,6 +20,7 @@ var _flas: OmniLight3D
 
 
 func _ready() -> void:
+	add_to_group("fotograf")
 	var m := Mekan.model_ac("makine")
 	m.scale = Vector3.ONE * olcek
 	m.rotation_degrees = Vector3(4, 180, -5)

@@ -84,17 +84,22 @@ def puruzle(d, X, Y, Z, b):
     return d.astype(np.float32)
 
 
-def kapali(d, g):
+def kapali(d, g, uzak=1.3):
     """Köşelerin loşluğu: her noktanın çevresindeki boşluk payı (0..1)."""
-    a = (d < 0).astype(np.float32); n = max(1, int(round(1.3 / g)))
+    a = (d < 0).astype(np.float32); n = max(1, int(round(uzak / g)))
     for e in range(3):
         c = np.cumsum(np.pad(a, [(n + 1, n) if i == e else (0, 0) for i in range(3)], mode="edge"), axis=e); c = np.moveaxis(c, e, 0); a = np.moveaxis((c[2 * n + 1:] - c[:-2 * n - 1]) / (2 * n + 1), 0, e)
     return a
 
 
 def kabuk(ad):
-    b = BILGI[ad]; sifirla(); d, X, Y, Z = oy(b); d = puruzle(d, X, Y, Z, b); g = b["goz"]; los = kapali(d, g)
-    i = openvdb.FloatGrid(9.0); i.copyFromArray(d); p, uc, dort = i.convertToPolygons(0.0, b.get("sadelik", .02)); alt = np.array([X[0], Y[0], Z[0]])
+    b = BILGI[ad]; d, X, Y, Z = oy(b); d = puruzle(d, X, Y, Z, b); aga_cevir(ad, b, d, X, Y, Z, kapali(d, b["goz"]))
+
+
+def aga_cevir(ad, b, d, X, Y, Z, los):
+    """Uzaklık alanının sıfır yüzeyini boşluğa bakan parçalı ağa çevirip yazar."""
+    sifirla(); g = b["goz"]
+    i = openvdb.FloatGrid(b.get("disi", 9.0)); i.copyFromArray(d); p, uc, dort = i.convertToPolygons(0.0, b.get("sadelik", .02)); alt = np.array([X[0], Y[0], Z[0]])
     ix = np.clip(np.round(p).astype(int), 0, np.array(d.shape) - 1); a = los[ix[:, 0], ix[:, 1], ix[:, 2]]; p = p * g + alt
     yuz = [tuple(int(x) for x in q) for q in uc] + [tuple(int(x) for x in q) for q in dort]
     # yüzler boşluğa baksın: ilk büyük yüzün yönü alanın eğimiyle karşılaştırılır
@@ -117,4 +122,5 @@ def kabuk(ad):
     disa(os.path.join(cikis, ad + ".glb"))
 
 
-for ad in (os.environ.get("IC") or ",".join(BILGI)).split(","): kabuk(ad)
+if __name__ == "__main__":
+    for ad in (os.environ.get("IC") or ",".join(BILGI)).split(","): kabuk(ad)

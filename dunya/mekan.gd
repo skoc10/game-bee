@@ -15,6 +15,7 @@ var girisler := {"Baslangic": [Vector3.ZERO, 0.0]}   ## ad -> [yer, bakış yön
 var yol: Array[Vector3] = []          ## girişten sona ana yol; iç mekânlarda pusula ve bot bunu izler
 var kahraman: Kahraman
 var hava: Environment                 ## mekânın ışığı ve sisi
+var varis_kaydi := true               ## gelince yeri sessizce kaydedilsin mi
 
 static var _sekiller := {}            # model adı -> çarpışma şekli
 
@@ -40,7 +41,17 @@ func _ready() -> void:
 	kahraman.rotation.y = deg_to_rad(g[1])
 	add_child(kahraman)
 	Pet.cagir(kahraman)
+	add_child(PusulaIzi.new())
+	if varis_kaydi and Oyun.oldu("acilis") and (Oyun.mekan != kimlik or Oyun.giris != _varis_girisi()):
+		Oyun.mekan = kimlik
+		Oyun.giris = _varis_girisi()
+		Oyun.kaydet()
 	_basla()
+
+
+## Yenilen ya da oyunu kapatan oyuncunun bu mekânda uyanacağı giriş. Sahneyle gelinen girişler için ezilir.
+func _varis_girisi() -> String:
+	return Gecis.giris if girisler.has(Gecis.giris) else "Baslangic"
 
 
 ## Mekânın döşenmesi.
@@ -109,10 +120,23 @@ func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
 ## Sıradaki görevin bu mekândaki işareti; görev başka yerdeyse oraya giden kapının işareti.
 func hedef_isareti() -> String:
 	var g := Oyun.hedef()
-	if g.mekan == kimlik:
-		return g.isaret
-	var yer: Dictionary = Veri.al("mekanlar").get(g.mekan, {}).get("yer", {})
-	return yer.isaret if yer.get("mekan", "") == kimlik else "cikis"
+	return g.isaret if g.mekan == kimlik else isarete(g.mekan)
+
+
+## Listedeki bir yere buradan gidilirken varılacak işaret. Yer başka bir mekânın içinden geçiyorsa zincir izlenir:
+## Maden'e Karakol'dan, Karakol'a Kum Meydanı'ndaki yusufçuktan gidilir.
+func isarete(aranan: String) -> String:
+	var liste: Dictionary = Veri.al("mekanlar")
+	var gorulen := []
+	while aranan not in gorulen:
+		gorulen.append(aranan)
+		var yer: Dictionary = liste.get(aranan, {}).get("yer", {})
+		if yer.is_empty():
+			break
+		if yer.mekan == kimlik:
+			return yer.isaret
+		aranan = yer.mekan
+	return "cikis"
 
 
 ## Noktanın yol üzerindeki yeri: 2.5, ikinci ile üçüncü noktanın ortası demektir.
@@ -480,3 +504,19 @@ func isik(yer: Vector3, renk: Color, enerji := 2.0, menzil := 8.0, golge := fals
 	o.distance_fade_length = 10.0
 	(ust if ust else self).add_child(o)
 	return o
+
+
+## Tabelanın üstüne kazınmış yazı.
+func yazi(metin: String, yer: Vector3, yon := 0.0) -> Label3D:
+	var l := Label3D.new()
+	l.text = metin
+	l.font = Tema.yazi()
+	l.font_size = 96
+	l.pixel_size = 0.0042
+	l.outline_size = 0
+	l.modulate = Color(0.30, 0.13, 0.06)
+	l.shaded = true
+	l.position = yer + Basis(Vector3.UP, deg_to_rad(yon)) * Vector3(0.0, 0.0, 0.14)
+	l.rotation_degrees.y = yon
+	add_child(l)
+	return l

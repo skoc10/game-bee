@@ -9,7 +9,7 @@ extends Node
 ## iz=3        her 3 saniyede bir kahramanın yerini yazar
 ## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
 
-const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar"]
+const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar", "pusula"]
 
 var arg := {}
 var sure := 0.0                      ## geçen oyun süresi
@@ -20,6 +20,11 @@ var _basili := {}
 var _tik := 0
 var _son_yer := Vector3.ZERO
 var _takilma := 0.0
+var _son_nokta := Vector3.INF         # yaklaşma ölçümü: hedef, en yakın gelinen uzaklık, son yaklaşma anı
+var _en_yakin := INF
+var _yaklasma_ani := 0.0
+var _dolanma_sonu := 0.0
+var _dolanma_yonu := 0.0
 var _yan := 1.0
 var _bekle := 0.0
 var _gorev_ani := 0.0
@@ -181,6 +186,9 @@ func _oyna(dt: float) -> void:
 				_deneme = 0
 				_kullanilan[k._yakindaki.get_instance_id()] = sure
 		return
+	if Oyun.hedef().kimlik == "pusula" and Oyun.oldu("pusula") and k.durum == Kahraman.Durum.SERBEST and k.is_on_floor():
+		_bas_an("pusula", 30)
+		return
 	var hedef := _hedef(k)
 	if hedef != Vector3.INF:
 		git(k, hedef, dt)
@@ -190,8 +198,9 @@ func _oyna(dt: float) -> void:
 func _yanlis_kapi(e: Node) -> bool:
 	if not e.has_meta("kapi"):
 		return false
-	var g: String = Oyun.hedef().mekan
-	return g == Mekan.simdiki.kimlik or Mekan.simdiki.arazi != null and e.get_meta("kapi") != g
+	var m := Mekan.simdiki
+	var yer: Vector3 = m.isaretler.get(m.hedef_isareti(), Vector3.INF)
+	return yer == Vector3.INF or yer.distance_to((e as Node3D).global_position) > 6.0
 
 
 ## Yerdeki eşya yakınsa ona, yoksa görev işaretine gider.
@@ -210,6 +219,20 @@ func git(k: Kahraman, nokta: Vector3, dt: float, dur := 0.4) -> void:
 	var fark := (nokta - k.global_position) * Vector3(1, 0, 1)
 	if fark.length() < dur:
 		return
+	# altı saniyede hiç yaklaşamadıysa (bir çıkıntıda kalmıştır) gelişigüzel bir yöne yürür
+	if nokta.distance_to(_son_nokta) > 1.5 or fark.length() < _en_yakin - 0.5:
+		_son_nokta = nokta
+		_en_yakin = fark.length()
+		_yaklasma_ani = sure
+	if sure < _dolanma_sonu:
+		k.kamera.yon = _dolanma_yonu
+		_bas("ileri")
+		return
+	if sure - _yaklasma_ani > 6.0:
+		_yaklasma_ani = sure
+		_en_yakin = INF
+		_dolanma_sonu = sure + _rastgele.randf_range(0.8, 1.8)
+		_dolanma_yonu = atan2(-fark.x, -fark.z) + PI + _rastgele.randf_range(-1.6, 1.6)
 	k.kamera.yon = atan2(-fark.x, -fark.z)
 	_bas("ileri")
 	_takilma = _takilma + dt if k.global_position.distance_to(_son_yer) < 1.2 * dt else maxf(0.0, _takilma - dt * 2.0)

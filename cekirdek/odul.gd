@@ -3,6 +3,7 @@ extends Node
 ## Aynı tür sahne üçüncü seferden sonra kısalır.
 
 var _gosterilen := {}
+var _atlanan := 0                    # sahne bitince gösterilecek seviye sayısı
 var _isik: OmniLight3D
 
 
@@ -79,13 +80,20 @@ func _sigdir(n: Node3D) -> float:
 	return clampf(0.52 / en, 0.15, 4.0)
 
 
-## Seviye atlama oyunu durdurmaz: altın halka, ışık ve yazı.
-func seviye(yeni: int) -> void:
+## Seviye atlama oyunu durdurmaz: altın halka, ışık ve yazı. Bir sahne sürüyorsa bitmesini bekler.
+func seviye(_yeni: int, kac: int) -> void:
+	_atlanan += kac
+	if _atlanan > kac:
+		return
+	while Sinema.acik or Gecis.gecerken or not is_instance_valid(Dovus.kahraman):
+		await get_tree().process_frame
 	var k := Dovus.kahraman
-	if not is_instance_valid(k):
+	kac = _atlanan
+	_atlanan = 0
+	if Oyun.seviye <= 1:                 # beklerken yeni oyuna başlandı
 		return
 	Ses.cal("seviye")
-	Ekran.baslik("Seviye %d" % yeni, "Can +%d     Hasar +%%%d" % [Oyun.denge().can.artis, int(Oyun.denge().seviye_hasari * 100)], 1.5)
+	Ekran.baslik("Seviye %d" % Oyun.seviye, "Can +%d     Hasar +%%%d" % [Oyun.denge().can.artis * kac, roundi(Oyun.denge().seviye_hasari * 100) * kac], 1.5)
 	var isik: IsikPatlamasi = Mekan.ekle(IsikPatlamasi.new(), k.global_position + Vector3.UP * 1.2)
 	isik.basla(Color(1.0, 0.82, 0.4), 6.0, 9.0, 1.4)
 	if k.durum == Kahraman.Durum.SERBEST:

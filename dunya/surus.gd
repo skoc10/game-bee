@@ -17,7 +17,7 @@ var hiz_y := 0.0
 var genis := 4.4                     ## yana en çok bu kadar gidilir
 var bitis := 3.0                     ## yolun sonuna bu kadar kala biter
 var suruyor := false
-var engeller: Array[Dictionary] = [] ## {s, x, y, r, h, dugum, tur}; h engelin boyu
+var engeller: Array[Dictionary] = [] ## {s, x, y, r, h, dugum, tur}; h engelin boyu, isteğe bağlı gx yana yarı genişliği
 var paralar: Array[Dictionary] = []  ## {s, x, y, dugum}
 
 var _carpma := 0.0                   # çarptıktan sonra kısa süre yeniden çarpmaz
@@ -85,7 +85,7 @@ func oturak() -> Vector3:
 
 func _degenler() -> void:
 	for e in engeller:
-		if absf(e.s - s) < e.r + hiz * 0.02 and absf(e.x - x) < e.r + 0.45 and y < e.y + e.h and y + 1.3 > e.y and _carpma <= 0.0:
+		if absf(e.s - s) < e.r + hiz * 0.02 and absf(e.x - x) < e.get("gx", e.r) + 0.45 and y < e.y + e.h and y + 1.3 > e.y and _carpma <= 0.0:
 			_carpma = 0.9
 			carpti(e)
 	for p: Dictionary in paralar.duplicate():

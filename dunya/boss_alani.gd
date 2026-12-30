@@ -14,6 +14,7 @@ var sahne := Callable()              ## func(boss, ilk) giriş sahnesi; boşsa k
 var carpan := 1.0
 var ganimet := true
 var muzik := "boss"
+var sinir := true                    ## alanın petek duvarı görünsün; odası olan boss'larda kapılar yeter
 var boss: Boss
 
 var _basladi := false
@@ -35,8 +36,10 @@ func _physics_process(_dt: float) -> void:
 		baslat()
 
 
-func baslat() -> void:
-	_basladi = true
+## Boss'u yerine koyar; dövüş başlayana kadar kıpırdamadan bekler, gölgesi uzaktan görünür.
+func getir() -> void:
+	if is_instance_valid(boss):
+		return
 	boss = Dusman.uret(tur) as Boss
 	boss.carpan = carpan
 	boss.ganimet = ganimet
@@ -44,11 +47,17 @@ func baslat() -> void:
 	yer.y = Mekan.zemin_yuksekligi(yer + Vector3.UP) + 2.2
 	Mekan.ekle(boss, yer)
 	boss.oldu.connect(bitir)
+
+
+func baslat() -> void:
+	_basladi = true
+	getir()
 	Dovus.arena_merkezi = global_position
 	Dovus.arena_yaricapi = yaricap
-	_sinir = ArenaSiniri.new()
-	_sinir.yaricap = yaricap
-	add_child(_sinir)
+	if sinir:
+		_sinir = ArenaSiniri.new()
+		_sinir.yaricap = yaricap
+		add_child(_sinir)
 	var ilk := not Oyun.oldu("giris:" + olay)
 	Oyun.isaretle("giris:" + olay)
 	Ses.ozel_muzik(muzik)

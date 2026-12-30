@@ -205,22 +205,22 @@ def akinti(ad, p, boy, r, mat="bal_parlak"):
 
 
 def bal_arisi():
-    basla(34); iskelet(); parca_don("govde"); yumru(elips("govde_b", (0, 0, 0), (.335, .375, .325), 60, 40, "bal_parlak"), .05)
+    basla(34); iskelet(); parca_don("govde"); yumru(elips("govde_b", (0, 0, 0), (.335, .375, .325), 60, 40, "bal_koyu"), .05)
     for i in range(9): a = random.uniform(0, 6.28); akinti(f"ak{i}", (math.cos(a) * .22, math.sin(a) * .24, -.22), random.uniform(.10, .26), random.uniform(.030, .050))
     for i, (x, y) in enumerate([(0, 0), (.115, 0), (-.115, 0), (.058, .10), (-.058, .10), (.058, -.10), (-.058, -.10)]): donustur(egri(f"petek{i}", altigen(.066, don=math.pi / 6), [altigen(.046, don=math.pi / 6, ters=True)], kalin=.12, pah=.008, mat="balmumu", pahcoz=1), Matrix.Translation((x, y, .325 - 1.2 * (x * x + y * y))) @ Matrix.Rotation(-y * 2.4, 4, "X") @ Matrix.Rotation(x * 2.4, 4, "Y"))
     parca_don("karin"); hat = catmull(KARIN_HATTI, 84); N = 84
-    yumru(boru("karin_b", hat, [ara([.12, .27, .345, .37, .345, .28, .18, .04], i / N) * (1 + .09 * math.sin(math.pi * ((i / N * 6) % 1)) ** .7) for i in range(N + 1)], 56, "bal_parlak"), .035, 3.4, 2)
+    yumru(boru("karin_b", hat, [ara([.12, .27, .345, .37, .345, .28, .18, .04], i / N) * (1 + .09 * math.sin(math.pi * ((i / N * 6) % 1)) ** .7) for i in range(N + 1)], 56, "bal_koyu"), .035, 3.4, 2)
     for i in range(12): q = random.randint(10, 74); a = random.uniform(-.7, .7); akinti(f"akk{i}", hat[q] + Vector((math.sin(a) * .26, 0, -.27 * math.cos(a) * (1 - abs(q - 40) / 70))), random.uniform(.10, .30), random.uniform(.028, .050))
     for i in (1, 2, 3): q = int(i / 4.4 * N); r = .385 - .02 * abs(i - 2); M = dogrult(hat[q], yol_yonu(hat, q)); boru(f"kusak{i}", [M @ Vector((r * math.cos(t), r * math.sin(t), 0)) for t in [2 * math.pi * k / 48 for k in range(49)]], [(.020, .034)] * 49, 8, "balmumu", yukari=tuple(yol_yonu(hat, q)))
     boru("igne", [hat[-1] + Vector((0, .02 + .05 * i, -.03 - .055 * i)) for i in range(9)], [.055 * (1 - i / 8.3) + .002 for i in range(9)], 14, "balmumu")
-    parca_don("bas"); yumru(elips("kafa", (0, -.46, -.02), (.268, .205, .25), 48, 32, "bal_parlak"), .035, 3, 5)
+    parca_don("bas"); yumru(elips("kafa", (0, -.46, -.02), (.268, .205, .25), 48, 32, "bal_koyu"), .035, 3, 5)
     for s, _ in YANLAR:
         don = Matrix.Rotation(s * math.radians(24), 3, "Z") @ Matrix.Rotation(s * math.radians(28), 3, "Y"); boru(f"kas{s}", catmull([(s * .035, -.690, .095), (s * .125, -.690, .150), (s * .235, -.590, .185)], 12), [(ara([.020, .040, .016], i / 12), ara([.018, .030, .014], i / 12)) for i in range(13)], 12, "balmumu")
         boru(f"cene{s}", catmull([(s * .11, -.60, -.15), (s * .135, -.69, -.215), (s * .075, -.745, -.275), (s * .015, -.75, -.29)], 14), [.050 * (1 - (i / 14) ** 1.8) + .008 for i in range(15)], 12, "balmumu")
-        P = catmull([(s * .07, -.60, .17), (s * .13, -.74, .34), (s * .20, -.90, .38), (s * .26, -1.02, .27)], 14); boru(f"anten{s}", P, [.020] * 15, 10, "bal_parlak"); elips(f"antent{s}", P[-1], (.050, .050, .050), 18, 12, "bal_parlak"); akinti(f"yuzak{s}", (s * .16, -.52, -.20), .13, .034)
+        P = catmull([(s * .07, -.60, .17), (s * .13, -.74, .34), (s * .20, -.90, .38), (s * .26, -1.02, .27)], 14); boru(f"anten{s}", P, [.020] * 15, 10, "bal_koyu"); elips(f"antent{s}", P[-1], (.050, .050, .050), 18, 12, "bal_koyu"); akinti(f"yuzak{s}", (s * .16, -.52, -.20), .13, .034)
     parca_don("bas_goz")
     for s, _ in YANLAR: don = Matrix.Rotation(s * math.radians(24), 3, "Z") @ Matrix.Rotation(s * math.radians(-13), 3, "Y"); elips(f"goz{s}", (s * .150, -.585, .035), (.092, .085, .125), 30, 20, "goz", eksen="Z", don=don)
-    def bacak(P, s, ad): boru("b", P, [ara([.060, .070, .045, .052, .034, .040, .020], i / 30) * (1 + .14 * math.sin(i * 1.1)) for i in range(31)], 16, "bal_parlak"); akinti("dam", P[12], .12, .026)
+    def bacak(P, s, ad): boru("b", P, [ara([.060, .070, .045, .052, .034, .040, .020], i / 30) * (1 + .14 * math.sin(i * 1.1)) for i in range(31)], 16, "bal_koyu"); akinti("dam", P[12], .12, .026)
     bacaklar(bacak); kanatlar("kanat_bal", 1.0, 1.05); bitir("bal_arisi")
 
 

@@ -32,6 +32,11 @@ func _ready() -> void:
 	_kol.add_excluded_object(hedef.get_rid())
 
 
+## Kamera bu gövdenin içinden geçebilir: yaklaşınca saydamlaşan bal duvarlar ve zarlar.
+func gormezden_gel(govde: CollisionObject3D) -> void:
+	_kol.add_excluded_object(govde.get_rid())
+
+
 func _unhandled_input(olay: InputEvent) -> void:
 	if olay is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var h: float = hassasiyet * Ayarlar.hassasiyet * (0.55 if _omuz > 0.5 else 1.0)

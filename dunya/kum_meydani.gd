@@ -60,18 +60,21 @@ func _kur() -> void:
 	isaretle("mangal", zemine(Vector2(-29.0, -72.6)))
 	isaretle("demirci", zemine(Vector2(8.2, 45.4)))
 	isaretle("cicek_adam", zemine(Vector2(-7.6, 46.4)))
-	isaretle("yusufcuk", zemine(Vector2(60, -2)))
+	isaretle("yusufcuk", zemine(Vector2(61.4, -0.8)))
 	isaretle("vadi", zemine(Vector2(-76, -78)))
 	isaretle("magara", zemine(Vector2(-34.6, -81.4)))
 	giris("Magara", zemine(Vector2(-32.0, -76.6)), 208.0)
 	giris("Kayma", zemine(Vector2(-1.6, 47.0)), 0.0)
 	isaretle("vaha", zemine(Vector2(-52, 26)))
+	YarikKiyisi.uzak_duvar(self)
 	_kampi_kur()
 	_yolu_kur()
 	_pusu_yeri()
 	_uzaklari_kur()
 	_mangali_kur()
 	fotograf("Kameraman", isaretler.kameraman, -90.0, 1.0, "foto1")
+	giris("Yarik", zemine(Vector2(52.0, 5.0)), -90.0)
+	giris("Yusufcuk", zemine(Vector2(58.6, 0.0)), 90.0)
 
 
 ## Kahramanın evi: kuma yarı gömülü dikiş kutusu ve çevresindeki makaralar.
@@ -177,6 +180,11 @@ func _magara_agzi(yer: Vector3, yon: float) -> void:
 
 # --- olup bitenler ---------------------------------------------------------
 
+## Kayma ve iniş sahneleri yalnızca oradan gelince oynar.
+func _varis_girisi() -> String:
+	return {"Kayma": "Baslangic", "Yusufcuk": "Yarik"}.get(Gecis.giris, super())
+
+
 func _basla() -> void:
 	Ses.mekan_muzigi("meydan", "dovus")
 	Ses.ortam("ruzgar", -13.0)
@@ -205,6 +213,7 @@ func _basla() -> void:
 		add_child(Kamp.new())
 	if Oyun.gecti("foto1"):
 		fotograf("Kamp", zemine(Vector2(-3.0, 55.0)), -62.0, 0.5)
+	add_child(YarikKiyisi.new())
 	if Gecis.giris == "Kayma":
 		_kaymadan_inis()
 	if not Oyun.oldu("acilis") and Oyun.hedef().kimlik == "tepe" and Gecis.giris == "Baslangic":
