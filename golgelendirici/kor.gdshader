@@ -11,7 +11,9 @@ void vertex(){ p0 = VERTEX*olcek; n0 = NORMAL; }
 void fragment(){
 	float n = g(p0*0.5), n2 = g(p0*1.7+0.3), n3 = g(p0*6.0);
 	float cat = abs(n+0.35*(n2-0.5)-0.47);
-	float sicak = smoothstep(0.055, 0.0, cat)*smoothstep(0.35, 0.6, n2+0.2);
+	// soğudukça kor yalnızca birkaç çatlakta kalır
+	float esik = 0.30*min(isi, 1.0);
+	float sicak = smoothstep(0.055, 0.0, cat)*smoothstep(0.60-esik, 0.78-esik, n2);
 	float dal = 0.75+0.25*sin(TIME*2.1+n*17.0);
 	ALBEDO = mix(vec3(0.028,0.026,0.032), vec3(0.09,0.085,0.10), n3)*(1.0-0.6*sicak);
 	METALLIC = 0.25; ROUGHNESS = mix(0.28, 0.75, n3); SPECULAR = 0.6;

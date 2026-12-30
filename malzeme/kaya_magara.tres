@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/kaya.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_g"]
+[ext_resource type="Texture2D" path="res://doku/kaya.jpg" id="3_d"]
+[ext_resource type="Texture2D" path="res://doku/kaya_normal.jpg" id="4_n"]
+[ext_resource type="Texture2D" path="res://doku/kul.jpg" id="5_t"]
+[ext_resource type="Texture2D" path="res://doku/kul_normal.jpg" id="6_n"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s")
+shader_parameter/duvar = ExtResource("3_d")
+shader_parameter/duvar_normal = ExtResource("4_n")
+shader_parameter/taban = ExtResource("5_t")
+shader_parameter/taban_normal = ExtResource("6_n")
+shader_parameter/gurultu = ExtResource("2_g")
+shader_parameter/duvar_renk = Color(0.62, 0.56, 0.74, 1)
+shader_parameter/taban_renk = Color(0.74, 0.68, 0.78, 1)
+shader_parameter/los = Color(0.24, 0.12, 0.36, 1)
+shader_parameter/isilti = 2.2

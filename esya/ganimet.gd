@@ -13,6 +13,7 @@ var donus_suresi := -1.0
 var _hiz := Vector3.ZERO
 var _yerde := false
 var _yas := 0.0
+var _ilk_y := INF
 var _cekilen: Node3D
 var _cekilme := 0.0
 var _gorunen: Node3D
@@ -81,8 +82,17 @@ func _physics_process(dt: float) -> void:
 	if _cekilen:
 		_cek(dt)
 		return
+	if _ilk_y == INF:
+		_ilk_y = global_position.y
+	elif global_position.y < _ilk_y - 4.5 and is_instance_valid(Dovus.kahraman):
+		cek(Dovus.kahraman)      # çukura düşen eşya kaybolmaz, kahramana uçar
+		return
 	if not _yerde:
 		_hiz.y -= 16.0 * dt
+		if Mekan.simdiki.arazi == null:      # içeride duvardan geçmesin
+			var c := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position, global_position + _hiz * Vector3(1, 0, 1) * (dt + 0.05), 1))
+			if not c.is_empty():
+				_hiz = (_hiz * Vector3(1, 0, 1)).bounce(c.normal) * 0.4 + Vector3.UP * _hiz.y
 		global_position += _hiz * dt
 		var taban := Mekan.zemin_yuksekligi(global_position) + 0.16
 		if global_position.y <= taban and _hiz.y < 0.0:

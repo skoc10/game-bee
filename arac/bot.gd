@@ -6,6 +6,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://arac/bot.tscn -- bas=tepe bit=pusu sinir=300
 ##
 ## bas, bit    veri/gorevler.json'daki görev adları;  sinir  bu kadar oyun saniyesi içinde bitmezse başarısız olur
+## iz=3        her 3 saniyede bir kahramanın yerini yazar
 ## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
 
 const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar"]
@@ -24,6 +25,8 @@ var _bekle := 0.0
 var _gorev_ani := 0.0
 var _son_gorev := ""
 var _rastgele := RandomNumberGenerator.new()
+var _deneme := 0
+var _aranan := {}                    ## eşya -> ona gitmek için geçen süre
 var _kullanilan := {}                ## etkileşim -> kullanıldığı an; hemen yeniden kullanmasın
 
 
@@ -112,6 +115,10 @@ func _physics_process(dt: float) -> void:
 	if get_tree().current_scene == null or arg.is_empty():
 		_oyna(dt)
 		return
+	if arg.has("iz") and _tik % int(60.0 * float(arg.iz)) == 0 and is_instance_valid(Dovus.kahraman):
+		var k := Dovus.kahraman
+		print("%6.1f  yer %s  durum %d  can %d  savaş %s  yakın %s  hedef %s" % [sure, k.global_position.snapped(Vector3.ONE * 0.1), k.durum, Oyun.can, Dovus.savas_var(),
+			k._yakindaki.etkilesim_metni() if k._yakindaki else "-", _hedef(k).snapped(Vector3.ONE * 0.1)])
 	if Oyun.gecti(String(arg.get("bit", "kralice"))) and not Sinema.acik and not Gecis.gecerken:
 		_bitir(true)
 	elif sure > float(arg.get("sinir", "300")) or sure - _gorev_ani > float(arg.get("gorev_siniri", "150")):
@@ -166,10 +173,12 @@ func _oyna(dt: float) -> void:
 	if Dovus.savas_var():
 		_dovus(k, dt)
 		return
-	if k._yakindaki and sure - float(_kullanilan.get(k._yakindaki.get_instance_id(), -99.0)) > 25.0:
-		if _tik % 6 < 2:
+	if k._yakindaki and not _yanlis_kapi(k._yakindaki) and sure - float(_kullanilan.get(k._yakindaki.get_instance_id(), -99.0)) > 25.0:
+		if _tik % 10 < 2:
 			_bas("etkiles")
-			if not k._yakindaki is Ganimet:
+			_deneme += 1
+			if not k._yakindaki is Ganimet and _deneme >= 6:      # üç basışta olmadıysa bir süre bırakır
+				_deneme = 0
 				_kullanilan[k._yakindaki.get_instance_id()] = sure
 		return
 	var hedef := _hedef(k)
@@ -177,10 +186,20 @@ func _oyna(dt: float) -> void:
 		git(k, hedef, dt)
 
 
+## Görev bu mekândayken ya da kapı görevin yerine açılmıyorken kapıdan geçilmez.
+func _yanlis_kapi(e: Node) -> bool:
+	if not e.has_meta("kapi"):
+		return false
+	var g: String = Oyun.hedef().mekan
+	return g == Mekan.simdiki.kimlik or Mekan.simdiki.arazi != null and e.get_meta("kapi") != g
+
+
 ## Yerdeki eşya yakınsa ona, yoksa görev işaretine gider.
 func _hedef(k: Kahraman) -> Vector3:
 	for g: Ganimet in get_tree().get_nodes_in_group("ganimet"):
-		if g.etkilesebilir() and g.global_position.distance_to(k.global_position) < 9.0:
+		var no := g.get_instance_id()
+		if g.etkilesebilir() and g.global_position.distance_to(k.global_position) < 9.0 and float(_aranan.get(no, 0.0)) < 5.0:
+			_aranan[no] = float(_aranan.get(no, 0.0)) + get_physics_process_delta_time()    # 5 saniyede varamazsa vazgeçer
 			return g.global_position
 	var m := Mekan.simdiki
 	return m.siradaki_nokta(k.global_position)
@@ -203,6 +222,11 @@ func git(k: Kahraman, nokta: Vector3, dt: float, dur := 0.4) -> void:
 		if _takilma > 2.2:
 			_takilma = 0.3
 			_yan = -_yan
+	# önü boşluksa atlar
+	if k.is_on_floor() and fark.length() > 2.0:
+		var on := k.global_position + fark.normalized() * 1.1
+		if Mekan.zemin_yuksekligi(on) < k.global_position.y - 2.4:
+			_bas("zipla")
 	if not k.is_on_floor() and _tik % 40 > 3:
 		_bas("zipla")
 
@@ -263,7 +287,10 @@ func _dovus(k: Kahraman, dt: float) -> void:
 		git(k, hedef.global_position, dt, 0.3)
 	else:
 		k.kamera.yon = atan2(-fark.x, -fark.z)
-		_bas_an("vurus", 9)
+		if k.is_on_floor():
+			_bas_an("vurus", 9)
+		else:
+			_bas("zipla")
 
 
 func _bas(tus: String) -> void:

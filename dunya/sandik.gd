@@ -16,6 +16,7 @@ var _model: Node3D
 var _kapak: Node3D
 var _isik: OmniLight3D
 var _parilti := 0.0
+var _gorunur := false
 
 
 func _ready() -> void:
@@ -67,8 +68,13 @@ func _process(dt: float) -> void:
 func parlat(yakin: bool) -> void:
 	if not gizli:
 		return
+	_gorunur = yakin
 	for g: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		g.transparency = 0.0 if yakin or not acik else 0.82
+
+
+func etkilesebilir() -> bool:
+	return super() and (not gizli or _gorunur)
 
 
 func etkiles(kahraman: Kahraman) -> void:

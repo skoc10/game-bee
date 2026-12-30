@@ -39,6 +39,15 @@ Karakterler, arılar, boss'lar, petler, silahlar, eşyaların çoğu ve bütün 
 | sandik | [treasure_chest](https://polyhaven.com/a/treasure_chest) |
 | pusula | [seadogs_compass](https://polyhaven.com/a/seadogs_compass) |
 
+Mağara ve Maden duvarlarının dokuları `doku/` klasöründedir; onlar da Poly Haven'dan, CC0:
+
+| Oyundaki adı | Poly Haven'daki adı |
+|---|---|
+| kaya | [rock_wall_10](https://polyhaven.com/a/rock_wall_10) |
+| kul | [burned_ground_01](https://polyhaven.com/a/burned_ground_01) |
+| toprak | [excavated_soil_wall](https://polyhaven.com/a/excavated_soil_wall) |
+| camur | [brown_mud_dry](https://polyhaven.com/a/brown_mud_dry) |
+
 ## Yazı tipi
 
 [Baloo 2](https://github.com/EkType/Baloo2), SIL Open Font License 1.1. Lisans metni `arayuz/yazi/OFL.txt` dosyasındadır.

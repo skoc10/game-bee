@@ -21,6 +21,7 @@ func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2
 		sure = minf(sure, 1.4)
 	Sinema.basla()
 	var g := k.global_position
+	k.yon = _bos_yon(k)
 	var on := k.yon
 	k.beden.duygu = "mutlu"
 	k.beden.oynat("goster")
@@ -50,6 +51,23 @@ func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2
 	k.beden.birak()
 	k.silahi_tak()
 	await Sinema.bitir(0.5)
+
+
+## Kameranın önüne kimse girmesin: kahramanın baktığı yöne en yakın boş yön.
+func _bos_yon(k: Kahraman) -> Vector3:
+	var uzay := k.get_world_3d().direct_space_state
+	for aci: float in [0.0, 0.9, -0.9, 1.7, -1.7, 2.5, -2.5]:
+		var y := k.yon.rotated(Vector3.UP, aci)
+		var bos := true
+		for yan: float in [-0.7, 0.0, 0.7]:
+			var bas := k.global_position + Vector3.UP * 0.9
+			var isin := PhysicsRayQueryParameters3D.create(bas, bas + y * 3.4 + y.cross(Vector3.UP) * yan, 1)
+			if not uzay.intersect_ray(isin).is_empty():
+				bos = false
+				break
+		if bos:
+			return y
+	return k.yon
 
 
 ## Modelin en büyük kenarını yarım metreye getiren ölçek.

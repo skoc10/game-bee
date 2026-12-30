@@ -135,11 +135,12 @@ func iyiles(miktar: float) -> void:
 func silah_ver(yeni: String) -> void:
 	if yeni not in silahlar:
 		silahlar.append(yeni)
+		silah_degisti.emit()
 	silah_sec(yeni)
 
 
 func silah_sec(yeni: String) -> void:
-	if yeni in silahlar and yeni != silah:
+	if yeni in silahlar and yeni != silah and Veri.al("silahlar").has(yeni):
 		silah = yeni
 		silah_degisti.emit()
 		degisti.emit()

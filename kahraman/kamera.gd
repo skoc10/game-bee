@@ -12,6 +12,7 @@ static var fareyi_yakala := true      ## testlerde ve kare çekerken kapatılır
 var yon := 0.0                        ## yatay bakış yönü; 0 iken -Z'ye bakar
 var egim := -0.10
 var uzaklik := 3.4                    ## mekân ya da boss değiştirebilir
+var binek_uzakligi := 7.2             ## sürüş kendi uzaklığını verir
 
 var _hiz_payi := 0.0
 var _omuz := 0.0
@@ -51,7 +52,7 @@ func _process(dt: float) -> void:
 	global_position = Vector3(lerpf(global_position.x, nokta.x, yatay), lerpf(global_position.y, nokta.y, 1.0 - exp(-(20.0 if binekte else 9.0) * dt)), lerpf(global_position.z, nokta.z, yatay))
 	_omuz = lerpf(_omuz, 1.0 if kahraman and kahraman.nisanda else 0.0, 1.0 - exp(-11.0 * dt))
 	var savas := 0.9 if Dovus.savas_var() else 0.0
-	_boy = lerpf(_boy, 7.2 if binekte else uzaklik + savas, 1.0 - exp(-2.4 * dt))
+	_boy = lerpf(_boy, binek_uzakligi if binekte else uzaklik + savas, 1.0 - exp(-2.4 * dt))
 	_kol.spring_length = lerpf(_boy, 1.75, _omuz)
 	_kol.position = Vector3(lerpf(0.3, 0.62, _omuz), lerpf(0.0, 0.16, _omuz), 0.0)
 	# sarsıntı: gürültüyle titreyen küçük dönüşler
@@ -59,6 +60,9 @@ func _process(dt: float) -> void:
 	var titrek := Vector3(_gurultu.get_noise_2d(_zaman * 22.0, 0.0), _gurultu.get_noise_2d(_zaman * 22.0, 40.0), _gurultu.get_noise_2d(_zaman * 22.0, 80.0)) * s * 0.16
 	rotation = Vector3(0.0, yon, 0.0)
 	_kol.rotation.x = egim
+	# dar yerde kamera kahramanın içine girince beden saydamlaşır
+	if kahraman:
+		kahraman.beden.saydamlastir(clampf(inverse_lerp(1.05, 0.55, _kol.get_hit_length()), 0.0, 1.0))
 	_kamera.rotation = titrek
 	var hiz := Vector2(hedef.velocity.x, hedef.velocity.z).length() if hedef is CharacterBody3D else 0.0
 	_hiz_payi = lerpf(_hiz_payi, clampf(hiz / 5.4, 0.0, 1.6), 1.0 - exp(-4.0 * dt))

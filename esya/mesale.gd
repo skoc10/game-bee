@@ -3,13 +3,10 @@ extends Node3D
 ## Sol elde yanan kibrit. Yandıkça kısalır; bitince söner ve bir közden yeniden yakılır.
 
 const BOY := 0.115                    ## dev kibritin eldeki ölçeği
+const GUC := 3.0                      ## ışığının gücü
 
 var _cop: Node3D
 var _alev: Alev
-
-
-func yenile() -> void:
-	Oyun.kibrit = 1.0
 
 
 func ele_al(beden: Beden) -> void:
@@ -19,7 +16,7 @@ func ele_al(beden: Beden) -> void:
 	k.scale = Vector3.ONE * BOY
 	k.name = "Cop"
 	_cop.add_child(k)
-	_alev = Alev.yeni(0.46, 3.4, 11.0, not Mekan.kumlu())
+	_alev = Alev.yeni(0.46, GUC, 14.0, not Mekan.kumlu())
 	_cop.add_child(_alev)
 	beden.tak("sol", _cop)
 	_kisalt()
@@ -43,7 +40,7 @@ func _physics_process(dt: float) -> void:
 	if Oyun.kibrit <= 0.0:
 		Oyun.kibrit = 0.0
 		Ekran.bildir("Kibrit bitti. Bir köz bul.", Tema.KIRMIZI)
-		get_parent().call("mesaleyi_degistir")
+		(get_parent() as Kahraman).mesaleyi_sondur()
 
 
 func _kisalt() -> void:
@@ -55,4 +52,4 @@ func _kisalt() -> void:
 	var bas := 3.95 * BOY * (2.0 * pay) - 0.20
 	cop.position.z = bas - 3.95 * BOY * pay
 	_alev.position = Vector3(0, 0, bas - 0.03)
-	_alev.enerji_ver(3.4 * smoothstep(0.0, 0.10, Oyun.kibrit))
+	_alev.enerji_ver(GUC * smoothstep(0.0, 0.10, Oyun.kibrit))

@@ -23,6 +23,7 @@ var _arg := {}
 var _oyun: Node
 var _kamera: Camera3D
 var _zaman := 0.0
+var _levha: Image                    # yarım kalan şerit; mekân değişirse olduğu kadarıyla kaydedilir
 
 
 func _ready() -> void:
@@ -120,11 +121,13 @@ func _cek(an: float) -> Image:
 func _serit(s: PackedFloat64Array) -> void:
 	var sutun := int(_arg.get("sutun", "4"))
 	var en := int(_arg.get("en", "480"))
+	if en <= 640:      # küçük karelerde az nokta çizilir, çekim hızlanır
+		get_viewport().scaling_3d_scale = 0.4
 	var kucuk := Vector2i(en, en * BOYUT.y / BOYUT.x)
 	if _arg.has("kirp"):    # ortadan bu oranda dikey bir dilim alır
 		kucuk.x = int(kucuk.x * float(_arg["kirp"]))
 	var adet := int(s[2])
-	var levha := Image.create(kucuk.x * sutun, kucuk.y * ceili(float(adet) / sutun), false, Image.FORMAT_RGB8)
+	_levha = Image.create(kucuk.x * sutun, kucuk.y * ceili(float(adet) / sutun), false, Image.FORMAT_RGB8)
 	for i in adet:
 		var resim := await _cek(s[0] + s[1] * i)
 		resim.convert(Image.FORMAT_RGB8)
@@ -132,8 +135,19 @@ func _serit(s: PackedFloat64Array) -> void:
 			var w := int(resim.get_width() * float(_arg["kirp"]))
 			resim = resim.get_region(Rect2i((resim.get_width() - w) / 2, 0, w, resim.get_height()))
 		resim.resize(kucuk.x, kucuk.y, Image.INTERPOLATE_LANCZOS)
-		levha.blit_rect(resim, Rect2i(Vector2i.ZERO, kucuk), Vector2i(i % sutun, i / sutun) * kucuk)
-	levha.save_png("%s.png" % _arg["cikti"])
+		_levha.blit_rect(resim, Rect2i(Vector2i.ZERO, kucuk), Vector2i(i % sutun, i / sutun) * kucuk)
+	_seridi_yaz()
+
+
+func _seridi_yaz() -> void:
+	if _levha:
+		_levha.save_png("%s.png" % _arg["cikti"])
+		_levha = null
+
+
+func _exit_tree() -> void:
+	_seridi_yaz()
+	get_tree().quit()
 
 
 func _olc(sure: float) -> void:

@@ -19,7 +19,7 @@ func _init() -> void:
 func bicim(x: float, z: float) -> float:
 	var y := _g.get_noise_2d(x, z) * 0.36 + _g.get_noise_2d(x * 0.22 + 50.0, z * 0.22) * 2.6 + 0.8
 	y += 4.6 * exp(-pow((z - 33.0) / 8.0, 2.0)) * smoothstep(34.0, 12.0, absf(x))
-	y = _duz(y, x, z, 0.0, 60.0, 15.0, 0.6)
+	y = _duz(y, x, z, 0.0, 56.0, 18.0, 0.6)
 	y = _duz(y, x, z, 0.0, -34.0, 17.0, 0.2)
 	y = _duz(y, x, z, 8.0, -68.0, 21.0, 0.0)
 	y = _duz(y, x, z, -34.0, -76.0, 12.0, 0.3)
@@ -57,12 +57,20 @@ func _kur() -> void:
 	isaretle("meydan", zemine(Vector2(0, -34)))
 	isaretle("para1", zemine(Vector2(8, -68)))
 	isaretle("kamp", zemine(Vector2(0, 52)))
-	isaretle("mangal", zemine(Vector2(-31, -70)))
+	isaretle("mangal", zemine(Vector2(-29.0, -72.6)))
+	isaretle("demirci", zemine(Vector2(8.2, 45.4)))
+	isaretle("cicek_adam", zemine(Vector2(-7.6, 46.4)))
+	isaretle("yusufcuk", zemine(Vector2(60, -2)))
+	isaretle("vadi", zemine(Vector2(-76, -78)))
+	isaretle("magara", zemine(Vector2(-34.6, -81.4)))
+	giris("Magara", zemine(Vector2(-32.0, -76.6)), 208.0)
+	giris("Kayma", zemine(Vector2(-1.6, 47.0)), 0.0)
 	isaretle("vaha", zemine(Vector2(-52, 26)))
 	_kampi_kur()
 	_yolu_kur()
 	_pusu_yeri()
 	_uzaklari_kur()
+	_mangali_kur()
 	fotograf("Kameraman", isaretler.kameraman, -90.0, 1.0, "foto1")
 
 
@@ -72,10 +80,10 @@ func _kampi_kur() -> void:
 	koy("makara_1", Vector2(-10.5, 57.5), Vector3(0, 20, 0), 1.0, -0.15)
 	koy("makara_2", Vector2(-12.6, 60.5), Vector3(90, 35, 0), 1.0, 0.75)
 	koy("makara_3", Vector2(11.5, 58.0), Vector3(0, -30, 4), 1.0, -0.2)
-	koy("dugme", Vector2(7.4, 51.6), Vector3(8, 30, 4), 1.0, 0.08)
-	koy("raptiye", Vector2(-7.2, 49.0), Vector3(150, 10, 20), 1.0, 0.5)
+	koy("dugme", Vector2(6.8, 53.4), Vector3(8, 30, 4), 1.0, 0.08)
+	koy("raptiye", Vector2(-13.6, 47.4), Vector3(150, 10, 20), 1.0, 0.5)
 	koy("mandal", Vector2(-16.5, 50.5), Vector3(4, 62, 8), 1.0, 0.1)
-	koy("misket_1", Vector2(10.4, 53.6), Vector3(0, 40, 0), 1.0, 0.3)
+	koy("misket_1", Vector2(11.4, 54.6), Vector3(0, 40, 0), 1.0, 0.3)
 
 
 ## Başlangıçtan pusuya giden yolun iki yanındaki kayıp eşyalar.
@@ -124,6 +132,49 @@ func _uzaklari_kur() -> void:
 	koy("sulama_kabi", Vector2(-66, 34), Vector3(0, 200, 78), 1.0, 4.0)
 
 
+## Devrik mangal: közünden kibrit yakılır, ağzından Mağara'ya inilir.
+func _mangali_kur() -> void:
+	var yer := zemine(Vector2(-27.4, -73.6))
+	koz(yer, 0.6)
+	if not Oyun.oldu("mesale"):
+		var e := etkilesim(yer + Vector3.UP * 0.5, "Kibriti közden yak", _kibriti_yak.bind(yer), 3.0)
+		e.name = "IlkKoz"
+	_magara_agzi(zemine(Vector2(-36.0, -84.0)), 28.0)
+	kapi(zemine(Vector2(-35.2, -82.6), 0.8), "Mağara'ya in", "magara", "Baslangic", func() -> String:
+		return "" if Oyun.oldu("mesale") else "İçerisi zifiri karanlık. Önce kibritini közden yak.", 3.2)
+
+
+## Çanağın dibindeki oyuk: kömürlerin çevrelediği kapkara bir ağız, içinden kor ışığı ve duman sızar.
+func _magara_agzi(yer: Vector3, yon: float) -> void:
+	var a := Node3D.new()
+	a.name = "MagaraAgzi"
+	a.position = yer
+	a.rotation_degrees = Vector3(-9, yon, 0)
+	add_child(a)
+	var delik := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.2, 5.6)
+	delik.mesh = q
+	delik.position.y = 1.2
+	var m := ShaderMaterial.new()
+	m.shader = load("res://golgelendirici/oyuk.gdshader")
+	delik.material_override = m
+	delik.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	a.add_child(delik)
+	var r := RandomNumberGenerator.new()
+	r.seed = 4
+	for i in 19:
+		var aci := lerpf(-0.30, PI + 0.30, i / 18.0)
+		var tas := model_ac("komur_%d" % r.randi_range(1, 3))
+		tas.position = Vector3(cos(aci) * 2.35, 0.9 + sin(aci) * 2.3, r.randf_range(-0.2, 0.35))
+		tas.rotation = Vector3(r.randf() * TAU, r.randf() * TAU, 0)
+		tas.scale = Vector3.ONE * r.randf_range(0.62, 0.98)
+		a.add_child(tas)
+		for g: GeometryInstance3D in tas.find_children("*", "GeometryInstance3D", true, false):
+			g.set_instance_shader_parameter("isi", r.randf_range(0.05, 0.75))
+	isik(yer + Vector3(0.6, 1.4, 1.2), Color(1.0, 0.42, 0.12), 3.4, 8.0)
+
+
 # --- olup bitenler ---------------------------------------------------------
 
 func _basla() -> void:
@@ -150,8 +201,111 @@ func _basla() -> void:
 	bulusma("gezgin1", zemine(Vector2(30, 26)), 10.0, [[["normal", 0.0, 0.0], ["normal", 3.0, 2.0]]])
 	bulusma("gezgin2", zemine(Vector2(-34, 8)), 10.0, [[["normal", 0.0, 0.0], ["igneci", 2.0, 3.0, 2.4]]])
 	_paralari_kur()
+	if Oyun.oldu("para1"):
+		add_child(Kamp.new())
+	if Oyun.gecti("foto1"):
+		fotograf("Kamp", zemine(Vector2(-3.0, 55.0)), -62.0, 0.5)
+	if Gecis.giris == "Kayma":
+		_kaymadan_inis()
 	if not Oyun.oldu("acilis") and Oyun.hedef().kimlik == "tepe" and Gecis.giris == "Baslangic":
 		_acilis()
+
+
+## Kibrit ilk kez yanar ve meşale olur.
+func _kibriti_yak(yer: Vector3) -> void:
+	if Oyun.oldu("mesale"):
+		return
+	if not Oyun.gecti("kamp1"):
+		Ekran.bildir("Yakacak bir kibritin yok", Tema.KIRMIZI)
+		return
+	get_node("IlkKoz").queue_free()
+	var k := kahraman
+	var f := ((yer - k.global_position) * Vector3(1, 0, 1)).normalized()
+	Sinema.basla()
+	Sinema.kamera(yer - f * 0.6 + f.cross(Vector3.UP) * 3.0 + Vector3.UP * 1.0, yer - f * 0.9 + Vector3.UP * 0.75, 40.0, 0.7)
+	await k.yuru(yer - f * 1.35)
+	k.don(yer)
+	k.beden.oynat("topla")
+	await Sinema.bekle(0.35)
+	Oyun.isaretle("mesale")
+	k.mesale_yak()
+	Ses.cal("kibrit", yer)
+	Efekt.sac("kor", yer + Vector3.UP * 0.6, 36, Vector3.UP, 4.0, 0.8, 1.2, 0.3)
+	await Sinema.bekle(0.5)
+	k.beden.duygu = "mutlu"
+	k.don(yer - f * 4.0)
+	Sinema.kamera(k.global_position - f * 2.6 + Vector3.UP * 1.1, k.global_position + Vector3.UP * 1.1, 40.0, 0.8)
+	Ekran.baslik("Kibrit Meşale", "Doksan saniye yanar. Her közde tazelenir.", 2.6, true)
+	await Sinema.bekle(2.5)
+	Oyun.gorev_bitir("mesale")
+	await Sinema.bitir()
+	Ekran.ogret([["mesale", "Kibriti yak, söndür"]], 7.0)
+
+
+## Kömür yokuşunun sonu: kapak tepenin ardından fırlar, süzülür, kampın kumunda kayarak durur.
+func _kaymadan_inis() -> void:
+	Sinema.basla()
+	var k := kahraman
+	var kapak := koy("kizak", Vector2(7, 20), Vector3.ZERO, 1.0, 0.1, "yok")
+	var bas := zemine(Vector2(10, 17), -1.0)
+	var konma := zemine(Vector2(2.6, 39.5), 0.10)
+	var son := zemine(Vector2(-1.8, 46.6), 0.10)
+	k.bin(kapak)
+	Sinema.kamera(zemine(Vector2(-4.4, 53.0), 0.8), Vector3(5, 9, 32), 52.0)
+	Ses.cal("gumbur", bas, 6.0, 0.8)
+	for i in 5:
+		Efekt.sac("duman", bas + Vector3.UP * (1.5 + i * 1.4), 8, Vector3.UP, 5.0, 0.6, 2.2, 1.2)
+	var t := 0.0
+	var ucus := 1.7
+	while t < ucus and not Sinema.atla:
+		var dt := get_physics_process_delta_time()
+		t += dt
+		var u := minf(t / ucus, 1.0)
+		var p := bas.lerp(konma, u) + Vector3.UP * sin(PI * u) * 8.0
+		kapak.global_position = p
+		kapak.rotation = Vector3(lerpf(-0.6, 0.35, u), PI + u * 7.0, 0.25 * sin(u * 9.0))
+		k.global_position = p + Vector3.UP * 0.16
+		k.beden.yon_kilidi = kapak.rotation.y
+		k.beden.rotation.x = kapak.rotation.x * 0.5
+		Sinema._hedef = p
+		Efekt.sac("duman", p, 1, Vector3.DOWN, 1.0, 0.7, 1.0, 0.4)
+		await get_tree().physics_frame
+	Efekt.sars(0.9)
+	Ses.cal("inis", konma, 2.0, 0.7)
+	Ses.cal("dalis", konma, -2.0)
+	Efekt.sac("kum", konma, 46, Vector3.UP, 6.5, 0.9, 1.7, 0.8)
+	t = 0.0
+	while t < 1.1 and not Sinema.atla:
+		var dt := get_physics_process_delta_time()
+		t += dt
+		var u := 1.0 - pow(1.0 - minf(t / 1.1, 1.0), 2.4)
+		var p := zemine(konma.lerp(son, u), 0.12 + 0.25 * absf(sin(u * 9.0)) * (1.0 - u))
+		kapak.global_position = p
+		kapak.rotation = Vector3(0.12 * (1.0 - u), PI + 7.0 + u * 3.2, 0.0)
+		k.global_position = p + Vector3.UP * 0.16
+		k.beden.yon_kilidi = kapak.rotation.y
+		k.beden.rotation.x = 0.0
+		Sinema._hedef = p + Vector3.UP * 0.5
+		if u < 0.85:
+			Efekt.sac("kum", p, 3, Vector3.UP, 3.5, 0.9, 1.2, 0.8)
+		await get_tree().physics_frame
+	kapak.global_position = son
+	k.global_position = son + Vector3.UP * 0.16
+	await Sinema.bekle(0.35)
+	k.beden.yon_kilidi = NAN
+	k.beden.rotation.x = 0.0
+	k.in_()
+	k.kilitle()
+	k.global_position = zemine(Vector2(son.x - 1.5, son.z + 1.2), 0.05)
+	k.reset_physics_interpolation()
+	k.don(k.global_position + Vector3(0, 0, 3))
+	Sinema.kamera(k.global_position + Vector3(0.7, 1.15, 2.7), k.global_position + Vector3.UP * 1.0, 42.0)
+	k.beden.duygu = "mutlu"
+	k.beden.oynat("sevin")
+	await Sinema.konus("kahraman", "Gün ışığı! Kum! Hiç bu kadar özlememiştim.", 2.2)
+	await Sinema.bitir()
+	Pet.cagir(k)
+	kendiliginden_kaydet("Baslangic")
 
 
 func _tepe() -> void:
@@ -355,6 +509,7 @@ func _para_kacisi(alan: BossAlani, b: Boss) -> void:
 	Oyun.gorev_bitir("para1")
 	await Sinema.bitir()
 	kendiliginden_kaydet("Kameraman")
+	add_child(Kamp.new())
 
 
 ## Para Arısı'nın kalktığı yerde sırtüstü kalmış bir geyik böceği vardır: ısıran pet.

@@ -12,5 +12,5 @@
 	"oz_kum":      {"ad": "Kum Özü", "tur": "malzeme", "renk": "f4cfa4", "nadir": true},
 	"bopcu":       {"ad": "Bopçu", "tur": "esya", "renk": "ffd98a", "aciklama": "Kızgın mısır tanesi. G ile fırlat, \"bop\" diye patlar."},
 	"ok":          {"ad": "Ok", "tur": "esya", "renk": "e6d3b0", "aciklama": "Yay için toplu iğne ucu ok."},
-	"nektar":      {"ad": "Nektar", "tur": "esya", "renk": "ff8fb8", "aciklama": "İçince 50 can verir. Çantadan kullanılır."}
+	"nektar":      {"ad": "Nektar", "tur": "esya", "renk": "ff8fb8", "aciklama": "İçince 50 can verir. H tuşuyla ya da çantadan içilir."}
 }

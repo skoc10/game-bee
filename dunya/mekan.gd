@@ -14,8 +14,11 @@ var isaretler := {}                   ## ad -> yer: görevlerin ve pusulanın g�
 var girisler := {"Baslangic": [Vector3.ZERO, 0.0]}   ## ad -> [yer, bakış yönü (derece)]
 var yol: Array[Vector3] = []          ## girişten sona ana yol; iç mekânlarda pusula ve bot bunu izler
 var kahraman: Kahraman
+var hava: Environment                 ## mekânın ışığı ve sisi
 
 static var _sekiller := {}            # model adı -> çarpışma şekli
+
+var _ucgenler := []                   # iç mekân kabuğunun üçgenleri: [TriangleMesh, AABB]
 
 
 func _enter_tree() -> void:
@@ -74,6 +77,8 @@ static func zemin_yuksekligi(yer: Vector3) -> float:
 	if simdiki.arazi:
 		return simdiki.arazi.yukseklik(yer.x, yer.z)
 	var c := simdiki.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(yer + Vector3.UP * 0.6, yer + Vector3.DOWN * 24.0, 1))
+	if c.is_empty():      # fizik daha hazır değilse ya da nokta kabuğun içinde kaldıysa
+		c = simdiki.kabuga(yer + Vector3.UP * 1.2, Vector3.DOWN)
 	return c.position.y if not c.is_empty() else yer.y - 24.0
 
 
@@ -88,8 +93,7 @@ func tavan(yer: Vector3) -> float:
 ## Görevin (ya da pusulada aranan yerin) işaretine giderken varılacak ilk nokta.
 func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
 	if isaret == "":
-		var g := Oyun.hedef()
-		isaret = g.isaret if g.mekan == kimlik else "cikis"
+		isaret = hedef_isareti()
 	if not isaretler.has(isaret):
 		return Vector3.INF
 	var son: Vector3 = isaretler[isaret]
@@ -100,6 +104,15 @@ func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
 	if absf(i - j) < 1.0:
 		return son
 	return yol[clampi(floori(i) + 1 if j > i else ceili(i) - 1, 0, yol.size() - 1)]
+
+
+## Sıradaki görevin bu mekândaki işareti; görev başka yerdeyse oraya giden kapının işareti.
+func hedef_isareti() -> String:
+	var g := Oyun.hedef()
+	if g.mekan == kimlik:
+		return g.isaret
+	var yer: Dictionary = Veri.al("mekanlar").get(g.mekan, {}).get("yer", {})
+	return yer.isaret if yer.get("mekan", "") == kimlik else "cikis"
 
 
 ## Noktanın yol üzerindeki yeri: 2.5, ikinci ile üçüncü noktanın ortası demektir.
@@ -130,11 +143,93 @@ func arazi_kur(orta: Vector2, yari: float, bicim: Callable, malzeme: Material, u
 	arazi.kur()
 
 
-## (x, z) ya da (x, _, z) noktasını zemine oturtur.
+## (x, z) ya da (x, _, z) noktasını zemine oturtur. İç mekânda noktanın altındaki tabanı bulur.
 func zemine(yer: Variant, ustu := 0.0) -> Vector3:
 	var x: float = yer.x
 	var z: float = yer.y if yer is Vector2 else yer.z
-	return Vector3(x, (arazi.yukseklik(x, z) if arazi else (yer.y if yer is Vector3 else 0.0)) + ustu, z)
+	if arazi:
+		return Vector3(x, arazi.yukseklik(x, z) + ustu, z)
+	var y: float = yer.y if yer is Vector3 else 0.0
+	var c := kabuga(Vector3(x, y + 1.6, z), Vector3.DOWN)
+	return Vector3(x, (c.position.y if not c.is_empty() else y) + ustu, z)
+
+
+## İç mekânın kabuğunu koyar (blender/ic.py üretir), ana yolu doldurur.
+func ic_kur(ad: String, yol_olsun := true) -> Node3D:
+	var n := model_ac(ad)
+	n.name = "Kabuk_" + ad
+	add_child(n)
+	carpisma_ekle(n, ad)
+	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		g.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		_ucgenler.append([g.mesh.generate_triangle_mesh(), g.get_aabb()])
+	if yol_olsun:
+		for p: Array in Veri.al("ic_mekanlar")[ad].yollar[0]:
+			yol.append(Vector3(p[0], p[1], p[2]))
+	return n
+
+
+## Kabuğun, verilen noktadan bakılınca görünen yeri: {position, normal} ya da boş. Fizik henüz hazır değilken de çalışır.
+func kabuga(bas: Vector3, yon: Vector3) -> Dictionary:
+	var en_iyi := {}
+	for u: Array in _ucgenler:
+		if (u[1] as AABB).grow(0.1).intersects_ray(bas, yon) == null:
+			continue
+		var c: Dictionary = (u[0] as TriangleMesh).intersect_ray(bas, yon)
+		if not c.is_empty() and (en_iyi.is_empty() or bas.distance_squared_to(c.position) < bas.distance_squared_to(en_iyi.position)):
+			en_iyi = c
+	return en_iyi
+
+
+## Kabuğun duvarına ya da tavanına, yüzeyine dik duracak biçimde eşya asar.
+func duvara(model: String, bas: Vector3, yon: Vector3, olcek := 1.0, gomme := 0.0) -> Node3D:
+	var c := kabuga(bas, yon.normalized())
+	if c.is_empty():
+		return null
+	var n := model_ac(model)
+	var dik: Vector3 = c.normal if (c.normal as Vector3).dot(yon) < 0.0 else -c.normal
+	var on := Vector3.UP if absf(dik.y) < 0.8 else Vector3.BACK
+	n.transform = Transform3D(Basis.looking_at(-dik.cross(on).cross(dik).normalized(), dik).scaled(Vector3.ONE * olcek), c.position - dik * gomme)
+	add_child(n)
+	return n
+
+
+## Düşünce ya da değince canı biraz götürüp kahramanı son bastığı yere döndüren kutu: kor çukuru, uçurum.
+func tehlike(yer: Vector3, boy: Vector3, kor := false) -> Area3D:
+	var a := Area3D.new()
+	a.collision_layer = 0
+	a.collision_mask = 2
+	var s := CollisionShape3D.new()
+	var k := BoxShape3D.new()
+	k.size = boy
+	s.shape = k
+	a.add_child(s)
+	a.position = yer
+	add_child(a)
+	a.body_entered.connect(func(b: Node3D) -> void:
+		if b is Kahraman:
+			if kor:
+				Efekt.sac("kor", b.global_position, 40, Vector3.UP, 7.0, 0.8, 1.4, 0.4)
+				Ses.cal("sonme", b.global_position)
+			(b as Kahraman).dustu())
+	return a
+
+
+## Bölümün son görevi bittiyse lisansa damga vurur ve sıradaki bölümü söyler.
+func bolum_sonu() -> void:
+	var no := Oyun.bolum() - 1 if Oyun.hedef().kimlik != "son" else 6
+	if Oyun.damga >= no:
+		return
+	await Odul.damga(no, bolum_adi(no + 1) if no < 6 else "")
+
+
+## "Bölüm 3" -> "Karakol"
+static func bolum_adi(no: int) -> String:
+	for m: Dictionary in Veri.al("mekanlar").values():
+		if m.get("alt", "") == "Bölüm %d" % no:
+			return m.ad
+	return ""
 
 
 ## Modeli yerleştirir. don derece, gomme kuma gömülme payıdır. carpisma: "ag", "kabuk" ya da "yok".
@@ -293,6 +388,7 @@ func kapi(yer: Vector3, metin: String, hedef: String, isaret := "Baslangic", aci
 	e.metin = metin
 	e.mesafe = mesafe
 	e.position = yer
+	e.set_meta("kapi", hedef)
 	add_child(e)
 	e.etkilesildi.connect(func(_k: Kahraman) -> void:
 		var neden: String = acik.call() if acik.is_valid() else ""
@@ -301,6 +397,38 @@ func kapi(yer: Vector3, metin: String, hedef: String, isaret := "Baslangic", aci
 		else:
 			Gecis.git(hedef, isaret))
 	return e
+
+
+## Kibriti tazeleyen köz.
+func koz(yer: Vector3, olcek := 0.45) -> Koz:
+	var k := Koz.new()
+	k.olcek = olcek
+	k.position = yer
+	add_child(k)
+	return k
+
+
+## Yakılabilen dev mum.
+func mum(olay: String, yer: Vector3, olcek := 1.0) -> Mum:
+	var m := Mum.new()
+	m.olay = olay
+	m.olcek = olcek
+	m.position = yer
+	add_child(m)
+	return m
+
+
+## Kırılınca malzeme veren damar.
+func yatak(olay: String, yer: Vector3, malzeme := "komur", adet := 3, model := "komur_2", olcek := 0.55) -> Yatak:
+	var y := Yatak.new()
+	y.olay = olay
+	y.malzeme = malzeme
+	y.adet = adet
+	y.model = model
+	y.olcek = olcek
+	y.position = yer
+	add_child(y)
+	return y
 
 
 ## Bir öbek düşman. liste: [[tür, x, z], ...]
@@ -336,7 +464,8 @@ func ortam(dosya: String) -> Environment:
 	w.name = "Ortam"
 	w.environment = (load(dosya) as Environment).duplicate()
 	add_child(w)
-	return w.environment
+	hava = w.environment
+	return hava
 
 
 func isik(yer: Vector3, renk: Color, enerji := 2.0, menzil := 8.0, golge := false, ust: Node = null) -> OmniLight3D:

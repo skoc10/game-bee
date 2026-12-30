@@ -38,3 +38,25 @@ func test_tuyler_katmanli_cizilir() -> void:
 		assert_not_null(parca, "%s katmanlı olmalı" % ad)
 		assert_eq(parca.multimesh.buffer.size(), parca.multimesh.instance_count * 12)
 	model.free()
+
+
+## Her tarifin malzemesi en geç o bölümde bulunabilmeli: arılardan, sandıklardan, damarlardan ya da boss'tan.
+func test_tariflerin_malzemesi_zamaninda_bulunur() -> void:
+	var ilk := {"komur": 2, "demir": 1}                  # damarlar (Mağara, Maden) ve şövalyeler
+	for tur: String in Veri.al("arilar"):
+		for ad: String in Veri.al("arilar")[tur].dusen:
+			ilk[ad] = mini(ilk.get(ad, 9), 1)
+	for bolum: String in Veri.al("sandiklar").malzeme:
+		for ad: String in Veri.al("sandiklar").malzeme[bolum]:
+			ilk[ad] = mini(ilk.get(ad, 9), int(bolum))
+	var gorevler := {}
+	for g: Dictionary in Veri.al("gorevler").sira:
+		gorevler[g.kimlik] = int(g.bolum)
+	var yenen := {"para_arisi_son": "karakol1", "komur_arisi": "komur", "demir_arisi": "demir", "bal_arisi": "karakol2", "kum_arisi": "kumari"}
+	for tur: String in yenen:
+		ilk[Veri.al("bosslar")[tur].oz] = gorevler[yenen[tur]]
+	for ad: String in Veri.al("tarifler"):
+		var t: Dictionary = Veri.al("tarifler")[ad]
+		for m: String in t.malzeme:
+			assert_true(Veri.al("esyalar").has(m), "%s eşya listesinde olmalı" % m)
+			assert_lte(ilk.get(m, 99), int(t.bolum), "%s için %s o bölümde bulunmalı" % [ad, m])

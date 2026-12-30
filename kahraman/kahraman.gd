@@ -57,7 +57,8 @@ var _yakindaki: Node3D
 var _guc_basili := -1.0
 var _izler := {}
 var _son_yer := Vector3.ZERO          # kahramanın bastığı son sağlam yer
-var _yer_sayaci := 0.0
+var _yer_sayaci := 0.0               # yerde aralıksız geçen süre
+var _sikisma := 0.0
 var _hayalet: ShaderMaterial
 var _yuruyus := 0                       # sahnelerdeki yürüyüşün sırası; yenisi eskisini keser
 
@@ -255,7 +256,18 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 	_inis_hizi = -velocity.y
 	move_and_slide()
 	_arenada_tut()
-	if is_on_floor():
+	# dar bir yarıkta asılı kalan dalış ya da düşüş biter
+	_sikisma = _sikisma + dt if not is_on_floor() and get_real_velocity().length() < 0.6 else 0.0
+	if _sikisma > 0.5 and _dalista:
+		_dalista = false
+		_gec(Durum.SERBEST)
+		beden.birak()
+	elif _sikisma > 1.5:
+		_sikisma = 0.0
+		dustu()
+	if not is_on_floor():
+		_yer_sayaci = 0.0
+	else:
 		_yer_sayaci += dt
 		if _yer_sayaci > 0.5 and get_floor_normal().y > 0.8:
 			_son_yer = global_position
@@ -263,7 +275,7 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 		if not yerde:
 			_indi()
 	if global_position.y < Mekan.alt_sinir():
-		_bosluga_dustu()
+		dustu()
 
 
 func _indi() -> void:
@@ -281,12 +293,12 @@ func _indi() -> void:
 
 
 ## Boş bir çukura düşen kahraman canının birazını yitirip son bastığı yere döner.
-func _bosluga_dustu() -> void:
+func dustu() -> void:
 	global_position = _son_yer + Vector3.UP * 0.4
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
 	Ekran.parla(Color.BLACK, 1.0, 0.7)
-	Oyun.can = maxf(1.0, Oyun.can - Oyun.en_cok_can() * 0.15)
+	Oyun.can = maxf(1.0, Oyun.can - Oyun.en_cok_can() * 0.10)
 	Oyun.degisti.emit()
 
 
@@ -543,7 +555,8 @@ func hasar_al(h: Hasar) -> bool:
 	Ses.cal("yara", Vector3.INF, -3.0)
 	Oyun.degisti.emit()
 	if durum == Durum.BINEK:
-		(binek as Yusufcuk).vuruldu()
+		if is_instance_valid(binek) and binek.has_method("vuruldu"):
+			binek.call("vuruldu")
 	elif Oyun.can <= 0.0:
 		_ol()
 		return true
@@ -630,6 +643,8 @@ func don(nokta: Vector3) -> void:
 func bin(b: Node3D) -> void:
 	binek = b
 	velocity = Vector3.ZERO
+	_yakindaki = null
+	Ekran.gostergeler.istem = ""
 	_gec(Durum.BINEK)
 	beden.oynat("otur")
 	$Sekil.set_deferred("disabled", true)
@@ -752,18 +767,34 @@ func mesaleyi_degistir() -> void:
 	if not Oyun.oldu("mesale") or durum == Durum.BINEK:
 		return
 	if is_instance_valid(mesale):
-		mesale.sondur()
-		mesale = null
-		silahi_tak()
+		mesaleyi_sondur()
+	elif Oyun.kibrit > 0.02:
+		_mesaleyi_al()
 	else:
-		mesale_yak()
+		Ekran.bildir("Kibrit bitti. Bir köz bul.", Tema.KIRMIZI)
+		Ses.cal("bos", Vector3.INF, -8.0)
 
 
+## Kibriti bir közden tazeler ve yakar.
 func mesale_yak() -> void:
+	Oyun.kibrit = 1.0
+	_mesaleyi_al()
+
+
+## Kibrit söner. bitir doğruysa yeniden yakmak için köz gerekir.
+func mesaleyi_sondur(bitir := false) -> void:
+	if bitir:
+		Oyun.kibrit = 0.0
+	if is_instance_valid(mesale):
+		mesale.sondur()
+	mesale = null
+	silahi_tak()
+
+
+func _mesaleyi_al() -> void:
 	if not is_instance_valid(mesale):
 		mesale = Mesale.new()
 		add_child(mesale)
-	mesale.yenile()
 	silahi_tak()
 
 

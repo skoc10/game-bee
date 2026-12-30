@@ -129,7 +129,9 @@ static func para_etiketi() -> HBoxContainer:
 	l.add_theme_font_size_override("font_size", 38)
 	l.text = str(Oyun.para)
 	h.add_child(l)
-	Oyun.degisti.connect(func() -> void: l.text = str(Oyun.para))
+	var yaz := func() -> void: l.text = str(Oyun.para)
+	Oyun.degisti.connect(yaz)
+	l.tree_exited.connect(func() -> void: Oyun.degisti.disconnect(yaz), CONNECT_ONE_SHOT)
 	return h
 
 

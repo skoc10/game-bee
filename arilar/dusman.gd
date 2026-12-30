@@ -112,6 +112,7 @@ func _physics_process(dt: float) -> void:
 	_itme = _itme.lerp(Vector3.ZERO, 1.0 - exp(-9.0 * dt))
 	move_and_slide()
 	velocity = kendi
+	_arenada_kal()
 	var taban := Mekan.zemin_yuksekligi(global_position) + _en_alcak()
 	if global_position.y < taban:
 		global_position.y = taban
@@ -121,6 +122,17 @@ func _physics_process(dt: float) -> void:
 		var kamera := get_viewport().get_camera_3d()
 		if kamera:
 			govde.tuy_ayari(kamera.global_position)
+
+
+## Kapalı dövüşte arı da çemberin dışına çıkamaz; yoksa kahraman ona yetişemez.
+func _arenada_kal() -> void:
+	if not uyanik or Dovus.arena_yaricapi <= 0.0:
+		return
+	var f := (global_position - Dovus.arena_merkezi) * Vector3(1, 0, 1)
+	var sinir := Dovus.arena_yaricapi - yaricap * 0.6
+	if f.length() > sinir and f.length() < Dovus.arena_yaricapi + 10.0:
+		f = f.normalized() * sinir
+		global_position = Vector3(Dovus.arena_merkezi.x + f.x, global_position.y, Dovus.arena_merkezi.z + f.z)
 
 
 ## Düşmanın aklı: alt sınıf, duruma göre velocity'yi ve duruşu verir.

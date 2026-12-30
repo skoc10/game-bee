@@ -76,6 +76,39 @@ static func tanit(b: Boss, ilk: bool) -> void:
 	await Sinema.bekle(2.2 if ilk else 0.9)
 
 
+## Boss'un malzemesi yerinden kalkar, döne döne bir araya gelir ve boss görünür.
+static func topla_parcalari(b: Boss, parcalar: Array[Node3D], sure: float, tur_: String, renk: Color) -> void:
+	var orta := b.global_position
+	b.visible = false
+	var ilkler := parcalar.map(func(g: Node3D) -> Transform3D: return g.global_transform)
+	var agac := b.get_tree()
+	var t := 0.0
+	while t < sure and not Sinema.atla:
+		var dt := b.get_process_delta_time()
+		t += dt
+		for i in parcalar.size():
+			var u := smoothstep(0.0, 1.0, clampf((t - i * sure * 0.025) / (sure * 0.65), 0.0, 1.0))
+			var g := parcalar[i]
+			var bas: Transform3D = ilkler[i]
+			var aci := atan2(bas.origin.z - orta.z, bas.origin.x - orta.x) + u * 6.5
+			var r := lerpf(((bas.origin - orta) * Vector3(1, 0, 1)).length(), 0.4 + 0.5 * sin(PI * i / parcalar.size()), u)
+			var y := lerpf(bas.origin.y, orta.y - 0.9 + 1.8 * i / parcalar.size(), u) + sin(PI * u) * 1.8
+			g.global_position = Vector3(orta.x + cos(aci) * r, y, orta.z + sin(aci) * r)
+			g.rotation += Vector3(5.0, 8.0, 2.0) * dt * (1.2 - u)
+			g.scale = bas.basis.get_scale() * lerpf(1.0, 0.4, u)
+		if randf() < 0.6:
+			Efekt.sac(tur_, orta, 2, Vector3.UP, 4.0, 1.0, 1.2, 1.4)
+		Efekt.sarsinti = maxf(Efekt.sarsinti, 0.3 * t / sure)
+		await agac.process_frame
+	for g in parcalar:
+		g.queue_free()
+	Ekran.parla(renk, 0.6, 0.5)
+	b.visible = true
+	b.govde.ezilme = 0.6
+	Efekt.sac(tur_, orta, 50, Vector3.UP, 7.0, 1.0, 1.5, 1.0)
+	Efekt.sac("kum", orta - Vector3.UP * 1.6, 26, Vector3.UP, 5.0, 0.95, 1.6, 1.5)
+
+
 func bitir() -> void:
 	if olay != "":
 		Oyun.isaretle(olay)

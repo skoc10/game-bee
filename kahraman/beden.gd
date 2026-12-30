@@ -69,6 +69,7 @@ var _ayak_payi := 0.0          # ayaklar ne kadar eylemin ayak anahtarlarını i
 var _ayak_hedefi := {}
 var _basili := {"sol": true, "sag": true}
 var _takili := {}
+var _saydam := 0.0
 
 
 func _ready() -> void:
@@ -148,6 +149,15 @@ func ayak_bicagi_tak() -> void:
 
 func parca(ad: String) -> Node3D:
 	return _p.get(ad)
+
+
+## 0 görünür, 1 görünmez. Kamera çok yaklaşınca kullanılır.
+func saydamlastir(x: float) -> void:
+	if absf(x - _saydam) < 0.04 and not (x == 0.0 and _saydam > 0.0):
+		return
+	_saydam = x
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		g.transparency = x
 
 
 ## Silahın dünyadaki yeri: elin tuttuğu nokta ve silahın uzandığı yön.

@@ -26,7 +26,7 @@ static func yeni(boyu: float, isik_enerjisi := 0.0, menzil := 6.0, golge := fals
 	a.gi_mode = GI_MODE_DISABLED
 	if isik_enerjisi > 0.0:
 		a.isik = OmniLight3D.new()
-		a.isik.light_color = Color(1.0, 0.58, 0.24)
+		a.isik.light_color = Color(1.0, 0.70, 0.40)
 		a.isik.omni_range = menzil
 		a.isik.shadow_enabled = golge
 		a.isik.position.y = boyu * 0.5

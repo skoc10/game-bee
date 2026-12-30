@@ -19,4 +19,5 @@ void fragment(){
 		NORMAL = normalize(NORMAL - (TANGENT*(yuk(p+vec2(e,0.0))-h) + BINORMAL*(yuk(p+vec2(0.0,e))-h))*2.4*uz); c = mix(0.62, 1.05, h);
 	}
 	ALBEDO = mix(renk, vec3(0.36,0.17,0.06), smoothstep(0.50,0.72,n)*0.55)*mix(0.85,1.1,n2)*c; METALLIC = 0.95; ROUGHNESS = 0.20+0.30*n2*n+0.15*(1.0-c);
+	EMISSION = renk * 0.10 * c;      // karanlıkta da seçilsin
 }

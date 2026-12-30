@@ -359,8 +359,36 @@ def bahce():
     bitir("ev")
 
 
+# ================================================================ mağara
+
+def mantarlar():
+    """Karanlıkta parlayan mantar öbekleri."""
+    for no, (tohum, liste) in enumerate(((81, ((0, 0, 1.0, .62), (.62, .18, .62, .42), (-.50, .30, .46, .34), (.22, -.52, .34, .26))), (82, ((0, 0, 1.55, .46), (.46, -.12, 1.05, .34), (-.40, .10, .80, .30), (-.10, -.44, .55, .24), (.30, .46, .40, .22)))), 1):
+        basla(tohum)
+        for x, y, h, r in liste:
+            ex = x * .30 + random.uniform(-.06, .06); ey = y * .30 - .05
+            boru("sap", catmull([(x, y, -.10), (x + ex * .2, y + ey * .2, h * .45), (x + ex, y + ey, h)], 14), [r * (.26 - .10 * math.sin(math.pi * i / 14)) for i in range(15)], 14, "mantar_sap", yukari=DIK)
+            n = 16; bas = [(math.sin(math.pi * .5 * i / n) ** .8, math.cos(math.pi * .5 * i / n)) for i in range(n + 1)]; D = dogrult((x + ex, y + ey, h - r * .10), (ex * .5, ey * .5, 1))
+            donustur(boru("kapak", [(0, 0, r * .72 * c) for q, c in reversed(bas)] + [(0, 0, -.05 * r), (0, 0, .05 * r), (0, 0, .16 * r)], [max(.002, r * q) for q, c in reversed(bas)][::1] + [r * .93, r * .55, r * .20], 34, "mantar_kapak", yukari=DIK, kapak=False, sekil=lambda t, a: 1 + .035 * math.sin(a * 5 + x * 9)), D)
+            donustur(boru("alt", [(0, 0, -.03 * r), (0, 0, .10 * r), (0, 0, .17 * r)], [r * .94, r * .52, r * .20], 34, "mantar_isik", yukari=DIK, kapak=False), D)
+            for q in range(5): a = q * 2.4 + x * 5; b = .35 + .22 * (q % 3); elips("benek", D @ Vector((r * math.sin(b) ** .8 * math.cos(a), r * math.sin(b) ** .8 * math.sin(a), r * .72 * math.cos(b))), (r * .10, r * .10, r * .05), 10, 6, "mantar_isik")
+        bitir(f"mantar_{no}")
+
+
+def kizak():
+    """Kömür yokuşunda üstüne binilen gazoz kapağı; dişleri yukarı bakar."""
+    basla(83); S = 252; v = []; uv = []; f = []
+    kenar = [(0, .0), (.40, -.008), (.72, -.012), (.89, -.004), (.97, .036), (1.01, .10), (1.04, .20), (1.096, .33), (1.112, .36), (1.09, .364), (1.0, .20), (.94, .08), (.84, .044), (.4, .04), (0, .04)]
+    for r, z in kenar:
+        for j in range(S + 1):
+            a = 2 * math.pi * j / S; t = max(0, min(1, (r - .94) / .14)); rr = r * (1 + .040 * t * math.cos(21 * a)); v.append((rr * math.cos(a), rr * math.sin(a), z + .020 * t * math.cos(21 * a))); uv.append((.5 + r * math.cos(a) / 2.3, .5 + r * math.sin(a) / 2.3))
+    for i in range(len(kenar) - 1):
+        for j in range(S): k = i * (S + 1) + j; f.append((k, k + 1, k + S + 2, k + S + 1))
+    nesne("kapak", v, f, uv, mat="kapak"); bitir("kizak")
+
+
 if __name__ == "__main__":
-    hepsi = [dikis_kutusu, ors, cay_mumu, tezgah, tabela, mangal, komur_yigini, karakol_dis, ray, vagon, ahsap_destek, hurda, vantilator, fis, petek_kapi, bal_kafes, taht, petek_sutun, esyalar, bahce]
+    hepsi = [dikis_kutusu, ors, cay_mumu, tezgah, tabela, mangal, komur_yigini, karakol_dis, ray, vagon, ahsap_destek, hurda, vantilator, fis, petek_kapi, bal_kafes, taht, petek_sutun, esyalar, bahce, mantarlar, kizak]
     istenen = os.environ.get("ESYA", "").split(",") if os.environ.get("ESYA") else None
     for is_ in hepsi:
         if not istenen or is_.__name__ in istenen: is_()

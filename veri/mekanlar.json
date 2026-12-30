@@ -4,7 +4,7 @@
 	"kameraman":      {"ad": "Kameraman", "aranan": ["fotoğraf makinesi", "kamera", "kayıt"], "acan": "", "yer": {"mekan": "kum_meydani", "isaret": "kameraman"}},
 	"demirci":        {"ad": "Demirci", "aranan": ["örs", "silah"], "acan": "para1", "yer": {"mekan": "kum_meydani", "isaret": "demirci"}},
 	"cicek_adam":     {"ad": "Çiçek Adam", "aranan": ["çiçek", "dükkan", "satıcı"], "acan": "para1", "yer": {"mekan": "kum_meydani", "isaret": "cicek_adam"}},
-	"magara":         {"ad": "Mağara", "alt": "Bölüm 2", "sahne": "res://dunya/magara.tscn", "aranan": ["mangal", "kömür"], "acan": "kamp1", "yer": {"mekan": "kum_meydani", "isaret": "mangal"}},
+	"magara":         {"ad": "Mağara", "alt": "Bölüm 2", "sahne": "res://dunya/magara.tscn", "aranan": ["mangal", "kömür"], "acan": "kamp1", "yer": {"mekan": "kum_meydani", "isaret": "magara"}},
 	"yarik":          {"ad": "Yarık", "sahne": "res://dunya/yarik.tscn", "aranan": ["uçurum", "yusufçuk"], "acan": "kamp2", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},
 	"karakol":        {"ad": "Karakol", "alt": "Bölüm 3", "sahne": "res://dunya/karakol.tscn", "aranan": ["bal", "nöbet"], "acan": "yusufcuk", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},
 	"maden":          {"ad": "Maden", "alt": "Bölüm 4", "sahne": "res://dunya/maden.tscn", "aranan": ["vagon", "tünel", "hurdalık"], "acan": "karakol1", "yer": {"mekan": "kum_meydani", "isaret": "yusufcuk"}},

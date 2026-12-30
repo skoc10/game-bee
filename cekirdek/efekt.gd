@@ -7,6 +7,7 @@ const TURLER := {
 	"zerre":    {"adet": 900, "omur": 1.5, "boy": 0.035, "renk": ["fff0b8", "ffc14d", "ffb03a00"], "cekim": -1.2, "sonum": 2.4, "egri": [1.0, 0.9, 0.2], "doku": "nokta", "parlak": 2.6},
 	"kivilcim": {"adet": 500, "omur": 0.42, "boy": 0.028, "renk": ["ffffff", "ffd27a", "ff7a2a00"], "cekim": -14.0, "sonum": 1.0, "egri": [1.0, 0.8, 0.1], "doku": "nokta", "parlak": 5.0, "uzun": 6.0},
 	"kum":      {"adet": 700, "omur": 0.95, "boy": 0.30, "renk": ["eec4a000", "ecc09aa8", "e2b28c00"], "cekim": -0.25, "sonum": 3.4, "egri": [0.35, 1.0, 1.6], "doku": "bulut", "isikli": true},
+	"toz":      {"adet": 500, "omur": 1.1, "boy": 0.34, "renk": ["8a7a9200", "8a7a92a0", "6a5c7800"], "cekim": -0.15, "sonum": 3.2, "egri": [0.35, 1.0, 1.7], "doku": "bulut", "isikli": true},
 	"tane":     {"adet": 700, "omur": 0.7, "boy": 0.022, "renk": ["f6d3b2", "e9bd97", "dcae8800"], "cekim": -9.0, "sonum": 0.6, "egri": [1.0, 1.0, 0.7], "doku": "nokta", "isikli": true},
 	"duman":    {"adet": 400, "omur": 1.8, "boy": 0.55, "renk": ["4a405000", "4a4050a0", "38304000"], "cekim": 0.9, "sonum": 2.2, "egri": [0.4, 1.0, 1.8], "doku": "bulut", "isikli": true},
 	"kor":      {"adet": 700, "omur": 1.4, "boy": 0.045, "renk": ["ffe6a8", "ff8a2c", "c8280000"], "cekim": 1.6, "sonum": 1.2, "egri": [1.0, 0.8, 0.0], "doku": "nokta", "parlak": 6.0},
@@ -66,6 +67,8 @@ func sars(miktar: float, yer := Vector3.INF) -> void:
 
 ## Verilen türden parçacık saçar. yon ve hiz çıkış yönü, yayilma 0..1 dağınıklıktır.
 func sac(tur: String, yer: Vector3, sayi: int, yon := Vector3.UP, hiz := 3.0, yayilma := 0.8, boy := 1.0, genislik := 0.12) -> void:
+	if tur == "kum" and not Mekan.kumlu():
+		tur = "toz"
 	var p := _sac(tur)
 	for i in sayi:
 		var r := Vector3(randfn(0.0, 1.0), randfn(0.0, 1.0), randfn(0.0, 1.0)).normalized()
