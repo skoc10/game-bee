@@ -131,15 +131,23 @@ func zemine(yer: Variant, ustu := 0.0) -> Vector3:
 
 ## Modeli yerleştirir. don derece, gomme kuma gömülme payıdır. carpisma: "ag", "kabuk" ya da "yok".
 func koy(model: String, yer: Variant, don := Vector3.ZERO, olcek := 1.0, ustu := 0.0, carpisma := "ag", ust: Node = null) -> Node3D:
-	var n: Node3D = (load("res://model/%s.glb" % model) as PackedScene).instantiate()
+	var n := model_ac(model)
 	n.name = model.capitalize().replace(" ", "")
 	n.position = zemine(yer, ustu)
 	n.rotation_degrees = don
 	n.scale = Vector3.ONE * olcek
 	(ust if ust else self).add_child(n, true)
+	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+		g.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	if carpisma != "yok":
 		carpisma_ekle(n, model, carpisma)
 	return n
+
+
+## Modeli açar: bizim ürettiğimiz (model/) ya da hazır (model/hazir/) olabilir.
+static func model_ac(ad: String) -> Node3D:
+	var yol := "res://model/%s.glb" % ad
+	return (load(yol if ResourceLoader.exists(yol) else "res://model/hazir/%s.gltf" % ad) as PackedScene).instantiate()
 
 
 static func carpisma_ekle(n: Node3D, model: String, tur := "ag") -> StaticBody3D:

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/kanat.gdshader" id="1_s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s")
+shader_parameter/damar_renk = Color(1, 0.22, 0.02, 1)
+shader_parameter/saydam = 0.2

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://arac/ikon.gd" id="1"]
+
+[node name="Ikon" type="Node"]
+script = ExtResource("1")

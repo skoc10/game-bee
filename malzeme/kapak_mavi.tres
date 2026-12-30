@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/kapak.gdshader" id="1_uy5sv"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_hh68u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uy5sv")
+shader_parameter/boya = Color(0.16, 0.36, 0.72, 1)
+shader_parameter/gurultu = ExtResource("2_hh68u")

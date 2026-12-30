@@ -2,7 +2,7 @@
 	"ikiz":   {"ad": "İkiz Kılıç", "yuva": 1, "takim": "kilic", "carpan": 1.0, "hiz": 1.0, "renk": "dfe9ff", "aciklama": "Makasın iki yarısı. +5'te birleşip dev makas olur."},
 	"kor":    {"ad": "Kor Kılıcı", "yuva": 2, "takim": "kilic", "carpan": 1.0, "hiz": 1.0, "renk": "ff8a3c", "etki": "yakar", "aciklama": "Köz tutmuş jilet. Vurduğunu 3 saniye yakar."},
 	"altin":  {"ad": "Altın Kılıç", "yuva": 2, "takim": "kilic", "carpan": 0.8, "hiz": 1.0, "renk": "ffd65c", "etki": "altin", "aciklama": "Bilenmiş madeni para. Yenilen arı iki kat para bırakır."},
-	"demir":  {"ad": "Demir Kılıç", "yuva": 2, "takim": "kilic", "carpan": 1.32, "hiz": 0.73, "renk": "b9c4d0", "etki": "kalkan_kirar", "aciklama": "Yassı dövülmüş çivi. Yavaş ve ağırdır, kalkan kırar."},
+	"demir":  {"ikon": "demir_kilic", "ad": "Demir Kılıç", "yuva": 2, "takim": "kilic", "carpan": 1.32, "hiz": 0.73, "renk": "b9c4d0", "etki": "kalkan_kirar", "aciklama": "Yassı dövülmüş çivi. Yavaş ve ağırdır, kalkan kırar."},
 	"bal":    {"ad": "Bal Kılıcı", "yuva": 2, "takim": "kilic", "carpan": 0.88, "hiz": 1.0, "renk": "ffb02e", "etki": "yavaslatir", "aciklama": "Donmuş bal. Vurduğunu yavaşlatır."},
 	"cam":    {"ad": "Cam Kılıç", "yuva": 2, "takim": "kilic", "carpan": 1.1, "hiz": 1.05, "renk": "9ff4ff", "etki": "dalga", "aciklama": "Eritilmiş kum. Her üçüncü vuruş bir dalga fırlatır."},
 	"mizrak": {"ad": "Mızrak", "yuva": 3, "takim": "mizrak", "carpan": 1.0, "hiz": 1.0, "renk": "e8f0ff", "aciklama": "Yorgan iğnesi. Uzağa yetişir, uçarken de kullanılır."},

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.03, 0.2, 0.42, 1)
+metallic = 0.55
+roughness = 0.28
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.06
+rim_enabled = true
+rim = 0.7
+rim_tint = 0.2

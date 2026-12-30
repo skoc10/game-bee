@@ -1,6 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/bal.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_g"]
 
 [resource]
-albedo_color = Color(0.78, 0.27, 0.012, 1)
-metallic_specular = 0.25
-roughness = 0.5
+render_priority = 0
+shader = ExtResource("1_s")
+shader_parameter/isik = 0.35
+shader_parameter/gurultu = ExtResource("2_g")

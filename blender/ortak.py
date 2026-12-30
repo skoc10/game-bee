@@ -54,6 +54,11 @@ def parca(ad, ust=None, yer=(0, 0, 0), eklem=(0, 0, 0)):
     _parcalar[ad] = (ust, Vector(yer), Vector(eklem)); _simdiki[0] = ad
 
 
+def parca_don(ad):
+    """Daha önce açılmış bir parçaya geri döner."""
+    _simdiki[0] = ad
+
+
 def parcalari_kur():
     """Her parçayı tek nesnede birleştirir, merkezini eklemine alır ve üst parçasına bağlar."""
     grup = defaultdict(list)
@@ -177,7 +182,7 @@ def egri(ad, disari, delikler=(), kalin=.02, pah=.006, mat=None, pahcoz=2):
     return _kaydet(o, mat)
 
 
-def kanat(ad, L, W, kok, yon, s):
+def kanat(ad, L, W, kok, yon, s, mat="kanat"):
     """Zar kanat. kok: gövdeye bağlandığı nokta, s: +1 sol, -1 sağ."""
     A, B = 34, 14; v = []; uv = []; f = []
     R = Matrix.Rotation(math.radians(yon[0]) * s, 3, "Z") @ Matrix.Rotation(math.radians(-yon[1]) * s, 3, "Y") @ Matrix.Rotation(math.radians(yon[2]), 3, "X")
@@ -190,7 +195,29 @@ def kanat(ad, L, W, kok, yon, s):
             v.append(Vector(kok) + R @ Vector((s * u * L, y, .035 * math.sin(math.pi * w) * L * .4 * u + .05 * u * u * L))); uv.append((u, w))
     for i in range(A):
         for j in range(B): k = i * (B + 1) + j; f.append((k, k + 1, k + B + 2, k + B + 1))
-    return nesne(ad, v, f, uv, mat="kanat", kaynak=False)
+    return nesne(ad, v, f, uv, mat=mat, kaynak=False)
+
+
+def tas(ad, c, r, mat, kirik=.35, bol=3, ez=(1, 1, 1)):
+    """Kırık yüzlü taş ya da kömür parçası."""
+    b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=bol, radius=1); kay = Vector((random.random() * 50, random.random() * 50, random.random() * 50))
+    yuzler = [Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized() for _ in range(13)]
+    for v in b.verts:
+        d = v.co.normalized(); m = 1.0
+        for y in yuzler:  # düzlemlerle kesilmiş gibi köşeli
+            q = d.dot(y)
+            if q > .55: m = min(m, (.80 + .10 * math.sin(y.x * 9)) / q)
+        m *= 1 + kirik * .22 * noise.noise(d * 2.3 + kay); v.co = Vector((d.x * r * m * ez[0], d.y * r * m * ez[1], d.z * r * m * ez[2])) + Vector(c)
+    me = bpy.data.meshes.new(ad); b.to_mesh(me); b.free(); o = bpy.data.objects.new(ad, me); bpy.context.collection.objects.link(o)
+    yumusat_aci(o, 22); return _kaydet(o, mat)
+
+
+def altigen(r, cx=0, cy=0, don=0, ters=False):
+    return [(cx + r * math.cos(k * math.pi / 3 + don), cy + r * math.sin(k * math.pi / 3 + don)) for k in range(6)][::(-1 if ters else 1)]
+
+
+def daire(r, n, cx=0, cy=0, ters=False):
+    return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)][::(-1 if ters else 1)]
 
 
 # --- nesne işlemleri -------------------------------------------------------

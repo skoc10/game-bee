@@ -126,7 +126,7 @@ func _silahlar(p: Vector2) -> void:
 		var dolu := Oyun.guc_dolum
 		var g: Dictionary = Veri.al("gucler")[Oyun.guc]
 		_altigen(Vector2(x, p.y), 46.0, Color(Tema.MOR, 0.85), Veri.renk(g.renk) if dolu >= 1.0 else Color(Tema.SOLUK, 0.5), 4.0)
-		var resim := Tema.ikon(Oyun.guc)
+		var resim := Tema.ikon(g.ikon)
 		if resim:
 			draw_texture_rect(resim, Rect2(x - 30, p.y - 30, 60, 60), false, Color(1, 1, 1, 1.0 if dolu >= 1.0 else 0.4))
 		if dolu < 1.0:
@@ -142,7 +142,7 @@ func _silahlar(p: Vector2) -> void:
 			continue
 		var secili := ad == Oyun.silah
 		_altigen(Vector2(x, p.y), 42.0 if secili else 34.0, Color(Tema.MOR, 0.9 if secili else 0.65), Tema.BAL if secili else Color(Tema.BAL, 0.35), 4.0 if secili else 2.5)
-		var resim := Tema.ikon(ad)
+		var resim := Tema.ikon(Veri.al("silahlar")[ad].get("ikon", ad))
 		var r := 34.0 if secili else 26.0
 		if resim:
 			draw_texture_rect(resim, Rect2(x - r, p.y - r, r * 2.0, r * 2.0), false, Color(1, 1, 1, 1.0 if secili else 0.7))

@@ -680,6 +680,8 @@ func silahi_tak() -> void:
 	var takim: String = Veri.al("silahlar")[Oyun.silah].takim
 	beden.mizrakli = takim == "mizrak"
 	beden.mesaleli = is_instance_valid(mesale)
+	if "ayak_bicagi" in Oyun.silahlar:
+		beden.ayak_bicagi_tak()
 	if Oyun.silah == "ikiz":
 		beden.tak("sag", null)
 		beden.tak("sol", null)

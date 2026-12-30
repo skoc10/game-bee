@@ -31,6 +31,7 @@ var mesaleli := false          ## sol elde meşale var
 var yon_kilidi := NAN          ## doluysa beden hareket yönü yerine buraya döner
 var bak: Variant = null        ## başın döneceği nokta ya da düğüm
 var duygu := "sakin"
+var konusuyor := false          ## ağzı oynar
 var titreme := 0.0             ## soğuk ya da korkuda
 
 var _p := {}                   # parça adı -> düğüm
@@ -135,6 +136,16 @@ func bicak_goster(yan: String, goster: bool) -> void:
 		(_p["makas_" + yan] as Node3D).visible = goster
 
 
+## Kalemtıraş bıçakları: çizmelerin yanına bir kez takılır.
+func ayak_bicagi_tak() -> void:
+	if _takili.has("ayak"):
+		return
+	_takili["ayak"] = null
+	for yan: String in YANLAR:
+		var b: Node3D = (load("res://model/silah_ayak_bicagi.glb") as PackedScene).instantiate()
+		(_p["ayak_" + yan] as Node3D).add_child(b)
+
+
 func parca(ad: String) -> Node3D:
 	return _p.get(ad)
 
@@ -170,6 +181,7 @@ func guncelle(dt: float, hareket: Vector3, yerde: bool, zemin := Vector3.UP) -> 
 	_bacaklari_kur(adim_boyu, global_basis.inverse() * zemin, yerde, dt)
 	_kollari_kur(dt)
 	_kanatlari_kur()
+	_yayi_kur()
 	_yuzu_kur(dt)
 	for uc in _atki:
 		uc.ilerlet(dt, global_transform)
@@ -373,7 +385,38 @@ func _kanatlari_kur() -> void:
 		(_p[ad] as Node3D).basis = Basis(Vector3.UP, s * katla) * Basis(Vector3.BACK, s * (cirpma - (1.0 - acik) * (0.30 if on else 0.05))) * (_kanat_durusu[ad] as Basis)
 
 
+## Konuşurken ağız açılıp kapanır.
+func _agzi_kur(dt: float) -> void:
+	if not _p.has("agiz"):
+		return
+	var acik := (0.55 + 0.45 * sin(_zaman * 19.0) * sin(_zaman * 7.3)) if konusuyor else 0.0
+	var a: Node3D = _p["agiz"]
+	a.scale = a.scale.lerp(Vector3(1.0 - 0.25 * acik, 1.0 + 3.2 * acik, 1.0 + 0.4 * acik), 1.0 - exp(-24.0 * dt))
+
+
+## Gerilen yayın ipi: toka uçlarından sağ ele uzanır, ok bırakılınca düzelir.
+func _yayi_kur() -> void:
+	var yay := takili("sol")
+	if yay == null or not is_instance_valid(yay):
+		return
+	var ust: Node3D = yay.find_child("ip_ust", true, false)
+	var alt: Node3D = yay.find_child("ip_alt", true, false)
+	if ust == null or alt == null:
+		return
+	var orta := (ust.global_position + alt.global_position) * 0.5
+	var gergin: bool = _eylem_adi == "yay_nisan" or (_eylem_adi == "yay" and _eylem_ani > 0.10 and _eylem_ani < 0.42)
+	var nokta := silah_yeri("sag").origin if gergin else orta
+	if not gergin or nokta.distance_to(orta) > 0.9:
+		nokta = orta
+	for ip: Node3D in [ust, alt]:
+		var fark := nokta - ip.global_position
+		var dik := fark.normalized()
+		var yan := dik.cross(global_basis.x).normalized() if absf(dik.dot(global_basis.x.normalized())) < 0.95 else dik.cross(Vector3.UP).normalized()
+		ip.global_basis = Basis((-dik).cross(yan).normalized(), -dik * fark.length(), yan)
+
+
 func _yuzu_kur(dt: float) -> void:
+	_agzi_kur(dt)
 	if not _p.has("kapak_sol"):
 		return
 	_kirpma -= dt

@@ -1,11 +1,11 @@
 #!/bin/bash
 # Modelleri Blender'da yeniden üretip model/ klasörüne yazar.
 #   blender/uret.sh            hepsini üretir
-#   blender/uret.sh kahraman   yalnızca birini üretir (kahraman, ari ya da esya)
+#   blender/uret.sh insan      yalnızca birini üretir (klasördeki bir betiğin adı)
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
 mkdir -p ../model
-[ $# -eq 0 ] && set -- kahraman ari esya
+[ $# -eq 0 ] && set -- insan ari esya silah boss pet mekan
 isler=(); hata=0
 for b in "$@"; do
   blender --background --factory-startup --python-exit-code 1 --python "$b.py" -- "$PWD/../model" 2>&1 | grep -E '^MODEL|Error|line [0-9]+' &

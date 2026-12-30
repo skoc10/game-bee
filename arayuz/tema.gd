@@ -10,6 +10,7 @@ const KIRMIZI := Color("ff5a4f")
 const SOLUK := Color("bfa9c9")
 
 static var _tema: Theme
+static var _ikonlar := {}              # çizilirken bellekte kalsınlar
 
 
 static func al() -> Theme:
@@ -59,5 +60,7 @@ static func kutu(renk: Color, kose := 16, kenar := Color.TRANSPARENT, kalinlik :
 
 ## Eşya ve silahların küçük resmi. arac/ikon.gd modellerden üretir.
 static func ikon(ad: String) -> Texture2D:
-	var yol := "res://arayuz/ikon/%s.png" % ad
-	return load(yol) if ResourceLoader.exists(yol) else null
+	if not _ikonlar.has(ad):
+		var yol := "res://arayuz/ikon/%s.png" % ad
+		_ikonlar[ad] = load(yol) if ResourceLoader.exists(yol) else null
+	return _ikonlar[ad]

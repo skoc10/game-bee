@@ -37,7 +37,7 @@ func _yasa(dt: float) -> void:
 		hedef = _av.global_position
 		kos = 11.0
 	else:
-		hedef = kahraman.global_position - kahraman.yon * 1.1 + kahraman.yon.cross(Vector3.UP) * 0.9
+		hedef = kahraman.global_position + kahraman.yon * 0.5 + kahraman.yon.cross(Vector3.UP) * 1.35
 	var fark := (hedef - global_position) * Vector3(1, 0, 1)
 	var istenen := fark.normalized() * minf(kos, fark.length() * 3.0) if fark.length() > 0.35 else Vector3.ZERO
 	hiz = hiz.lerp(istenen, 1.0 - exp(-8.0 * dt))

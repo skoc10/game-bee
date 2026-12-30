@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://golgelendirici/ahsap.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://malzeme/gurultu.tres" id="2_g"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s")
+shader_parameter/acik = Color(0.58, 0.33, 0.17, 1)
+shader_parameter/koyu = Color(0.25, 0.115, 0.055, 1)
+shader_parameter/olcek = 0.42
+shader_parameter/cila = 0.45
+shader_parameter/gurultu = ExtResource("2_g")
