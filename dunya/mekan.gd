@@ -77,6 +77,14 @@ static func zemin_yuksekligi(yer: Vector3) -> float:
 	return c.position.y if not c.is_empty() else yer.y - 24.0
 
 
+## Noktanın üstündeki boşluk; açık havada sonsuz sayılır.
+func tavan(yer: Vector3) -> float:
+	if arazi:
+		return 99.0
+	var c := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(yer + Vector3.UP * 0.3, yer + Vector3.UP * 30.0, 1))
+	return c.position.y - yer.y if not c.is_empty() else 30.0
+
+
 ## Görevin (ya da pusulada aranan yerin) işaretine giderken varılacak ilk nokta.
 func siradaki_nokta(yer: Vector3, isaret := "") -> Vector3:
 	if isaret == "":
@@ -205,6 +213,78 @@ func bolge(yer: Vector3, yaricap: float, is_: Callable, bir_kez := true) -> Area
 			a.queue_free()
 		is_.call())
 	return a
+
+
+## Fotoğraf makinesi. yon, kahramanın poz verirken baktığı yön (derece, 0 = +Z).
+func fotograf(giris_adi: String, yer: Vector3, yon := 0.0, olcek := 1.0, gorev := "") -> FotografMakinesi:
+	var f := FotografMakinesi.new()
+	f.giris = giris_adi
+	f.olcek = olcek
+	f.uzaklik = 5.4 * olcek + 0.6
+	f.gorev = gorev
+	f.position = yer
+	f.rotation_degrees.y = yon
+	add_child(f)
+	if not girisler.has(giris_adi):
+		giris(giris_adi, yer, yon)
+	return f
+
+
+## Eşya sandığı. altin doluysa içinden o kalıcı gelişme çıkar.
+func sandik(olay: String, yer: Vector3, yon := 0.0, altin := "", hazir := {}, gizli := false) -> Sandik:
+	var s := Sandik.new()
+	s.olay = olay
+	s.altin = altin
+	s.hazir = hazir
+	s.gizli = gizli
+	s.position = yer
+	s.rotation_degrees.y = yon
+	add_child(s)
+	return s
+
+
+func boss_alani(olay: String, tur: String, yer: Vector3, yaricap: float, sahne := Callable()) -> BossAlani:
+	var b := BossAlani.new()
+	b.olay = olay
+	b.tur = tur
+	b.yaricap = yaricap
+	b.sahne = sahne
+	b.position = yer
+	add_child(b)
+	return b
+
+
+## Konuşulan karakter. yon baktığı yön, 0 = +Z.
+func karakter(kim: String, yer: Vector3, yon := 0.0, bosta := "", model := "") -> Karakter:
+	var k := Karakter.yeni(kim, yon, bosta, model)
+	k.position = yer
+	add_child(k)
+	return k
+
+
+## Boss yenilince Kameraman kendiliğinden gelir: uzaktan bir flaş patlar, oyun kaydedilir.
+func kendiliginden_kaydet(giris_adi: String) -> void:
+	if not is_instance_valid(kahraman):
+		return
+	Ekran.parla(Color.WHITE, 0.7, 0.6)
+	Ses.cal("flas")
+	FotografMakinesi.fotograf_al(get_tree(), kahraman.global_position + kahraman.yon * 2.4 + Vector3.UP * 1.1, kahraman.global_position + Vector3.UP * 0.95)
+	Oyun.mekan = kimlik
+	Oyun.giris = giris_adi
+	Oyun.iyiles(Oyun.en_cok_can())
+	Oyun.kaydet()
+	Ekran.bildir("Kameraman uzaktan çekti. Oyun kaydedildi.", Tema.YESIL)
+
+
+## Yanına gelince E ile yapılan iş.
+func etkilesim(yer: Vector3, metin: String, is_: Callable, mesafe := 2.4) -> Etkilesim:
+	var e := Etkilesim.new()
+	e.metin = metin
+	e.mesafe = mesafe
+	e.position = yer
+	add_child(e)
+	e.etkilesildi.connect(func(_k: Kahraman) -> void: is_.call())
+	return e
 
 
 ## Başka bir mekâna açılan kapı. Kilitliyse nedenini söyler.

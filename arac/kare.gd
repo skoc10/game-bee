@@ -11,7 +11,9 @@ extends Node
 ## olcum=saniye         bu süre boyunca kare hızını ölçüp yazar
 ## giris=Ad             mekânın hangi girişinden başlanacağı;  isinla=x,z  kahramanı oraya koyar
 ## hareket=ad:an,...    o anda kahramanın bedenine kahraman/hareketler.gd'deki hareketi yaptırır
-## bot=1                kahramanı arac/bot.gd oynatır
+## bot=1                kahramanı arac/bot.gd oynatır; izle=1 ise ara sahneleri atlamaz
+## yap=an:ifade;...     o anda ifadeyi çalıştırır; k kahraman, m mekân, D Dovus, O Oyun, E Ekran:  yap=3:D.dusmanlar[0].set("can",50)
+## pencere=canta        arayuz/ içindeki pencereyi açar
 ## gorev=ad             ilerlemeyi o göreve gelmiş gibi hazırlar
 ## oyun={"seviye":5}    ilerlemeyi değiştirir (cekirdek/oyun.gd'deki alanlar)
 
@@ -31,15 +33,19 @@ func _ready() -> void:
 	pencere.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	pencere.content_scale_size = BOYUT
 	KameraKolu.fareyi_yakala = false
+	Kayit.klasor = String(_arg.get("cikti", "user://kare")) + "_kayit/"   # oyuncunun kaydına dokunmaz
 	if _arg.has("gorev"):
 		Bot.hazirla(Oyun, _arg.gorev)
 	Oyun.yukle_durum(JSON.parse_string(_arg.get("oyun", "{}")))
 	Oyun.can = float(_arg.get("can", Oyun.en_cok_can()))
 	Gecis.giris = _arg.get("giris", "Baslangic")
-	_oyun = (load(_arg.get("sahne", ProjectSettings.get_setting("application/run/main_scene"))) as PackedScene).instantiate()
+	_oyun = (load(_arg.get("sahne", "res://dunya/kum_meydani.tscn")) as PackedScene).instantiate()
 	add_child(_oyun)
 	if _arg.has("bot"):
-		add_child(Bot.new())
+		var bot := Bot.new()
+		if _arg.has("izle"):
+			bot.arg = {"izle": "1", "sessiz": "1", "bit": "yok"}
+		add_child(bot)
 	var kol := _oyun.find_child("KameraKolu", true, false)
 	if _arg.has("isinla"):
 		var p := String(_arg["isinla"]).split_floats(",")
@@ -56,6 +62,10 @@ func _ready() -> void:
 		_kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(_kamera)
 		_kamera.make_current()
+	if _arg.has("pencere"):
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		await get_tree().create_timer(0.6).timeout
+		Ekran.ac_pencere("res://arayuz/%s.gd" % _arg.pencere)
 	if _arg.has("olcum"):
 		await _olc(float(_arg["olcum"]))
 	if _arg.has("kare"):
@@ -80,6 +90,14 @@ func _process(dt: float) -> void:
 				Input.action_press(ad)
 			else:
 				Input.action_release(ad)
+	for y: String in String(_arg.get("yap", "")).split(";", false):
+		var an := float(y.get_slice(":", 0))
+		if _zaman >= an and _zaman - dt < an:
+			var ifade := Expression.new()
+			if ifade.parse(y.substr(y.find(":") + 1), ["k", "m", "D", "O", "E"]) == OK:
+				ifade.execute([Dovus.kahraman, Mekan.simdiki, Dovus, Oyun, Ekran], self)
+			if ifade.has_execute_failed() or ifade.get_error_text() != "":
+				push_error("yap: %s: %s" % [y, ifade.get_error_text()])
 	for h: String in String(_arg.get("hareket", "")).split(",", false):
 		if _zaman >= float(h.get_slice(":", 1)) and _zaman - dt < float(h.get_slice(":", 1)):
 			(_oyun.find_child("Beden", true, false) as Beden).oynat(h.get_slice(":", 0))

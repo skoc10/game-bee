@@ -22,7 +22,7 @@ func _ready() -> void:
 	_baslik = VBoxContainer.new()
 	_baslik.alignment = BoxContainer.ALIGNMENT_CENTER
 	_baslik.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_baslik.offset_bottom = -260
+	_baslik.offset_bottom = -560
 	_baslik.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_baslik.modulate.a = 0.0
 	_baslik_ust = _etiket(92, Tema.KREM)
@@ -85,7 +85,10 @@ func kapat_pencere() -> void:
 
 # --- kısa gösteriler -------------------------------------------------------
 
-func baslik(ust: String, alt := "", sure := 2.6) -> void:
+## altta: yazı ekranın alt üçte birinde durur (kahraman bir şey gösterirken).
+func baslik(ust: String, alt := "", sure := 2.6, altta := false) -> void:
+	_baslik.offset_top = 560.0 if altta else 0.0
+	_baslik.offset_bottom = -40.0 if altta else -560.0
 	_baslik_ust.text = ust
 	_baslik_alt.text = alt
 	_baslik.scale = Vector2.ONE * 1.06
@@ -98,6 +101,11 @@ func baslik(ust: String, alt := "", sure := 2.6) -> void:
 
 func bildir(metin: String, renk := Tema.KREM, resim: Texture2D = null) -> void:
 	gostergeler.bildir(metin, renk, resim)
+
+
+## Tuşları öğreten satır. Her öge [eylem ya da hazır yazı, ne yaptığı]; eylemin tuşu ayarlardan okunur.
+func ogret(satirlar: Array, sure := 8.0) -> void:
+	gostergeler.ogret(satirlar.map(func(o: Array) -> Array: return [Ayarlar.tus_adi(o[0]) if InputMap.has_action(o[0]) else o[0], o[1]]), sure)
 
 
 func karart(sure := 0.6) -> void:

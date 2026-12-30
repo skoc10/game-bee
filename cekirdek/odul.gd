@@ -24,6 +24,9 @@ func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2
 	var on := k.yon
 	k.beden.duygu = "mutlu"
 	k.beden.oynat("goster")
+	for yan: String in ["sag", "sol"]:
+		k.beden.tak(yan, null)
+		k.beden.bicak_goster(yan, false)
 	var esya := Ganimet.model(model)
 	esya.scale = Vector3.ONE * _sigdir(esya)
 	var tasiyici := Node3D.new()
@@ -32,10 +35,10 @@ func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2
 	_isik = Mekan.simdiki.isik(g + Vector3.UP * 2.3 + on * 0.5, renk, 3.2, 5.0)
 	Ses.cal("odul")
 	Efekt.sac("yildiz", g + Vector3.UP * 1.7, 14, Vector3.UP, 2.6, 1.0, 1.2, 0.2)
-	Ekran.baslik(ust, alt, sure)
-	Sinema.kamera(g + on * 2.5 + on.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.0, g + Vector3.UP * 1.25, 42.0)
+	Ekran.baslik(ust, alt, sure, true)
+	Sinema.kamera(g + on * 3.1 + on.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.0, g + Vector3.UP * 1.18, 42.0)
 	var t := 0.0
-	Sinema.kamera(g + on * 2.0 - on.cross(Vector3.UP) * 0.5 + Vector3.UP * 1.25, g + Vector3.UP * 1.32, 38.0, sure + 0.4)
+	Sinema.kamera(g + on * 2.7 - on.cross(Vector3.UP) * 0.5 + Vector3.UP * 1.2, g + Vector3.UP * 1.22, 40.0, sure + 0.4)
 	while t < sure and not Sinema.atla:
 		t += get_process_delta_time()
 		tasiyici.rotation.y += get_process_delta_time() * 2.0
@@ -45,6 +48,7 @@ func goster(model: String, ust: String, alt: String, renk := Tema.BAL, sure := 2
 	tasiyici.queue_free()
 	_isik.queue_free()
 	k.beden.birak()
+	k.silahi_tak()
 	await Sinema.bitir(0.5)
 
 
@@ -54,7 +58,7 @@ func _sigdir(n: Node3D) -> float:
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		var k := m.get_aabb().size
 		en = maxf(en, maxf(k.x, maxf(k.y, k.z)) * m.scale.x)
-	return clampf(0.62 / en, 0.2, 4.0)
+	return clampf(0.52 / en, 0.15, 4.0)
 
 
 ## Seviye atlama oyunu durdurmaz: altın halka, ışık ve yazı.

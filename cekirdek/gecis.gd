@@ -13,7 +13,19 @@ func git(mekan: String, isaret := "Baslangic", kapanis := 0.6) -> void:
 	if Dovus.kahraman:
 		Dovus.kahraman.kilitle()
 	await Ekran.karart(kapanis)
-	var yol: String = Veri.al("mekanlar")[mekan].sahne
+	await _sahne_ac(Veri.al("mekanlar")[mekan].sahne)
+
+
+## Ana menüye döner; son fotoğraftan sonrası kaydedilmez.
+func menuye() -> void:
+	if gecerken:
+		return
+	gecerken = true
+	await Ekran.karart(0.6)
+	await _sahne_ac("res://arayuz/acilis.tscn")
+
+
+func _sahne_ac(yol: String) -> void:
 	ResourceLoader.load_threaded_request(yol)
 	while ResourceLoader.load_threaded_get_status(yol) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame

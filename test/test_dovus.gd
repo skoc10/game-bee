@@ -8,7 +8,7 @@ var sahne: Node3D
 func before_each() -> void:
 	KameraKolu.fareyi_yakala = false
 	Oyun.yeni_oyun()
-	for ad: String in ["tepe", "ilk_ari", "pusu"]:
+	for ad: String in ["acilis", "tepe", "ilk_ari", "pusu", "gezgin1", "gezgin2", "igneciler"]:
 		Oyun.isaretle(ad)                    # sahnenin kendi arıları gelmesin
 	sahne = (load("res://dunya/kum_meydani.tscn") as PackedScene).instantiate()
 	add_child(sahne)
@@ -54,6 +54,8 @@ func test_kombo_ariyi_yener_ve_esya_dusurur() -> void:
 	await wait_physics_frames(120)
 	var yerdeki := get_tree().get_nodes_in_group("ganimet").size()
 	assert_gt(yerdeki, 0, "para düşmeli")
+	kahraman.global_position = (get_tree().get_first_node_in_group("ganimet") as Node3D).global_position + Vector3(0.5, 0.1, 0.0)
+	await wait_physics_frames(10)
 	await _bas("etkiles")
 	await wait_physics_frames(90)
 	assert_gt(Oyun.para, 0, "E ile toplanmalı")

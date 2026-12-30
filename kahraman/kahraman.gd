@@ -59,6 +59,7 @@ var _izler := {}
 var _son_yer := Vector3.ZERO          # kahramanın bastığı son sağlam yer
 var _yer_sayaci := 0.0
 var _hayalet: ShaderMaterial
+var _yuruyus := 0                       # sahnelerdeki yürüyüşün sırası; yenisi eskisini keser
 
 @onready var kamera: KameraKolu = $KameraKolu
 @onready var beden: Beden = $Beden
@@ -150,7 +151,7 @@ func _tuslari_oku(dt: float) -> void:
 	if not girdi_acik():
 		_istek.clear()
 		return
-	for ad: String in ["zipla", "siyril", "vurus", "tekme", "bopcu", "etkiles", "mesale", "pet", "pusula"]:
+	for ad: String in ["zipla", "siyril", "vurus", "tekme", "bopcu", "etkiles", "mesale", "pet", "pusula", "nektar"]:
 		if Input.is_action_just_pressed(ad):
 			_istek[ad] = TAMPON
 	for i in 4:
@@ -170,6 +171,8 @@ func _tuslari_oku(dt: float) -> void:
 			gucler.kullan(Oyun.guc)
 	if _tuket("mesale"):
 		mesaleyi_degistir()
+	if _tuket("nektar"):
+		nektar_ic()
 	if _tuket("pusula") and Oyun.oldu("pusula"):
 		Ekran.ac_pencere("res://arayuz/pusula.gd")
 	if _tuket("pet") and durum != Durum.BINEK:
@@ -590,6 +593,8 @@ func coz() -> void:
 ## Ara sahnede verilen noktaya yürür. Atlanırsa doğrudan oraya konur.
 func yuru(nokta: Vector3, hiz := 3.2) -> void:
 	var sinir := 6.0
+	_yuruyus += 1
+	var benim := _yuruyus
 	while sinir > 0.0 and not Sinema.atla:
 		var fark := (nokta - global_position) * Vector3(1, 0, 1)
 		if fark.length() < 0.15:
@@ -598,10 +603,20 @@ func yuru(nokta: Vector3, hiz := 3.2) -> void:
 		velocity = Vector3(yon.x * minf(hiz, fark.length() * 5.0 + 0.4), velocity.y, yon.z * minf(hiz, fark.length() * 5.0 + 0.4))
 		sinir -= get_physics_process_delta_time()
 		await get_tree().physics_frame
+		if benim != _yuruyus:
+			return
 	if Sinema.atla or sinir <= 0.0:
 		global_position = Vector3(nokta.x, Mekan.zemin_yuksekligi(nokta) + 0.02, nokta.z)
 		reset_physics_interpolation()
 	velocity = Vector3(0.0, velocity.y, 0.0)
+
+
+## Süren yürüyüşü keser; kahramanı noktanın üstüne kaydırıp bak'a döndürür.
+func konum(nokta: Vector3, bak: Vector3) -> void:
+	_yuruyus += 1
+	velocity = Vector3.ZERO
+	create_tween().tween_property(self, "global_position", Vector3(nokta.x, Mekan.zemin_yuksekligi(nokta) + 0.02, nokta.z), 0.12)
+	yon = ((bak - nokta) * Vector3(1, 0, 1)).normalized()
 
 
 func don(nokta: Vector3) -> void:
@@ -674,6 +689,21 @@ func _etkilesim(yerde: bool) -> void:
 	Ekran.gostergeler.istem = _yakindaki.etkilesim_metni() if _yakindaki else ""
 	if _yakindaki and _tuket("etkiles"):
 		_yakindaki.etkiles(self)
+
+
+## Bir nektar içer: 50 can.
+func nektar_ic() -> bool:
+	if Oyun.can >= Oyun.en_cok_can():
+		return false
+	if not Oyun.harca("nektar"):
+		Ekran.bildir("Nektar kalmadı", Tema.KIRMIZI)
+		return false
+	Oyun.iyiles(Oyun.denge().nektar)
+	if durum == Durum.SERBEST:
+		beden.oynat("ic")
+	Ses.cal("bal", Vector3.INF, -2.0, 1.2)
+	Efekt.sac("polen", global_position + Vector3.UP * 0.9, 14, Vector3.UP, 1.8, 0.9, 0.8, 0.3)
+	return true
 
 
 func silahi_tak() -> void:

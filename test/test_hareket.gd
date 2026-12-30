@@ -9,6 +9,7 @@ func before_all() -> void:
 	sahne = (load("res://dunya/kum_meydani.tscn") as PackedScene).instantiate()
 	KameraKolu.fareyi_yakala = false
 	Oyun.yeni_oyun()
+	Oyun.isaretle("acilis")
 	add_child(sahne)
 	kahraman = Dovus.kahraman
 	await wait_physics_frames(30)

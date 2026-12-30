@@ -3,6 +3,7 @@ extends Node
 
 const YOL := "res://ses/%s"
 const AYNI_ANDA := 20
+const EK := 8192                # döngülerin sonunda, başlarından alınmış bu kadar örnek vardır (arac/ses/temel.py)
 
 var _dosyalar := {}             # ad -> ses dosyaları
 var _calanlar: Array[AudioStreamPlayer] = []
@@ -14,6 +15,8 @@ var _savas_muzigi := ""
 var _calan := ""
 var _sakin := 0.0
 var _sabit := ""                # ara sahne ve boss müziği dövüşle değişmez
+var _ortam: AudioStreamPlayer
+var _ortam_adi := ""
 
 
 func _ready() -> void:
@@ -42,6 +45,9 @@ func _ready() -> void:
 	for m: AudioStreamPlayer in [_muzik, _eski_muzik]:
 		m.bus = "Muzik"
 		add_child(m)
+	_ortam = AudioStreamPlayer.new()
+	_ortam.bus = "Ses"
+	add_child(_ortam)
 
 
 func _process(dt: float) -> void:
@@ -76,7 +82,7 @@ func cal(ad: String, yer := Vector3.INF, siddet := 0.0, perde := 1.0, oynama := 
 ## Düğüme bağlı, sürekli çalan ses: arı vızıltısı, meşale çıtırtısı.
 func dongu(dugum: Node3D, ad: String, siddet := 0.0, uzaklik := 5.0) -> AudioStreamPlayer3D:
 	var s := AudioStreamPlayer3D.new()
-	s.stream = dosya(ad)
+	s.stream = _dongule(dosya(ad))
 	s.bus = "Ses"
 	s.volume_db = siddet
 	s.unit_size = uzaklik
@@ -91,6 +97,34 @@ func dosya(ad: String) -> AudioStream:
 	if not _dosyalar.has(ad):
 		return null
 	return load(_dosyalar[ad].pick_random())
+
+
+## Sona gelince başa kusursuz bağlanır: Godot, vuruş sayısı verilen parçada dosyanın sonunu değil vuruşun bitişini bekler.
+func _dongule(akis: AudioStream) -> AudioStream:
+	var ogg := akis as AudioStreamOggVorbis
+	if ogg and not ogg.loop:
+		var saniye := ogg.get_length() - EK / 44100.0
+		ogg.loop = true
+		ogg.bpm = 60.0 / saniye
+		ogg.beat_count = 1
+	return akis
+
+
+## Mekânın her yerinde duyulan ses: rüzgâr, damlayan su, kovan uğultusu. Boş verilirse susar.
+func ortam(ad: String, siddet := -12.0) -> void:
+	if ad == _ortam_adi:
+		return
+	_ortam_adi = ad
+	var t := create_tween().set_ignore_time_scale()
+	if _ortam.playing:
+		t.tween_property(_ortam, "volume_db", -50.0, 0.8)
+	t.tween_callback(func() -> void:
+		_ortam.stream = _dongule(dosya(ad)) if ad != "" else null
+		_ortam.volume_db = -40.0
+		if _ortam.stream:
+			_ortam.play())
+	if ad != "":
+		t.tween_property(_ortam, "volume_db", siddet, 1.5)
 
 
 ## Bulunulan yerin sakin ve dövüş müziği.
@@ -110,7 +144,7 @@ func _gec(ad: String) -> void:
 	var degisen := _eski_muzik
 	_eski_muzik = _muzik
 	_muzik = degisen
-	_muzik.stream = dosya(ad)
+	_muzik.stream = _dongule(dosya("muzik_" + ad)) if ad != "" else null
 	if _muzik.stream:
 		_muzik.volume_db = -30.0
 		_muzik.play()

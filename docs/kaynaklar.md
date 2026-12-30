@@ -4,7 +4,7 @@ Oyundaki her şey ya bu depoda üretildi ya da serbest lisanslı bir kaynaktan a
 
 ## Bu depoda üretilenler
 
-Karakterler, arılar, boss'lar, petler, silahlar, eşyaların çoğu ve bütün malzemeler `blender/` ve `golgelendirici/` klasörlerindeki betiklerden, ses ve müzik `arac/ses.py`'den çıkar. Hiçbirinde başkasının çizimi, modeli ya da kaydı yoktur.
+Karakterler, arılar, boss'lar, petler, silahlar, eşyaların çoğu ve bütün malzemeler `blender/` ve `golgelendirici/` klasörlerindeki betiklerden, ses ve müzik `arac/ses/` klasöründeki betiklerden çıkar. Hiçbirinde başkasının çizimi, modeli ya da kaydı yoktur.
 
 ## Poly Haven (CC0)
 

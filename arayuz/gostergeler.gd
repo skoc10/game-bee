@@ -10,6 +10,7 @@ var kanat := 1.0                ## süzülme gücü 0..1
 var pusula_yonu := NAN          ## hedefin kameraya göre yönü; NAN ise gizli
 var pusula_yazisi := ""
 var mesale := -1.0              ## kibritin kalan payı; -1 ise elde yok
+var ogretilen := []             ## [[tuş adı, ne yaptığı], ...]: ekranın altında bir süre görünür
 
 var _can := 1.0
 var _can_izi := 1.0
@@ -20,6 +21,8 @@ var _istem_acilis := 0.0
 var _gorev_parlak := 0.0
 var _yara := 0.0
 var _zaman := 0.0
+var _ogret_kalan := 0.0
+var _ogret_acilis := 0.0
 var _bildirimler := []          # her biri: [yazı, renk, kalan süre, ikon, adet, ad]
 
 @onready var _yazi := Tema.yazi()
@@ -38,6 +41,12 @@ func yaralan() -> void:
 
 func bildir(metin: String, renk := Tema.KREM, resim: Texture2D = null) -> void:
 	_bildirimler.append([metin, renk, 3.6, resim, 0, ""])
+
+
+## Tuşları öğreten satır: ogret([["Boşluk", "Zıpla"], ["Shift", "Sıyrıl"]])
+func ogret(satirlar: Array, sure := 8.0) -> void:
+	ogretilen = satirlar
+	_ogret_kalan = sure
 
 
 func _esya(ad: String, sayi: int) -> void:
@@ -66,6 +75,8 @@ func _process(dt: float) -> void:
 	if boss_var:
 		_boss = lerpf(_boss, clampf(boss.can_payi(), 0.0, 1.0), 1.0 - exp(-12.0 * dt))
 		_boss_izi = maxf(_boss, move_toward(_boss_izi, _boss, dt * 0.18))
+	_ogret_kalan = maxf(0.0, _ogret_kalan - dt)
+	_ogret_acilis = move_toward(_ogret_acilis, 1.0 if _ogret_kalan > 0.0 else 0.0, dt * 3.0)
 	for b: Array in _bildirimler:
 		b[2] -= dt
 	_bildirimler = _bildirimler.filter(func(b: Array) -> bool: return b[2] > 0.0)
@@ -84,6 +95,8 @@ func _draw() -> void:
 	_bildirim(Vector2(w - 56, 124))
 	if _istem_acilis > 0.0:
 		_istemi(Vector2(w * 0.5, h * 0.76))
+	if _ogret_acilis > 0.0:
+		_ogreti(Vector2(w * 0.5, h * lerpf(0.86, 0.79, _boss_acilis)))
 	if _boss_acilis > 0.0:
 		_bossu(Vector2(w * 0.5, h - 84))
 	if nisan:
@@ -183,6 +196,24 @@ func _istemi(p: Vector2) -> void:
 	_yaz(Vector2(-en * 0.5 - 19, 12), tus, 30, Color(Tema.MOR, a), HORIZONTAL_ALIGNMENT_CENTER, false)
 	_yaz(Vector2(-en * 0.5 + 18, 11), metin, 30, Color(Tema.KREM, a))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _ogreti(p: Vector2) -> void:
+	var boy := 0.0
+	var enler := []
+	for o: Array in ogretilen:
+		var t := maxf(42.0, _yazi.get_string_size(o[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 22.0)
+		var m := _yazi.get_string_size(o[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+		enler.append([t, m])
+		boy += t + m + 52.0
+	var a := smoothstep(0.0, 1.0, _ogret_acilis)
+	draw_style_box(Tema.kutu(Color(Tema.MOR, 0.72 * a), 28), Rect2(p.x - boy * 0.5 - 8.0, p.y - 31.0, boy + 4.0, 62.0))
+	var x := p.x - boy * 0.5 + 12.0
+	for i in ogretilen.size():
+		draw_style_box(Tema.kutu(Color(Tema.KREM, a), 10), Rect2(x, p.y - 20.0, enler[i][0], 40.0))
+		_yaz(Vector2(x + enler[i][0] * 0.5, p.y + 10.0), ogretilen[i][0], 27, Color(Tema.MOR, a), HORIZONTAL_ALIGNMENT_CENTER, false)
+		_yaz(Vector2(x + enler[i][0] + 12.0, p.y + 10.0), ogretilen[i][1], 28, Color(Tema.KREM, a))
+		x += enler[i][0] + enler[i][1] + 52.0
 
 
 func _bossu(p: Vector2) -> void:

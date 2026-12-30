@@ -5,7 +5,7 @@ extends Control
 const BOY := Vector2(860, 520)
 const BOLUMLER := ["Kum Meydanı", "Mağara", "Karakol", "Maden", "Fırtına Vadisi", "Dev Kovan"]
 
-static var fotograf: Texture2D        ## son çekilen fotoğraf (user://lisans.png)
+static var fotograf: Texture2D        ## son çekilen fotoğraf; kaydın yanında durur
 
 var damgalanacak := 0                 ## bu damga damgala() çağrılınca vurulur
 
@@ -17,10 +17,14 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size = BOY
 	pivot_offset = BOY * 0.5
-	if fotograf == null and FileAccess.file_exists("user://lisans.png"):
-		var r := Image.load_from_file("user://lisans.png")
+	if fotograf == null and FileAccess.file_exists(dosya()):
+		var r := Image.load_from_file(dosya())
 		if r:
 			fotograf = ImageTexture.create_from_image(r)
+
+
+static func dosya() -> String:
+	return Kayit.klasor.path_join("lisans.png")
 
 
 func gir() -> void:

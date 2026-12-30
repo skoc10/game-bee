@@ -6,9 +6,9 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://arac/bot.tscn -- bas=tepe bit=pusu sinir=300
 ##
 ## bas, bit    veri/gorevler.json'daki görev adları;  sinir  bu kadar oyun saniyesi içinde bitmezse başarısız olur
-## seviye      başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
+## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
 
-const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale"]
+const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar"]
 
 var arg := {}
 var sure := 0.0                      ## geçen oyun süresi
@@ -24,6 +24,7 @@ var _bekle := 0.0
 var _gorev_ani := 0.0
 var _son_gorev := ""
 var _rastgele := RandomNumberGenerator.new()
+var _kullanilan := {}                ## etkileşim -> kullanıldığı an; hemen yeniden kullanmasın
 
 
 func _ready() -> void:
@@ -37,7 +38,8 @@ func _ready() -> void:
 func _tek_basina() -> void:
 	for a in OS.get_cmdline_user_args():
 		arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	Kayit.klasor = "user://bot_%d" % OS.get_process_id()
+	Kayit.klasor = "user://bot_%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(Kayit.klasor)
 	KameraKolu.fareyi_yakala = false
 	seed(int(arg.get("tohum", "1")))
 	Oyun.yeni_oyun()
@@ -112,7 +114,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if Oyun.gecti(String(arg.get("bit", "kralice"))) and not Sinema.acik and not Gecis.gecerken:
 		_bitir(true)
-	elif sure > float(arg.get("sinir", "300")):
+	elif sure > float(arg.get("sinir", "300")) or sure - _gorev_ani > float(arg.get("gorev_siniri", "150")):
 		_bitir(false)
 	else:
 		_oyna(dt)
@@ -123,6 +125,9 @@ func _bitir(oldu_: bool) -> void:
 	var k := Dovus.kahraman
 	print("BOT %s  süre %.0f sn  yenilgi %d  Lv %d  para %d  görev %s  mekân %s  yer %s  çanta %s" % ["TAMAM" if oldu_ else "TAKILDI", sure, olum, Oyun.seviye, Oyun.para, Oyun.hedef().kimlik,
 		Mekan.simdiki.kimlik if Mekan.simdiki else "-", k.global_position.snapped(Vector3.ONE * 0.1) if is_instance_valid(k) else Vector3.INF, Oyun.canta])
+	for ad in DirAccess.get_files_at(Kayit.klasor):
+		DirAccess.remove_absolute(Kayit.klasor + ad)
+	DirAccess.remove_absolute(Kayit.klasor)
 	get_tree().quit(0 if oldu_ else 1)
 
 
@@ -157,13 +162,15 @@ func _oyna(dt: float) -> void:
 	if Mekan.simdiki.has_method("bot_yap") and Mekan.simdiki.call("bot_yap", self, k, dt):
 		return
 	if Oyun.can < Oyun.en_cok_can() * 0.4 and Oyun.adet("nektar") > 0:
-		Oyun.harca("nektar")
-		Oyun.iyiles(Oyun.denge().nektar)
+		_bas_an("nektar", 20)
 	if Dovus.savas_var():
 		_dovus(k, dt)
 		return
-	if k._yakindaki and _tik % 20 == 0:
-		_bas("etkiles")
+	if k._yakindaki and sure - float(_kullanilan.get(k._yakindaki.get_instance_id(), -99.0)) > 25.0:
+		if _tik % 6 < 2:
+			_bas("etkiles")
+			if not k._yakindaki is Ganimet:
+				_kullanilan[k._yakindaki.get_instance_id()] = sure
 		return
 	var hedef := _hedef(k)
 	if hedef != Vector3.INF:
@@ -223,6 +230,9 @@ func _dovus(k: Kahraman, dt: float) -> void:
 			hedef = d
 	if hedef == null:
 		return
+	# boss'un döktüğü paraları geri emmeden toplar
+	if k._yakindaki is Ganimet and _tik % 6 < 2:
+		_bas("etkiles")
 	if hedef.has_method("bot_nokta"):
 		var ozel: Vector3 = hedef.call("bot_nokta", k)
 		if ozel != Vector3.INF:
@@ -231,6 +241,8 @@ func _dovus(k: Kahraman, dt: float) -> void:
 				_bas_an("etkiles", 14)
 			return
 	var fark := (hedef.global_position - k.global_position) * Vector3(1, 0, 1)
+	if hedef is Boss and Oyun.adet("bopcu") > 0 and _bekle <= 0.0 and fark.length() > 3.0 and fark.length() < 9.0 and _tik % 90 == 0:
+		_bas("bopcu")
 	if hedef is Sovalye and not (hedef as Sovalye).kalkansiz and hedef.durum == Dusman.Durum.DOLANIR:
 		if fark.length() < 9.0 and fark.length() > 3.0 and Oyun.adet("bopcu") > 0 and _bekle <= 0.0:
 			_bas_an("bopcu", 30)

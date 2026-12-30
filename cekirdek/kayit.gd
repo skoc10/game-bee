@@ -12,6 +12,7 @@ static func var_mi() -> bool:
 
 
 static func yaz(durum: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(klasor)
 	var dosya := FileAccess.open(klasor + "kayit.tmp", FileAccess.WRITE)
 	if dosya == null:
 		push_error("Kayıt yazılamadı: %s" % error_string(FileAccess.get_open_error()))

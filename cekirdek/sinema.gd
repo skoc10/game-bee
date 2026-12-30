@@ -17,7 +17,7 @@ var _alt: ColorRect
 var _yazi: RichTextLabel
 var _gec: Label
 var _atlanabilir := true
-var _konusan: Beden
+var _konusan: Node3D
 
 
 func _ready() -> void:
@@ -173,23 +173,23 @@ func konus(kim: String, metin: String, sure := 0.0) -> void:
 		Ses.mirilda(kim, metin)
 	_konusan = _agiz(kim)
 	if _konusan:
-		_konusan.konusuyor = true
+		_konusan.set("konusuyor", true)
 	await bekle(sure if sure > 0.0 else 1.3 + metin.length() * 0.052)
 	sus()
 
 
-## Konuşanın bedeni: kahraman ya da "konusan_<ad>" grubundaki karakter.
-func _agiz(kim: String) -> Beden:
+## Konuşanın ağzı olan düğüm: kahraman ya da "konusan_<ad>" grubundaki karakter.
+func _agiz(kim: String) -> Node3D:
 	if kim == "kahraman" and is_instance_valid(Dovus.kahraman):
 		return Dovus.kahraman.beden
-	return get_tree().get_first_node_in_group("konusan_" + kim) as Beden
+	return get_tree().get_first_node_in_group("konusan_" + kim) as Node3D
 
 
 func sus() -> void:
 	konusuyor = false
 	_yazi.text = ""
 	if is_instance_valid(_konusan):
-		_konusan.konusuyor = false
+		_konusan.set("konusuyor", false)
 	_konusan = null
 
 

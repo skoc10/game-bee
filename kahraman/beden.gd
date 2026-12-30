@@ -22,7 +22,7 @@ const SUZUL := [Vector3(0.38, 0.05, -0.06), Vector3(0.2, 0.1, -1.0), Vector3(0.7
 const MESALE := [Vector3(0.15, -0.02, 0.30), Vector3(0.9, -0.6, -0.2), Vector3(0.10, 0.86, 0.50)]
 const MIZRAK := [Vector3(0.10, -0.20, 0.10), Vector3(1.0, 0.0, -0.7), Vector3(0.06, 0.34, 0.94)]
 ## Kaşın ve göz kapağının duruşu: kaş yüksekliği, kaş eğimi, kapağın kapanması
-const DUYGULAR := {"sakin": Vector3(0, 0, 0), "kizgin": Vector3(-0.010, 0.36, 0.30), "mutlu": Vector3(0.012, -0.12, 0.42), "korku": Vector3(0.016, -0.40, -0.25), "aci": Vector3(-0.004, -0.30, 1.0), "saskin": Vector3(0.020, 0.0, -0.30)}
+const DUYGULAR := {"sakin": Vector3(0, 0, 0), "kizgin": Vector3(-0.010, 0.36, 0.30), "mutlu": Vector3(0.022, -0.30, 0.08), "korku": Vector3(0.016, -0.40, -0.25), "aci": Vector3(-0.004, -0.30, 1.0), "saskin": Vector3(0.020, 0.0, -0.30)}
 
 var suzuluyor := false
 var savasta := false           ## yakında düşman var: bıçaklar kalkık bekler
@@ -467,6 +467,8 @@ static func _yaklas3(a: Vector3, b: Vector3, hiz: float, dt: float) -> Vector3:
 
 
 static func _yon_yaklas(a: Vector3, b: Vector3, hiz: float, dt: float) -> Vector3:
+	if a.dot(b) > 0.99999:
+		return b
 	if a.dot(b) < -0.999:
 		b = (b + Vector3(0.05, 0.05, 0.0)).normalized()
 	return a.slerp(b, 1.0 - exp(-hiz * dt)).normalized()

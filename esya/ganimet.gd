@@ -47,9 +47,9 @@ func _ready() -> void:
 		add_child(_isik)
 
 
-## Eşyanın elde ve yerde görünen küçük modeli.
+## Eşyanın elde ve yerde görünen küçük modeli. Silah için "silah_demir", gelişme için "gelisme_can" gibi tam ad da verilebilir.
 static func model(esya: String) -> Node3D:
-	for yol: String in ["res://model/esya_%s.glb" % esya, "res://model/silah_%s.glb" % esya, "res://model/esya_para.glb"]:
+	for yol: String in ["res://model/esya_%s.glb" % esya, "res://model/silah_%s.glb" % esya, "res://model/%s.glb" % esya, "res://model/esya_para.glb"]:
 		if ResourceLoader.exists(yol):
 			return (load(yol) as PackedScene).instantiate()
 	return Node3D.new()

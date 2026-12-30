@@ -2,7 +2,7 @@ extends GutTest
 ## Proje ayarları, tuşlar ve model-malzeme eşleşmesi.
 
 const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "silah_1", "silah_2",
-	"silah_3", "silah_4", "ozel_guc", "bopcu", "tekme", "mesale", "pet", "pusula", "canta", "duraklat"]
+	"silah_3", "silah_4", "ozel_guc", "bopcu", "tekme", "mesale", "pet", "pusula", "canta", "nektar", "duraklat"]
 
 
 func test_butun_tuslar_tanimli_ve_cakismiyor() -> void:
