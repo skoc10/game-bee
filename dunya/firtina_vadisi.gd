@@ -68,7 +68,6 @@ func _kur() -> void:
 	tasli = true
 	alt = -11.0
 	ortam("res://dunya/ortam.tres")
-	hava.sdfgi_enabled = false
 	hava.volumetric_fog_density = 0.0058
 	hava.volumetric_fog_albedo = Color(0.98, 0.72, 0.56)
 	hava.ambient_light_color = Color(0.74, 0.56, 0.66)
@@ -76,8 +75,8 @@ func _kur() -> void:
 	_gunes = gunes(Vector3(-0.30, 0.56, -0.78), Color(1.0, 0.75, 0.48), 3.3, 80.0, true)
 	ic_kur("vadi", false)
 	arazi_kur(Vector2(0, -28), 46.0, bicim, load("res://malzeme/kum.tres"), 300.0, 146.0)
-	duvar(Vector3(0, 0, 113), Vector3(60, 80, 2))
-	duvar(Vector3(14, 0, -168), Vector3(60, 80, 2))
+	duvar(Vector3(0, 0, 111.8), Vector3(60, 80, 2))      # iki ucu kaya duvarların bittiği yere dayanır, arada boşluk kalmaz
+	duvar(Vector3(14, 0, -165.2), Vector3(60, 80, 2))
 	for p: Array in [[0, 104], [0, 90], [-4, 74], [2, 56], [7, 38], [0, 26], [0, -25], [-6, -36], [-3, -50], [0, -64], [0, -90], [8, -112], [6, -128], [10, -146], [13, -158]]:
 		yol.append(zemine(Vector2(p[0], p[1])))
 	giris("Baslangic", zemine(Vector2(0, 104)), 0.0)
@@ -94,11 +93,11 @@ func _kur() -> void:
 # --- döşeme ----------------------------------------------------------------
 
 func _yolu_dose() -> void:
-	koy("tabela", Vector2(6.2, 99.0), Vector3(0, -22, 3), 1.0, -0.1, "yok")
-	yazi("Fırtına Vadisi", zemine(Vector2(6.2, 99.0), 1.96), -22.0)
+	koy("tabela", Vector2(6.2, 99.0), Vector3(0, -22, 3), 1.0, -0.1, "sus")
+	yazi("Fırtına Vadisi", zemine(Vector2(6.2, 99.0), 1.86), -22.0)
 	fotograf("Giris", zemine(Vector2(-4.4, 95.0)), -118.0)
 	# siperler: esinti gelince arkasına geçilecek büyük eşyalar
-	koy("saksi", Vector2(-5.0, 84.0), Vector3(74, 30, 0), 1.0, 1.9)
+	koy("saksi", Vector2(-5.0, 84.0), Vector3(74, 30, 0), 1.0, 1.05)
 	koy("konserve", Vector2(4.6, 76.0), Vector3(0, 30, 6), 1.15, -0.5)
 	koy("teneke", Vector2(-13.6, 66.0), Vector3(-5, 40, 9), 0.95, -1.0)
 	koy("kaya_3", Vector2(-1.4, 63.0), Vector3(0, 70, 0), 1.35, -0.5)
@@ -111,8 +110,8 @@ func _yolu_dose() -> void:
 	koy("semsiye", Vector2(17.0, 52.0), Vector3(16, 60, -8), 0.8, 0.0)
 	koy("kalem", Vector2(-17.0, 75.0), Vector3(12, 78, 30), 1.0, 1.4)
 	koy("dal", Vector2(-8.0, 53.0), Vector3(0, 40, 0), 0.8, -0.3)
-	koy("misket_3", Vector2(5.4, 87.6), Vector3.ZERO, 1.0, 0.4)
-	koy("dugme", Vector2(1.6, 70.0), Vector3(12, 10, 0), 1.0, 0.05)
+	koy("misket_3", Vector2(5.4, 87.6), Vector3.ZERO, 1.0, -0.08)
+	DevDugme.koy(zemine(Vector2(1.6, 70.0), -0.04), 10.0)
 	koy("atac", Vector2(7.6, 66.0), Vector3(82, 40, 0), 1.0, 0.1)
 	koy("mandal", Vector2(-2.0, 57.6), Vector3(3, 20, 0), 1.0, 0.15)
 	for p: Array in [[-10.4, 91.0, 24, 1.0], [9.0, 82.0, -16, 0.9], [-15.0, 58.0, 30, 0.95], [16.6, 60.0, -28, 1.05], [-5.0, 38.0, 14, 1.0], [20.0, 34.0, -20, 1.1], [-17.0, -31.0, 22, 1.0], [6.0, -44.0, -24, 1.0]]:
@@ -123,7 +122,7 @@ func _yolu_dose() -> void:
 		koy("egrelti", Vector2(p[0], p[1]), Vector3(-9, p[1] * 30.0, 0), p[2], -0.2, "yok")
 	_ucurtma(Vector3(-13.0, 21.5, 44.0), Vector3(-26, 18, 24), 1.2)
 	_ucurtma(Vector3(17.0, 25.0, 8.0), Vector3(-20, -30, -30), 0.9)
-	sandik("vadi_1", zemine(Vector2(-15.4, 60.4)), 70.0)
+	sandik("vadi_1", zemine(Vector2(-11.6, 61.7)), 70.0)
 	# küçük deneme sütunu: ters duran saksının tepesinde bir sandık
 	koy("boru_agzi", Vector2(11.0, 45.4), Vector3(0, 20, 0), 0.9, -0.3)
 	_sutun(Vector2(11.0, 45.4), zemine(Vector2(11.0, 45.4)).y, 2.5, 11.0)
@@ -213,7 +212,7 @@ func _uzaklari_kur() -> void:
 	sandik("vadi_gizli", zemine(Vector2(-17.2, -45.0)), 80.0, "", {"bopcu": 2, "nektar": 2, "para": 45}, true)
 	yatak("vadi_demir_1", zemine(Vector2(-18.6, -36.0)), "demir", 3, "hurda_1", 0.10)
 	yatak("vadi_demir_2", zemine(Vector2(20.4, 44.0)), "demir", 3, "hurda_1", 0.10)
-	koy("ucurtma", Vector2(16.0, -124.0), Vector3(-78, 30, 0), 1.0, 0.5, "yok")
+	koy("ucurtma", Vector2(16.0, -124.0), Vector3(-78, 30, 0), 1.0, 0.5)
 	koy("semsiye", Vector2(-1.0, -139.0), Vector3(70, 40, 0), 0.8, 2.0, "yok")
 	koy("kaya_1", Vector2(4.6, -146.0), Vector3(0, 20, 0), 1.6, -0.5)
 	var k := koy("kovan", Vector3(34, 0, -330), Vector3(0, 30, 0), 4.4, 0.0, "yok")

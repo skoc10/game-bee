@@ -131,6 +131,10 @@ func _sac(tur: String) -> GPUParticles3D:
 	m.vertex_color_use_as_albedo = true
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX if b.get("isikli", false) else BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.disable_receive_shadows = true
+	# kameranın dibinden geçen parçacık ekranı kaplamasın
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 0.6
+	m.distance_fade_max_distance = 2.2
 	if b.has("parlak"):
 		m.emission_enabled = true
 		m.emission = Color.html(b.renk[1]).darkened(0.2)
@@ -158,7 +162,6 @@ func _sac(tur: String) -> GPUParticles3D:
 	p.process_material = islem
 	p.draw_pass_1 = levha
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	p.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	if b.has("uzun"):
 		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY

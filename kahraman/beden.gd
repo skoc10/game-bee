@@ -155,7 +155,7 @@ func parca(ad: String) -> Node3D:
 
 ## 0 görünür, 1 görünmez. Kamera çok yaklaşınca kullanılır.
 func saydamlastir(x: float) -> void:
-	if absf(x - _saydam) < 0.04 and not (x == 0.0 and _saydam > 0.0):
+	if x == _saydam or (absf(x - _saydam) < 0.04 and x > 0.0 and x < 1.0):
 		return
 	_saydam = x
 	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):

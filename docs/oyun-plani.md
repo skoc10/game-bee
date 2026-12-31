@@ -1,12 +1,20 @@
 # Arı Oyunu: Tasarım ve Geliştirme Planı
 
-![Kahraman, dev kovanın önünde yüksük miğferli ve gazoz kapağı kalkanlı şövalye arıyla dövüşüyor](gorsel/ilk-deneme.jpg)
-
-*Bu kare elle çizilmedi. Modeller bu plan için Blender'da üretildi, görüntüyü bu Mac'te Godot gerçek zamanlı çizdi. Son kalite değil, başlangıç noktası.*
+![Kahraman bir kum tepesinde duruyor. Solda, mor-yeşil gökyüzünün altında dev arı kovanı yükseliyor](gorsel/kovan.jpg)
 
 Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün altındaki çölde savaşır. Prenses olan ablası, sol tarafta yükselen dev kovanda tutulur. Oyuncu altı bölüm boyunca silah, pet ve özel güç toplar; son bölümde kovana girip ablasını kurtarır.
 
-Önce oyunun tamamı değil, **5-10 dakikalık tek bir parça** son görüntü kalitesinde yapılır. Oyun bu parçanın üzerine büyür.
+**Durum (31 Aralık 2026): sekiz aşamanın hepsi uygulandı, oyun baştan sona oynanıyor.** Şimdiye dek onu testler ve kendi kendine oynayan bir bot bitirdi; gerçek bir oyuncu henüz denemedi. Uygularken plandan ayrılan yerler:
+
+| Planda | Oyunda |
+|---|---|
+| Bedenler MPFB'den, hareketler Quaternius ve KayKit'ten | Bedenler Blender'da üretildi, hareketler kodla yazıldı; bu paketler indirilmedi |
+| Görüntü FSR 2 ile ölçeklenir | Mac'te MetalFX, öteki bilgisayarlarda FSR 2 |
+| Ayak Bıçağı 8 iğne, 8 balmumu | 6 iğne, 6 balmumu; Bölüm 1'de toplanan malzeme yetsin diye |
+| Para Arısı ilk dövüşte 3000 can, 20 hasar | 2500 can, 17 hasar; ilk boss yeni oyuncuya fazla sertti |
+| Demir Arı 3200 can, 38 hasar | 3900 can, 33 hasar; dövüş daha uzun, her vuruşu daha hafif |
+| Kraliçe Arı 7500 can, 48 hasar | 7000 can, 45 hasar |
+| Boss'lar her denemede aynı | Her yenilgiden sonra biraz zayıflar |
 
 ## 1. Kararlar
 
@@ -16,7 +24,7 @@ Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün alt�
 | Motor | Godot 4.7.2, bu Mac'te |
 | Oyuncu | Tek kişilik |
 | Modeller | Yalnızca ücretsiz kaynaklar ve Blender'da kendi ürettiklerimiz |
-| İlk hedef | Kum Meydanı: 5-10 dakika, tam kalite |
+| Sıra | Önce Kum Meydanı tam kalitede, sonra onun üstüne oyunun tamamı |
 
 İstek listesindeki her madde korunuyor; hangisinin nerede olduğu 16. kısımda. Gündelik eşya karşılıkları, hikâye ayrıntıları ve *öneri* diye işaretlenen arı, boss ve mekânlar bu plana ait fikirler. Beğenmediğiniz her biri değişebilir.
 
@@ -31,19 +39,28 @@ Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün alt�
 
 **Almadıklarımız:** ikinci oyuncu, bölünmüş ekran ve o oyunun karakterleri, sahneleri, müziği.
 
-It Takes Two'yu [60 kişilik bir ekip](https://en.wikipedia.org/wiki/It_Takes_Two_%28video_game%29) yaptı. Bu yüzden hedefimiz onun uzunluğu değil, kısa bir parçada onun görüntüsüne ve sahne hissine yaklaşmak.
+It Takes Two'yu [60 kişilik bir ekip](https://en.wikipedia.org/wiki/It_Takes_Two_%28video_game%29) yaptı. Bu yüzden hedefimiz onun uzunluğu değil, görüntüsüne ve sahne hissine yaklaşmak.
 
 ### Bu Mac bunu kaldırıyor mu?
 
-Yukarıdaki sahne en yüksek ayarlarda, 1080p'de ölçüldü (M3 Pro). Her satır, en az üç ölçümün en düşüğüdür:
+Evet. Tablo, en yüksek ayarda 1080p görüntüyle ve bot oynarken bir M3 Pro'da ölçüldü. Saniyede 60 kare için bir karenin 16,7 milisaniyede bitmesi gerekir.
 
-| Ayar | Tüylü arı | Saniyede kare |
+| Yer | Saniyede kare | En yavaş yüzde 1 |
 |---|---|---|
-| Tam çözünürlük | 5 | 49 |
-| Tam çözünürlük | 12 | 42 |
-| FSR 2 ölçekleme (%67) | 12 | 61 |
+| Kum Meydanı: pusu dövüşü | 83 | 18 ms |
+| Kum Meydanı: Para Arısı | 104 | 14 ms |
+| Kuru Vaha | 82 | 14 ms |
+| Mağara | 107 | 12 ms |
+| Yarık'ta uçuş | 103 | 12 ms |
+| Karakol | 100 | 12 ms |
+| Maden | 83 | 16 ms |
+| Fırtına Vadisi | 93 | 13 ms |
+| Kovan Kapısı savaşı | 90 | 15 ms |
+| Dev Kovan | 96 | 13 ms |
+| Kraliçe Arı | 89 | 15 ms |
+| Finaldeki yeşil bahçe | 87 | 13 ms |
 
-Hedef 60 kare; FSR 2 ile ucu ucuna tutuyor. Sahnede henüz animasyon, yapay zekâ ve fizik yok; bunlar yük getirecek. Öte yandan hiçbir hızlandırma da yapılmadı. Denemenin kaynağı [deneme](deneme/README.md) klasöründe.
+3B görüntü 1280×720 çizilir, Mac'te MetalFX, öteki bilgisayarlarda FSR 2 ile büyütülür. Mac'in Retina ekranında da böyledir; tam Retina çözünürlüğünde hız 45 kareye düşüyor. Gerçek zamanlı küresel ışık (SDFGI) denendi ve bırakıldı: kahraman yürüdükçe kareler 37 milisaniyeye uzuyordu. Kumdan yansıyan ışığı artık gökyüzü gölgelendiricisi veriyor.
 
 ### Görüntünün tarifi
 
@@ -61,20 +78,20 @@ Bu fikir ücretsiz çalışmayı da mümkün kılar: Poly Haven'daki serbest lis
 
 | İstek listesindeki öge | Oyunda ne olarak görünür | Model |
 |---|---|---|
-| Dev arı kovanı | Gerçek bir kovan, kahramana göre gökdelen | Özel (denemede var) |
-| Mağara ve kömür yığını | Devrilmiş mangalın kömürleri, altından aşağı inen oyuk | Hazır ateş çukuru ve kaya, özel kömür |
+| Dev arı kovanı | Gerçek bir kovan, kahramana göre gökdelen | Özel |
+| Mağara ve kömür yığını | Devrilmiş mangalın kömürleri, altından aşağı inen oyuk | Hazır kaya, özel mangal ve kömür |
 | Baldan karakol | İçine bal dökülmüş buz kalıbının üç kare gözü | Özel |
 | Maden | Oyuncak tren raylı köstebek tünelleri; bahçede kaybolan her şey burada birikmiştir | Hazır kök, kaya, teneke; özel ray |
-| Meşale | Kibrit çöpü; yandıkça kısalır, kalan süreyi gösterir | Özel (denemede var) |
+| Meşale | Kibrit çöpü; yandıkça kısalır, kalan süreyi gösterir | Özel |
 | Demirci masası | Somundan örs, çay mumundan ocak | Özel |
-| Çiçek Adam | Kırık saksıda yaşayan bir çiçek | Hazır çiçek, özel yüz |
+| Çiçek Adam | Kırık saksıda yaşayan bir çiçek | Özel |
 | Kameraman adamlar | Kuma gömülü eski bir fotoğraf makinesinin içinde yaşayan minik adamlar | Hazır makine, özel karakter |
 | Pusula | Eski bir denizci pusulası | Hazır |
-| İki kılıç | Dikiş makasının iki yarısı | Özel (denemede var) |
+| İki kılıç | Dikiş makasının iki yarısı | Özel |
 | Bopçu | Kızgın mısır tanesi: "bop" diye patlar | Özel |
-| Şövalyenin takımı | Gazoz kapağı kalkan, toplu iğne mızrak, maket bıçağı kılıç, yüksük miğfer | Özel (kılıç dışında denemede var) |
+| Şövalyenin takımı | Gazoz kapağı kalkan, toplu iğne mızrak, maket bıçağı kılıç, yüksük miğfer | Özel |
 
-**Ölçek** (kahramanın boyu 1 sayılırsa): gazoz kapağı 0,9, arı 1,1, şövalye arı 1,4, madeni para 1,7, kibrit 5, kovan 30. Bunlar denemede iyi duran ölçüler, gerçek eşyaların birebir oranı değil. Fotoğraf makinesi 8, bahçe cücesi 20 olacak; kovan hep en büyük şey kalmalı. Plandaki metreler oyun içi ölçüdür, kahramanın boyu 1,4 metre sayılır.
+**Ölçek** (kahramanın boyu 1 sayılırsa): gazoz kapağı 0,9, arı 1,1, şövalye arı 1,4, madeni para 1,7, kibrit 5, kovan 30. Bunlar göze iyi gelen ölçüler, gerçek eşyaların birebir oranı değil. Kovan hep en büyük şeydir. Buradaki metreler oyun içi ölçüdür, kahramanın boyu 1,4 metre sayılır.
 
 **Yerleşim:** Oyun Kum Meydanı'nda, kahramanın evi olan dikiş kutusunun önünde başlar. Burası kamptır; Demirci ve Çiçek Adam Bölüm 1'in sonunda buraya yerleşir. Solda Dev Kovan, önde Mağara görünür. Sağda Yarık adlı derin bir boşluk vardır; Karakol ve Maden onun karşı yakasındadır. Kovana Fırtına Vadisi'nden geçilir.
 
@@ -131,7 +148,7 @@ Yeni bir mekân eklemek için altı şey yeter: pusulada aranacak adı, öne ç�
 
 ## 6. İlk parça: Kum Meydanı
 
-Bölüm 1'in çekirdeği, son kalitede. Diğer her şey bunun onayından sonra yapılır.
+Bölüm 1'in çekirdeği. Önce bu parça son kalitede yapıldı, oyunun kalanı onun üstüne kuruldu.
 
 | Dakika | Sahne |
 |---|---|
@@ -144,13 +161,11 @@ Bölüm 1'in çekirdeği, son kalitede. Diğer her şey bunun onayından sonra y
 | 6:00 | Para Arısı kumdan doğar, iki evre dövüşür |
 | 8:30 | Yarı canı kalınca Yarık'ın üstünden Karakol'a kaçar. Oyunun adı görünür |
 
-**Gerekenler:** kahraman ve yaklaşık 25 animasyonu, normal arı, şövalye arı, Para Arısı, iki Kameraman adam, dikiş kutusu, on kadar hazır eşya, ses ve iki müzik.
-
 ## 7. Karakterin donanımı
 
 ### Tuşlar
 
-E istek listesinden geliyor, diğerleri öneri. Hepsi ayarlardan değiştirilebilir.
+E istek listesinden geldi. Hepsi ayarlardan değiştirilebilir.
 
 | Tuş | İş | Tuş | İş |
 |---|---|---|---|
@@ -161,6 +176,7 @@ E istek listesinden geliyor, diğerleri öneri. Hepsi ayarlardan değiştirilebi
 | Shift | Sıyrılma | R | Pet çağırma, değiştirme |
 | E | Toplama, açma, konuşma, binme | P | Pusula |
 | 1-4 | Silah seçme | Tab | Çanta ve lisans |
+| H | Nektar içme | Esc | Duraklatma, ayarlar, "Takıldım" |
 
 ### Silahlar
 
@@ -182,13 +198,15 @@ Yay ve ok demirci listesinde geçmediği için Çiçek Adam'da satılıyor. Büt
 
 | Üretim | Malzeme | Para | Bölüm |
 |---|---|---|---|
-| Ayak Bıçağı | 8 iğne, 8 balmumu | 20 | 1 |
+| Ayak Bıçağı | 6 iğne, 6 balmumu | 20 | 1 |
 | Mızrak | 12 iğne, 6 kömür | 40 | 2 |
 | Kor Kılıcı | 10 kömür, 8 balmumu, Kömür Özü | 80 | 2 |
 | Altın Kılıç | 5 bal kristali, 6 iğne, Para Özü | 80 | 3 |
 | Demir Kılıç | 10 demir, 5 kömür, Demir Özü | 80 | 4 |
 | Bal Kılıcı | 6 bal kristali, Bal Özü | 80 | 4 |
 | Cam Kılıç | 4 demir, 10 balmumu, Kum Özü | 80 | 5 |
+
+Demirci ile Çiçek Adam'ın asıl yeri kamptır. Demirci Maden'in durağına da gelir; Kovan Kapısı'nda ikisi birden bekler.
 
 - **Kılıç geliştirme:** +1'den +5'e, her adım hasarı yüzde 15 artırır. Fiyatlar 40, 80, 140, 220 ve 340 para.
 - **Çiçek Adam satar:** bopçu 15, on ok 10, yay 90, 50 can veren nektar 12 para.
@@ -220,6 +238,9 @@ Bu üçü birbirinin yerine geçmemeli, yoksa biri gereksiz kalır.
 | Tombul Arı *(öneri)* | 90 | 18 | Yere çakılıp sersemletir | Mağara |
 | Akıncı Arı | 25 | 10 | Uçan petin üstündeki oyuncuya saldırır | Yarık |
 | Şövalye, kılıçlı | 80 | 16 | Aynı kalkan, yakından hızlı vuruş | Karakol |
+| Madenci Arı *(öneri)* | 55 | 14 | Matkabıyla dümdüz dalar; yana çekilince duvara saplanır | Maden |
+| Paraşütçü Arı *(öneri)* | 36 | 11 | Karahindiba tohumuyla süzülür, yukarıdan pıtrak bırakır | Fırtına Vadisi |
+| Saray Muhafızı *(öneri)* | 120 | 22 | Altın miğferli, iri şövalye | Dev Kovan |
 
 Can ve hasar her bölümde, buradaki değerin yüzde 25'i kadar artar.
 
@@ -250,7 +271,7 @@ Can ve hasar her bölümde, buradaki değerin yüzde 25'i kadar artar.
 | 2,8 sn | Eşyayı çıkarır, kameraya dönüp başının üstüne kaldırır. Adı ve özelliği yazar |
 | 4,5 sn | Oyun sürer |
 
-Sandıktan para ve bir eşya çıkar: bopçu (%40), malzeme (%25), ok (%20) ya da nektar (%15). Her bölümde 2-6 sandık bulunur, en çoğu Maden'dedir. Her mekânda bir de altın sandık vardır; içinden kalıcı bir gelişme çıkar.
+Sandıktan para ve bir eşya çıkar: bopçu (%40), malzeme (%25), ok (%20) ya da nektar (%15). Her bölümde 3 ile 10 arasında sandık bulunur. Yedisi altındır ve içinden kalıcı bir gelişme çıkar: ikisi Maden'de, birer tanesi Vaha, Mağara, Karakol, Fırtına Vadisi ve Dev Kovan'da.
 
 **Diğer ödül anları:** yeni silah (2,5 sn), yeni pet (4 sn), boss yenilgisi (4 sn), lisans damgası (2,5 sn) ve oyunu durdurmayan seviye atlama (1,5 sn). Aynı tür sahne üçüncü seferden sonra 2 saniyeye iner. E basılı tutulunca atlanır.
 
@@ -269,25 +290,19 @@ P'ye basınca kahraman pusulayı kuma koyar ve yazdığınız harfler kuma kazı
 
 | Kaynak | Lisans | Ne için |
 |---|---|---|
-| [Poly Haven](https://polyhaven.com/license) | CC0 | Eşya, kaya, bitki, kum dokusu (bugün 522 model, 879 doku) |
-| [ambientCG](https://ambientcg.com/) | CC0 | Metal, kumaş ve deri dokuları |
-| [MPFB](https://static.makehumancommunity.org/about/license.html) | Temel gövde CC0 | Prenses ve Kameraman adamların bedeni |
-| [Quaternius](https://quaternius.com/packs/universalanimationlibrary2.html) [animasyonları](https://quaternius.com/packs/universalanimationlibrary.html) | CC0 | Koşma ve 3-4 vuruşluk kombolar (120+ ve 130+ animasyon) |
-| [KayKit animasyonları](https://kaylousberg.itch.io/kaykit-character-animations) | CC0 | Çift silah, yay, etkileşim, sevinme (ücretsiz sürümde 150+) |
-| Blender | Bizim | Kahraman, arılar, boss'lar, silahlar, kovan |
+| [Poly Haven](https://polyhaven.com/license) | CC0 | 28 hazır eşya (kaya, çiçek, teneke, fotoğraf makinesi, saat, sandık…) ile mağara ve maden duvarlarının dokusu |
+| [Baloo 2](https://github.com/EkType/Baloo2) | SIL OFL 1.1 | Bütün yazılar |
+| Blender | Bizim | Kahraman, arılar, boss'lar, petler, silahlar, mekânlar |
+| Kod | Bizim | Bütün hareketler, bütün sesler ve müzikler |
 
-CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez.
+CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. Tam liste [kaynaklar](kaynaklar.md) sayfasında.
 
-**En zor yer karakter animasyonu olacak.** Ücretsiz paketler hareketi verir, oyunculuğu vermez. Bunu tasarımla azaltıyoruz:
+**En zor yer karakter animasyonuydu.** Tasarımla kolaylaştırıldı:
 
 - Kahramanın ağzı atkının altındadır. Duyguyu gözleri, kaşları ve bedeni anlatır, dudak animasyonu gerekmez.
 - Karakterler uydurma bir dille mırıldanır, anlam Türkçe alt yazıdadır. Seslendirme kadrosu gerekmez.
 - Atkı, saç ve tüyler fizikle hareket eder.
-- Arıların kanat, bacak ve gövde hareketi kodla yapılır.
-
-**İlk parça için indirilecekler:** fotoğraf makinesi, sandık, bahçe cücesi, cep saati, paslı teneke, mala, tahta kaşık, kaya ve iki çiçek. Toplam yaklaşık 80 MB, hepsi Poly Haven'dan. İndirmeden önce onayınız istenir. Ses kaynakları Aşama 3'te aynı lisans ölçüsüyle seçilir.
-
-**İş bölümü:** Kod, sahneler, gölgelendiriciler ve Blender modelleri Claude'da. Oynayıp his ve görüntü onayı vermek, indirmelere izin vermek ve hikâyeye son sözü söylemek sizde.
+- Hareketler hazır kayıt değil, koddur: ayak bastığı yere oturur, kılıç gerçekten hedefe gider.
 
 ## 11. Teknik yapı
 
@@ -295,10 +310,10 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez.
 |---|---|---|
 | Dil | GDScript | Kurulu Godot sürümünde C# desteği yok |
 | Çizim yöntemi | Forward+ | Hacimli sis ve gelişmiş ışık yalnızca burada. Tarayıcı sürümü bu yüzden yok; [web yalnızca daha sade yöntemi destekliyor](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html) |
-| Hedef | Mac, sonra Windows | Godot iki paketi de bu Mac'ten alabilir. Mac paketini başkalarına uyarısız dağıtmak için ileride Apple geliştirici sertifikası gerekir |
-| Hız | 1080p, FSR 2, saniyede 60 kare | 2. kısımdaki ölçüm |
-| Model aktarımı | Blender'dan glTF | Denemede sorunsuz çalıştı |
-| Testler | [GUT 9.7](https://gut.readthedocs.io/en/v9.7.0/) | Godot 4.7 için çıkan sürüm |
+| Hedef | Mac, sonra Windows | Godot iki paketi de bu Mac'ten alıyor. Mac paketini başkalarına uyarısız dağıtmak için ileride Apple geliştirici sertifikası gerekir |
+| Hız | 1080p, saniyede en az 60 kare; 720p çizilip Mac'te MetalFX, ötekilerde FSR 2 ile büyütülür | 2. kısımdaki ölçüm |
+| Model aktarımı | Blender'dan glTF | Malzemeler adlarıyla eşleşir |
+| Testler | [GUT 9.7.1](https://github.com/bitwes/Gut) ve oyunu kendi oynayan bir bot | Godot 4.7 için çıkan sürüm |
 | Büyük dosyalar | Git LFS | Model ve dokular depoyu şişirmesin |
 
 **Yapı kuralları**
@@ -318,69 +333,51 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez.
 
 ## 12. Aşamalar
 
-Boyutlar birbirine göredir. Takvim yok, çünkü hız sizin ne sıklıkta oynayıp yorum yapacağınıza da bağlı.
+| Aşama | İçerik | Bitti sayılma ölçüsü | Durum |
+|---|---|---|---|
+| 0. Zemin | Proje, Git LFS, testler, tuş tanımları | Deneme sahnesi asıl projeden açılır, testler komut satırından geçer | Tamam |
+| 1. Dövüşün iskeleti | Koşma, süzülme, sıyrılma, kombo, kamera, iki arı, eşya toplama | Şövalye pususu baştan sona oynanır | Tamam. 3-5 kişilik deneme yapılmadı |
+| 2. Karakterler ve görüntü | Kahraman ve arıların son hâli, animasyonlar, efektler | Pusu son görüntüsüyle saniyede 60 kare çalışır | Tamam. Görüntü onayı sizde |
+| 3. İlk parçanın tamamı | Açılış, Kameraman ve lisans, sandık, bopçu, seviye, Para Arısı, ses | 6. kısımdaki akış oynanır, oyun kapatılıp açılınca kaldığı yerden sürer | Tamam |
+| 4. Mağara ve kamp | Meşale, Kömür Arısı, Demirci, Çiçek Adam, yeni silahlar, ilk güç, iki pet | Bir test, her tarifin malzemesinin o bölümde bulunduğunu doğrular | Tamam |
+| 5. Gökyüzü ve Karakol | Uçan pet, akıncılar, pusula, bal odaları, nöbet değişimi | Pusulaya "karakol" yazan oyuncu uçarak varır, yolda saldırıya uğrar | Tamam |
+| 6. Genişleyen dünya | Maden, Fırtına Vadisi, Kuru Vaha, üç boss, kalan kılıçlar ve güçler | Son mekân, var olan dövüş ve pusula koduna dokunmadan eklenir | Tamam |
+| 7. Final | Kovan kapısı savaşı, Dev Kovan, Kraliçe Arı, prenses, kapanış | Oyun baştan sona bitirilir | Tamam, botla |
+| 8. Cila ve yayın | Denge, kolay mod, tuş değiştirme, Mac ve Windows paketi | İlk kez oynayan biri yardımsız 2. bölüme ulaşır | Ölçüyü acemi gibi oynayan bot geçti; insanla denenmedi |
 
-### İlk parça
+## 13. Riskler ve ne oldu
 
-**Aşama 0: Zemin** (küçük)
-
-- Godot projesi, Git LFS, testler, tuş tanımları. Görüntü denemesi asıl projeye alınır.
-- *Bitti sayılır:* Deneme sahnesi asıl projeden açılır, içinde dolaşılabilir. Testler komut satırından geçer.
-
-**Aşama 1: Dövüşün iskeleti** (orta)
-
-- Gri şekillerle koşma, kanatla süzülme, sıyrılma, kombo, kamera, iki arının davranışı, eşya toplama ve vuruş hissi.
-- *Bitti sayılır:* Şövalye pususu gri şekillerle baştan sona oynanır.
-- **Karar noktası:** 3-5 kişi dener. Çoğu hemen yeniden oynamak istemiyorsa görüntüye geçilmez, önce dövüş düzeltilir.
-
-**Aşama 2: Karakterler ve görüntü** (büyük)
-
-- Kahramanın ve iki arının son hâli, animasyonlar, kıvılcım, polen, kum izi, uzaktaki arılar için hafif tüy.
-- *Bitti sayılır:* Pusu, son görüntüsüyle saniyede 60 kare çalışır ve görüntüyü siz onaylarsınız.
-
-**Aşama 3: İlk parçanın tamamı** (büyük)
-
-- Açılış, Kameraman ve lisans, sandık, bopçu, seviye atlama, Para Arısı, ses.
-- *Bitti sayılır:* 6. kısımdaki akış baştan sona oynanır. Oyun kapatılıp açılınca kaldığı yerden sürer.
-- **Karar noktası:** Oyunun kalanı bu kaliteyle sürsün mü?
-
-### Oyunun kalanı
-
-| Aşama | İçerik | Bitti sayılır |
-|---|---|---|
-| 4. Mağara ve kamp (büyük) | Meşale, Kömür Arısı, Demirci, Çiçek Adam, ayak bıçağı, mızrak, yay, ilk özel kılıç ve güç, ısıran ve aydınlatan pet | Bir test, her tarifin malzemesinin o bölümde bulunduğunu doğrular |
-| 5. Gökyüzü ve Karakol (büyük) | Uçan pet, akıncılar, pusula, üç bal odası, Para Arısı'nın sonu, nöbet değişimi | Pusulaya "karakol" yazan oyuncu uçarak varır, yolda saldırıya uğrar |
-| 6. Genişleyen dünya (büyük) | Maden, Fırtına Vadisi, Kuru Vaha, üç boss, kalan kılıçlar ve güçler | Son mekân, var olan dövüş ve pusula koduna dokunmadan eklenir |
-| 7. Final (orta) | Kovan kapısı savaşı, Kraliçe Arı, prenses, kapanış | Oyun baştan sona bitirilir |
-| 8. Cila ve yayın (orta) | Denge, kolay mod, tuş değiştirme, Mac ve Windows paketi | İlk kez oynayan biri yardımsız 2. bölüme ulaşır |
-
-## 13. Riskler
-
-| Risk | Önlem |
+| Risk | Sonuç |
 |---|---|
-| Karakter animasyonu ucuz görünür | Aşama 2 yalnızca buna ayrıldı. Yetmezse animasyonu azaltır, duruş ve kamerayla anlatırız |
-| Oyun fazla büyür | İlk parça onaylanmadan yeni mekân yapılmaz. Kesme sırası: Kuru Vaha, Bal Arısı ve kılıcı, Cam Kılıç, Altın Kılıç. Hepsi öneridir, istek listesinden bir şey kesilmez |
-| Karakol'un minik odalarında kamera duvara girer | Odalar dışarıdan minik görünür, içleri en az 12 × 12 metredir. Kahramanla kamera arasındaki bal duvar saydamlaşır |
-| Animasyon ve yapay zekâ kareyi düşürür | Her aşamanın sonunda aynı sahne yeniden ölçülür. İlk kısılacak ayar uzak arıların tüyüdür |
-| Başka bir oyuna fazla benzer | It Takes Two yalnızca kalite örneğidir. Kafası kamera olan karakter de yapılmaz: o tip Skibidi Toilet'ten bilinir ve [hak sahibi şirket haklarını mahkemede savunuyor](https://www.cartoonbrew.com/law/skibidi-toilet-ip-battle-invisible-narratives-dafuqboom-263954.html) |
+| Karakter animasyonu ucuz görünür | Hazır hareket yerine kodla yazıldı: ayak basar, atkı savrulur, kılıç hedefe döner. Son sözü oynayınca siz söylersiniz |
+| Oyun fazla büyür | Kesilen bir şey olmadı; öneri diye işaretlenen boss, kılıç ve mekânlar da yapıldı |
+| Karakol'un odalarında kamera duvara girer | Odalar içeriden 18 metre. Kahramanla kamera arasındaki bal duvar saydamlaşır |
+| Animasyon ve yapay zekâ kareyi düşürür | Uzak arıların tüyü azaltılır. Son ölçüm 2. kısımda |
+| İlk açılış uzun sürer (planda yoktu, paketi denerken çıktı) | Ekran kartının çizim programları ilk açılışta derlenir. Bir hazırlık ekranı ilerlemeyi gösterir: M3 Pro'da bir dakika. Sonraki açılışlar 4 saniyenin altında |
+| Başka bir oyuna fazla benzer | It Takes Two yalnızca kalite örneğidir. Kafası kamera olan karakter de yapılmadı: o tip Skibidi Toilet'ten bilinir ve [hak sahibi şirket haklarını mahkemede savunuyor](https://www.cartoonbrew.com/law/skibidi-toilet-ip-battle-invisible-narratives-dafuqboom-263954.html) |
 
-## 14. Başlangıç sayıları
+## 14. Sayılar ve denemeler
 
-| Bölüm | Seviye | Arı | Boss canı / hasarı | Boss süresi | Kazanılan para | Önerilen harcama |
+Sayılar, oyunu kendi kendine oynayan bir botla ayarlandı. **Usta** bot saldırıların çoğundan kaçar. **Acemi** bot ilk kez oynayan birini taklit eder: çoğu saldırıya yakalanır, duraksar, kalkana vurur. Tabloda normal kipte dokuz usta ve yedi acemi oyununun ortalaması var; on altısı da baştan sona bitti.
+
+| Bölüm | Seviye | Boss: can / hasar | Ustanın süresi | Aceminin süresi | Aceminin yenilgisi | Sonda kalan para |
 |---|---|---|---|---|---|---|
-| 1 | 1 → 5 | 34 | 1500 / 20 | 113 sn | 150 | 84 |
-| 2 | 5 → 8 | 29 | 1600 / 25 | 91 sn | 226 | 236 |
-| 3 | 8 → 11 | 36 | 2400 / 32 | 107 sn | 421 | 354 |
-| 4 | 11 → 14 | 36 | 3200 / 38 | 110 sn | 519 | 476 |
-| 5 | 14 → 18 | 43 | 4200 / 42 | 119 sn | 565 | 506 |
-| 6 | 18 → 20 | 46 | 7500 / 48 | 178 sn | 546 | 128 |
+| 1 | 1 → 4 | Para Arısı: 2500 / 17 | 3 dk | 6 dk | 3 | 100-140 |
+| 2 | 4 → 8 | Kömür Arısı: 1600 / 25 | 5 dk | 8 dk | 1 | 45 |
+| 3 | 8 → 11 | Para Arısı: 2400 / 32 | 4 dk | 6 dk | 2 | 170-190 |
+| 4 | 11 → 15 | Demir Arı: 3900 / 33, Bal Arısı: 2800 / 34 | 9 dk | 21 dk | 9 | 690-760 |
+| 5 | 15 → 18 | Kum Arısı: 4200 / 42 | 8 dk | 14 dk | 4 | 210-290 |
+| 6 | 18 → 20 | Kraliçe Arı: 7000 / 45 | 9 dk | 16 dk | 6 | 860-880 |
 
+- **Bütün oyun:** Usta 38 dakikada bitirir ve en çok bir kez yenilir. Acemi 71 dakikada bitirir, 20-29 kez yenilir. Kolay kipte acemi 40 dakikada bitirir, en çok bir kez yenilir (dört oyun).
+- Bot metinleri okumaz, etrafa bakınmaz ve yolu bilir. Gerçek bir oyuncunun süresi bunlardan uzun olur.
+- Para Arısı ilk dövüşte canının yarısı gidince kaçar.
+- Aynı boss'a her yenilişte boss'un canı yüzde 10, hasarı yüzde 12 azalır; altı yenilgiden sonra daha fazla azalmaz.
 - Sıradaki seviye için gereken puan: 50 + 35 × (Lv − 1). İlk seviye beş normal arıda gelir.
 - Can: 100 + 10 × (Lv − 1). Hasar her seviyede yüzde 6 artar.
 - Normal arı her bölümde 2-3 vuruşta düşer.
-- Bölüm 1'deki 1500, Para Arısı kaçana kadar verilecek hasardır.
 
-Bunlar hesapla sınandı, oynanarak değil. Hesap, oyuncunun bölümdeki bütün arıları yendiğini ve boss dövüşünün yüzde 45'inde vurduğunu varsayar. Bu koşulda para hiçbir bölümde eksiye düşmez ve üretim malzemeleri denemelerin en az yüzde 99'unda fazladan arı kesmeden yetişir. Gerçek ayar Aşama 1'de oynayarak yapılır.
+Bot, ayarın kaba yanını gösterir: bir yerde takılma var mı, boss çok mu sert, para yetiyor mu. Dövüşün keyfini ve korkutucu gelen yerleri yalnızca oynayan bir insan söyleyebilir.
 
 ## 15. Netleşmesi gerekenler
 

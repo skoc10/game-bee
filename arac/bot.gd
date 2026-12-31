@@ -9,6 +9,7 @@ extends Node
 ## iz=3        her 3 saniyede bir kahramanın yerini yazar;  yara=1  alınan her yarayı ve boss'un o anki işini yazar
 ## izle=1      ara sahneleri atlamaz;  film=yol  oyunu küçük karelerle levhalara çeker (arac/film.gd)
 ## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  kolay=1  kolay mod;  sessiz=1  yalnızca sonucu yazar
+## acemi=1     ilk kez oynayan biri gibi oynar: çoğu saldırıdan kaçamaz, duraksar, tuşa seyrek basar, kalkana vurur
 
 const Tezgah := preload("res://arayuz/demirci.gd")
 const Dukkan := preload("res://arayuz/dukkan.gd")
@@ -18,6 +19,7 @@ const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "n
 var arg := {}
 var sure := 0.0                      ## geçen oyun süresi
 var olum := 0                        ## kaç kez yenildi
+var esya_vurusu := 0                 ## kaç kez dev düğme ya da kibrit kullandı
 var gunluk := []                     ## [görev, bittiği an]
 
 var _basili := {}
@@ -45,6 +47,13 @@ var _alisveris_basi := -1.0
 var _film: Film
 var _durak := Vector3.INF            ## kırk saniyedir ayrılamadığı yer
 var _durak_ani := 0.0
+var _acemi := false
+var _dalgin := 0.0                   ## acemi bir an ne yapacağını bilemez
+var _esya: VurulanEsya = null        ## arıların üstüne süreceği düğme ya da tutuşturacağı kibrit
+var _esya_ani := 0.0                 ## bundan önce yenisine bakmaz
+var _esya_sonu := 0.0
+var _kiyida := 0.0                   ## uçurumun öbür yanındaki arıyı beklediği süre
+var _kac := 0.0                      ## bu ana dek dövüşü bırakıp yoluna gider
 
 
 func _ready() -> void:
@@ -67,6 +76,7 @@ func _tek_basina() -> void:
 	if arg.has("seviye"):
 		Oyun.seviye = int(arg.seviye)
 	Ayarlar.kolay = arg.has("kolay")
+	_acemi = arg.has("acemi")
 	Oyun.can = Oyun.en_cok_can()
 	if arg.has("film"):
 		_film = Film.new()
@@ -186,7 +196,7 @@ func _bitir(oldu_: bool) -> void:
 		_film.yaz()
 	var k := Dovus.kahraman
 	_yaz("sandık ve damarlar: %s" % ", ".join(Oyun.olaylar.keys().filter(func(o: String) -> bool: return o.contains("_") and not o.contains(":") or o.begins_with("sandik"))))
-	print("BOT %s  süre %.0f sn  yenilgi %d  Lv %d  para %d  görev %s  mekân %s  yer %s  çanta %s" % ["TAMAM" if oldu_ else "TAKILDI", sure, olum, Oyun.seviye, Oyun.para, Oyun.hedef().kimlik,
+	print("BOT %s  süre %.0f sn  yenilgi %d  eşya %d  Lv %d  para %d  görev %s  mekân %s  yer %s  çanta %s" % ["TAMAM" if oldu_ else "TAKILDI", sure, olum, esya_vurusu, Oyun.seviye, Oyun.para, Oyun.hedef().kimlik,
 		Mekan.simdiki.kimlik if Mekan.simdiki else "-", k.global_position.snapped(Vector3.ONE * 0.1) if is_instance_valid(k) else Vector3.INF, Oyun.canta])
 	for ad in DirAccess.get_files_at(Kayit.klasor):
 		DirAccess.remove_absolute(Kayit.klasor + ad)
@@ -224,9 +234,9 @@ func _oyna(dt: float) -> void:
 		return
 	if Mekan.simdiki.has_method("bot_yap") and Mekan.simdiki.call("bot_yap", self, k, dt):
 		return
-	if Oyun.can < Oyun.en_cok_can() * 0.4 and Oyun.adet("nektar") > 0:
+	if Oyun.can < Oyun.en_cok_can() * (0.2 if _acemi else 0.4) and Oyun.adet("nektar") > 0:
 		_bas_an("nektar", 20)
-	if Dovus.savas_var():
+	if Dovus.savas_var() and sure >= _kac:
 		_dovus(k, dt)
 		return
 	if _alisveris(k, dt) or _topla(k, dt):
@@ -359,6 +369,12 @@ func git(k: Kahraman, nokta: Vector3, dt: float, dur := 0.4) -> void:
 
 
 func _dovus(k: Kahraman, dt: float) -> void:
+	if _acemi:
+		_dalgin -= dt
+		if _dalgin < -1.6:
+			_dalgin = _rastgele.randf_range(0.3, 1.1)
+		if _dalgin > 0.0:
+			return
 	var hedef: Dusman = null
 	var en_iyi := INF
 	for d in Dovus.dusmanlar:
@@ -369,6 +385,8 @@ func _dovus(k: Kahraman, dt: float) -> void:
 		if tehlike and uzak < 6.0 and k.is_on_floor() and _bekle <= 0.0 and (d.durum == Dusman.Durum.SALDIRIR or d.ani > 0.62) and k.durum != Kahraman.Durum.SIYRILMA:
 			# yana kaç
 			_bekle = 0.55 + _rastgele.randf() * 0.5
+			if _acemi and _rastgele.randf() > 0.3:
+				continue
 			var fark := (d.global_position - k.global_position) * Vector3(1, 0, 1)
 			k.kamera.yon = atan2(-fark.x, -fark.z)
 			_bas("saga" if _yan > 0.0 else "sola")
@@ -391,10 +409,12 @@ func _dovus(k: Kahraman, dt: float) -> void:
 			if k._yakindaki:
 				_bas_an("etkiles", 14)
 			return
+	if _esyayla_vur(k, hedef, dt):
+		return
 	var fark := (hedef.global_position - k.global_position) * Vector3(1, 0, 1)
-	if hedef is Boss and Oyun.adet("bopcu") > 0 and _bekle <= 0.0 and fark.length() > 3.0 and fark.length() < 9.0 and _tik % 90 == 0:
+	if hedef is Boss and not _acemi and Oyun.adet("bopcu") > 0 and _bekle <= 0.0 and fark.length() > 3.0 and fark.length() < 9.0 and _tik % 90 == 0:
 		_bas("bopcu")
-	if hedef is Sovalye and not (hedef as Sovalye).kalkansiz and hedef.durum == Dusman.Durum.DOLANIR:
+	if hedef is Sovalye and not (hedef as Sovalye).kalkansiz and hedef.durum == Dusman.Durum.DOLANIR and (not _acemi or int(sure / 4.0) % 3 == 0):
 		if fark.length() < 9.0 and fark.length() > 3.0 and Oyun.adet("bopcu") > 0 and _bekle <= 0.0:
 			_bas_an("bopcu", 30)
 			_bekle = 1.0
@@ -411,13 +431,52 @@ func _dovus(k: Kahraman, dt: float) -> void:
 	if Oyun.guc != "" and Oyun.guc_dolum >= 1.0 and fark.length() < 5.0:
 		_bas_an("ozel_guc", 40)
 	if fark.length() > hedef.yaricap + 1.7:
+		if Mekan.zemin_yuksekligi(k.global_position + fark.normalized() * 1.3) < k.zemini().y - 2.4:
+			k.kamera.yon = atan2(-fark.x, -fark.z)      # arı boşluğun üstünde: gelmesini bekler, on iki saniyede gelmezse yoluna gider
+			_kiyida += dt
+			if _kiyida > 12.0:
+				_kiyida = 0.0
+				_kac = sure + 8.0
+			return
 		git(k, hedef.global_position, dt, 0.3)
 	else:
 		k.kamera.yon = atan2(-fark.x, -fark.z)
 		if k.is_on_floor():
-			_bas_an("vurus", 9)
+			_bas_an("vurus", 24 if _acemi else 9)
 		else:
 			_bas("zipla")
+
+
+## Yakında hazır bir dev düğme ya da kibrit varsa arkasına geçip vurur. Dört saniyede beceremezse bırakır.
+func _esyayla_vur(k: Kahraman, hedef: Dusman, dt: float) -> bool:
+	if not is_instance_valid(_esya) or not _esya.hazir():
+		if is_instance_valid(_esya):
+			esya_vurusu += 1
+		_esya = null
+		if sure < _esya_ani or _tik % 30 != 0:
+			return false
+		for e: VurulanEsya in get_tree().get_nodes_in_group("vurulur"):
+			var uzak := (hedef.global_position - e.vurus_yeri()).length()
+			if e.hazir() and e.vurus_yeri().distance_to(k.global_position) < 6.5 and (uzak < 3.0 if e is DevKibrit else uzak > 2.5 and uzak < 14.0):
+				_esya = e
+				_esya_ani = sure + (18.0 if _acemi else 7.0)
+				_kiyida = 0.0
+		if _esya == null:
+			return false
+		_esya_sonu = sure + 4.0
+	if sure > _esya_sonu:
+		_esya = null
+		return false
+	var yer := _esya.vurus_yeri()
+	var ileri := ((hedef.global_position - yer) * Vector3(1, 0, 1)).normalized() if _esya is DevDugme else ((yer - k.global_position) * Vector3(1, 0, 1)).normalized()
+	var durus := yer - ileri * 1.5
+	if ((durus - k.global_position) * Vector3(1, 0, 1)).length() > 0.9:
+		git(k, durus, dt, 0.5)
+	else:
+		k.kamera.yon = atan2(-ileri.x, -ileri.z)
+		k.yon = ileri
+		_bas_an("vurus", 24 if _acemi else 9)
+	return true
 
 
 func _bas(tus: String) -> void:

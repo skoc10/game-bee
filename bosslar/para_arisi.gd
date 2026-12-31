@@ -3,7 +3,7 @@ extends Boss
 ## Kum Meydanı'nda yarı canı kalınca kaçar; son dövüş Karakol'dadır.
 
 const PAY := 45.0                    ## her bu kadar hasarda bir para düşer
-const GERI := 24.0                   ## dönen her paranın iyileştirmesi
+const GERI := 24.0                   ## dönen her paranın iyileştirmesi; ilk karşılaşmada yarısı kadardır
 
 var _borc := 0.0
 
@@ -40,7 +40,7 @@ func _vuruldu(h: Hasar) -> void:
 func para_dondu(g: Ganimet) -> void:
 	if durum == Durum.YENILDI or durum == Durum.SAHNE:
 		return
-	iyiles(GERI * g.adet)
+	iyiles(GERI * (0.5 if bilgi.has("kacis") else 1.0) * g.adet)
 	Efekt.sac("yildiz", global_position, 4, Vector3.UP, 2.0, 1.0, 1.0, yaricap)
 	Ses.cal("para", global_position, -2.0, 0.7)
 

@@ -6,7 +6,7 @@ const OMUR := 7.0
 
 
 ## Parçanın görüntüsünü üstüne alır ve verilen hızla fırlar.
-func kur(parca: MeshInstance3D, hiz: Vector3) -> void:
+func kur(parca: MeshInstance3D, hiz: Vector3, omur := OMUR) -> void:
 	collision_layer = 8
 	collision_mask = 1
 	mass = 1.5
@@ -29,7 +29,7 @@ func kur(parca: MeshInstance3D, hiz: Vector3) -> void:
 	contact_monitor = true
 	max_contacts_reported = 1
 	var t := create_tween()
-	t.tween_interval(OMUR)
+	t.tween_interval(omur)
 	t.tween_property(g, "scale", g.scale * 0.01, 0.4)
 	t.tween_callback(queue_free)
 

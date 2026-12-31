@@ -13,7 +13,6 @@ func _kur() -> void:
 	kum = true
 	ortam("res://dunya/ortam.tres")
 	gunes(Vector3(-0.62, 0.50, 0.46), Color(1.0, 0.735, 0.46), 3.1, 130.0)
-	hava.sdfgi_enabled = false
 	ic_kur("yarik", false)
 	alt = -72.0
 	giris("Baslangic", Vector3(0, 16, 46), 0.0)

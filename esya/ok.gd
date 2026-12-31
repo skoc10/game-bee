@@ -74,6 +74,8 @@ func _physics_process(dt: float) -> void:
 	var c := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(once, global_position, 1))
 	if not c.is_empty():
 		global_position = c.position
+		if not _dusman_mi:
+			Dovus.esyalara_vur(global_position, _hiz.normalized(), 0.3)
 		_dustu = true
 		_yas = 0.0
 		Ses.cal("saplan", global_position, -8.0)

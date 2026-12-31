@@ -39,7 +39,6 @@ func _ready() -> void:
 		g.material_override = m
 		g.position.y = boy * 0.5
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		add_child(g)
 		_goruntu.append(g)
 	Ses.dongu(self, "ruzgar", -4.0, 6.0).position.y = boy * 0.6

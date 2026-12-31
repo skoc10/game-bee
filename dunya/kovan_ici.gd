@@ -136,6 +136,7 @@ func _yolu_kur() -> void:
 	g.position = Vector3(0, 0, R + 0.5)
 	add_child(g)
 	_aydinlik(Vector3(0, 3.6, R + 11.0))
+	duvar(Vector3(0, 6.0, R + 9.2), Vector3(14.0, 20.0, 1.0))      # kırık kapıdan E ile çıkılır; ardındaki boşluğa yürünmesin
 	_kapi = PetekKapisi.new()
 	_kapi.olcek = 0.80
 	_kapi.acik = Oyun.oldu("kovan_d")
@@ -202,12 +203,12 @@ func _avluyu_dose() -> void:
 	koy("raptiye", y + Vector3(-1.0, 0, -2.6), Vector3(150, 0, 20), 0.8, 0.45)
 	bolge(y + Vector3.UP, 5.5, func() -> void: Ekran.bildir("Dikiş kutumuzdan çaldıkları makaralar!", Tema.KREM))
 	sandik("kovan_1", nokta(158, 14.6, 0), iceri(158))
-	sandik("kovan_2", nokta(-201, 17.5, KAT1), iceri(-201), "", {"bopcu": 3, "nektar": 1, "para": 45})
+	sandik("kovan_2", nokta(-193, 17.2, KAT1), iceri(-193), "", {"bopcu": 3, "nektar": 1, "para": 45})
 	# damlalıklardan önce, boşlukta tek başına duran bir petekte
 	petek_ada(nokta(134, 11.0, 30.4), iceri(134))
 	sandik("kovan_3", nokta(134, 11.0, 30.4), iceri(134) + 180.0)
 	petek_ada(nokta(-32, 12.6, 8.4), iceri(-32))
-	sandik("kovan_gizli", nokta(-32, 12.6, 8.4), iceri(-32) + 180.0, "", {"nektar": 2, "bopcu": 2, "para": 60}, true)
+	sandik("kovan_gizli", nokta(-32, 12.6, 8.4) + Vector3(-0.6, 0, 0), iceri(-32) + 168.0, "", {"nektar": 2, "bopcu": 2, "para": 60}, true)
 	yatak("kovan_kristal_1", nokta(196, 20.4, 0), "bal_kristali", 4, "esya_bal_kristali", 1.7)
 	yatak("kovan_kristal_2", nokta(-186, 20.6, KAT1), "bal_kristali", 4, "esya_bal_kristali", 1.7)
 	yatak("kovan_kristal_3", nokta(-24, 19.6, KAT2), "bal_kristali", 4, "esya_bal_kristali", 1.7)
@@ -293,7 +294,7 @@ func _bebek_odasi() -> void:
 
 
 func _tahti_dose() -> void:
-	koy("taht", TAHT + Vector3(0, 0, -14.4), Vector3.ZERO, 1.0, -0.02)
+	malzeme_degis(koy("taht", TAHT + Vector3(0, 0, -14.4), Vector3.ZERO, 1.0, -0.02), "balmumu", "balmumu_koyu")
 	var v := model_ac("vitray")
 	v.position = TAHT + Vector3(0, 9.4, -TAHT_R + 0.5)
 	v.scale = Vector3.ONE * 0.68

@@ -90,7 +90,7 @@ func _kampi_kur() -> void:
 	koy("dugme", Vector2(6.8, 53.4), Vector3(8, 30, 4), 1.0, 0.08)
 	koy("raptiye", Vector2(-13.6, 47.4), Vector3(150, 10, 20), 1.0, 0.5)
 	koy("mandal", Vector2(-16.5, 50.5), Vector3(4, 62, 8), 1.0, 0.1)
-	koy("misket_1", Vector2(11.4, 54.6), Vector3(0, 40, 0), 1.0, 0.3)
+	koy("misket_1", Vector2(11.4, 54.6), Vector3(0, 40, 0), 1.0, -0.08)
 
 
 ## Başlangıçtan pusuya giden yolun iki yanındaki kayıp eşyalar.
@@ -102,7 +102,7 @@ func _yolu_kur() -> void:
 	koy("kaya_1", Vector2(-9.5, 17), Vector3(0, 40, 0), 0.8, -0.3)
 	koy("kaya_2", Vector2(15, 5), Vector3(0, 130, 0), 1.1, -0.4)
 	koy("kaya_3", Vector2(-19, -13), Vector3(0, 10, 0), 1.2, -0.4)
-	koy("misket_2", Vector2(8.2, 9.0), Vector3(0, 0, 0), 1.0, 0.35)
+	koy("misket_2", Vector2(8.2, 9.0), Vector3(0, 0, 0), 1.0, -0.08)
 	koy("atac", Vector2(-3.4, 7.6), Vector3(80, 25, 0), 1.0, 0.10)
 	koy("konserve", Vector2(-23, -22), Vector3(82, 50, 0), 1.0, 1.0)
 	koy("kosteklisaat", Vector2(23, -25), Vector3(-24, -48, 10), 1.6, -1.0)
@@ -111,12 +111,14 @@ func _yolu_kur() -> void:
 	koy("kasik", Vector2(-24, -44), Vector3(6, 118, 14), 1.0, 0.1)
 
 
-## Pusu yeri: siper olan paralar ve dev düğme.
+## Pusu yeri: siper olan paralar, vurulunca yuvarlanan düğme ve tutuşan kibrit.
 func _pusu_yeri() -> void:
 	koy("para", Vector2(6.5, -39.0), Vector3(64, 20, 12), 1.0, 0.55)
 	koy("para", Vector2(3.4, -26.5), Vector3(4, 0, 6), 1.0, 0.05)
-	koy("dugme", Vector2(-6.4, -38.2), Vector3(58, 24, 8), 1.0, 0.42)
-	koy("kibrit", Vector2(8.6, -30.5), Vector3(3, 68, 0), 1.0, 0.18)
+	DevDugme.koy(zemine(Vector2(-6.4, -37.4), -0.16), 116.0, 0.15)
+	DevKibrit.koy(self, Vector2(8.6, -30.5), Vector3(3, 68, 0), 1.0, 0.18)
+	DevKibrit.koy(self, Vector2(-8.4, -55.4), Vector3(2, 158, 0), 1.0, 0.18)       # iğnecilerin yanı
+	DevDugme.koy(zemine(Vector2(-4.6, -61.0), -0.06), 60.0)                         # Para Arısı'nın alanı
 
 
 ## Meydanın uzak köşeleri: bahçe cücesi, ördek, kova, mangal, sulama kabı.
@@ -126,13 +128,15 @@ func _uzaklari_kur() -> void:
 	koy("calarsaat", Vector2(33, -52), Vector3(-14, 150, -8), 1.0, -2.6)
 	koy("yagdanlik", Vector2(48, -28), Vector3(5, 20, -12), 1.0, -2.0)
 	koy("kova", Vector2(46, -76), Vector3(74, -40, 0), 1.0, 4.6)
-	koy("kurek", Vector2(-2, -90), Vector3(62, 20, 0), 1.0, 1.0)
+	koy("kurek", Vector2(-2, -90), Vector3(62, 20, 0), 1.0, -0.5)
 	koy("kok", Vector2(-50, 4), Vector3(0, 30, 0), 1.0, -1.0)
 	koy("dal", Vector2(30, 40), Vector3(0, 70, 0), 1.0, 0.0)
 	koy("kaya_1", Vector2(52, 10), Vector3(0, 70, 0), 1.7, -0.6)
 	koy("kaya_3", Vector2(38, -8), Vector3(0, 200, 0), 1.5, -0.6)
 	koy("kaya_2", Vector2(-40, -56), Vector3(0, 20, 0), 1.6, -0.6)
-	koy("mangal", Vector2(-36, -84), Vector3(0, 28, 0), 1.0, -1.2)
+	var mangal := koy("mangal", Vector2(-36, -84), Vector3(0, 28, 0), 1.0, -1.2)
+	for g: GeometryInstance3D in mangal.find_children("*", "GeometryInstance3D", true, false):
+		g.set_instance_shader_parameter("kap", Vector4(0, 6.6, 4.2, 11.0))
 	koy("komur_yigini", Vector2(-24, -80), Vector3(0, 60, 0), 1.0, -0.2)
 	koy("komur_1", Vector2(-26, -72), Vector3(0, 10, 0), 1.0, -0.1)
 	koy("komur_2", Vector2(-39, -70), Vector3(20, 80, 0), 1.0, -0.1)
@@ -171,11 +175,13 @@ func _magara_agzi(yer: Vector3, yon: float) -> void:
 	r.seed = 4
 	for i in 19:
 		var aci := lerpf(-0.30, PI + 0.30, i / 18.0)
-		var tas := model_ac("komur_%d" % r.randi_range(1, 3))
+		var ad := "komur_%d" % r.randi_range(1, 3)
+		var tas := model_ac(ad)
 		tas.position = Vector3(cos(aci) * 2.35, 0.9 + sin(aci) * 2.3, r.randf_range(-0.2, 0.35))
 		tas.rotation = Vector3(r.randf() * TAU, r.randf() * TAU, 0)
 		tas.scale = Vector3.ONE * r.randf_range(0.62, 0.98)
 		a.add_child(tas)
+		sus_engeli(tas, ad)
 		for g: GeometryInstance3D in tas.find_children("*", "GeometryInstance3D", true, false):
 			g.set_instance_shader_parameter("isi", r.randf_range(0.05, 0.75))
 	isik(yer + Vector3(0.6, 1.4, 1.2), Color(1.0, 0.42, 0.12), 3.4, 8.0)

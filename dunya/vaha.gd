@@ -100,7 +100,6 @@ func _golu_kur() -> void:
 	_su.material_override = _su_boya
 	_su.position = Vector3(GOL.x, SU, GOL.y)
 	_su.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_su.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(_su)
 	# süzgecin deliklerinden tel tel dökülen su
 	_akis = ShaderMaterial.new()

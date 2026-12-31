@@ -23,7 +23,6 @@ static func yeni(boyu: float, isik_enerjisi := 0.0, menzil := 6.0, golge := fals
 	m.set_shader_parameter("faz", a._faz)
 	a.material_override = m
 	a.cast_shadow = SHADOW_CASTING_SETTING_OFF
-	a.gi_mode = GI_MODE_DISABLED
 	if isik_enerjisi > 0.0:
 		a.isik = OmniLight3D.new()
 		a.isik.light_color = Color(1.0, 0.70, 0.40)

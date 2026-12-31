@@ -58,6 +58,7 @@ static func patlat(yer: Vector3, yaricap: float, miktar: float, guc: float) -> v
 	for n: Node in Mekan.simdiki.get_tree().get_nodes_in_group("patlar"):
 		if (n as Node3D).global_position.distance_to(yer) < yaricap + float(n.get_meta("yaricap", 1.0)):
 			n.call("patladi", yer)
+	Dovus.esyalara_vur(yer, Vector3.ZERO, yaricap)
 	Efekt.sac("misir", yer + Vector3.UP * 0.3, 34, Vector3.UP, 8.0, 0.85, 1.5, 0.3)
 	Efekt.sac("duman", yer, 12, Vector3.UP, 3.0, 0.9, 1.2, 0.6)
 	Efekt.sac("kor", yer, 40, Vector3.UP, 7.0, 0.95, 1.4, 0.3)

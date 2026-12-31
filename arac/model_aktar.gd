@@ -5,8 +5,7 @@ extends EditorScenePostImport
 ## ve tüylü parçaları üst üste binen katmanlara çevirir.
 
 ##
-## Hazır modeller (model/hazir/) kendi malzemeleriyle gelir. Hepsi hareketli sayılır: dolaylı ışığı (SDFGI)
-## yalnızca Mekan.koy() ile yere konanlar yansıtır, hareket eden bir model orada iz bırakırdı.
+## Hazır modeller (model/hazir/) kendi malzemeleriyle gelir.
 
 const TUYLU := ["kurk", "kurk_dev", "karin", "polen"]
 
@@ -14,7 +13,6 @@ const TUYLU := ["kurk", "kurk_dev", "karin", "polen"]
 func _post_import(sahne: Node) -> Object:
 	var hazir := get_source_file().contains("/hazir/")
 	for parca: MeshInstance3D in sahne.find_children("*", "MeshInstance3D", true, false):
-		parca.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if hazir:
 			_camlari_ac(parca)
 			continue
@@ -55,7 +53,6 @@ func _tuylendir(parca: MeshInstance3D, malzeme: ShaderMaterial, sahne: Node) -> 
 	var tuylu := MultiMeshInstance3D.new()
 	tuylu.multimesh = katmanlar
 	tuylu.transform = parca.transform
-	tuylu.gi_mode = parca.gi_mode
 	tuylu.extra_cull_margin = 0.2
 	var ad := parca.name
 	parca.replace_by(tuylu)

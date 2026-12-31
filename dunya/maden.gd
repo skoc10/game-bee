@@ -17,6 +17,7 @@ var _miknatis: Node3D
 var _uyuyan: Kostebek
 var _parcalar: Array[Node3D] = []
 var _bindi := false
+var _durak_duvarlari: Array[StaticBody3D] = []
 
 
 func _init() -> void:
@@ -94,9 +95,9 @@ func _galeriyi_kur() -> void:
 		s += 9.5
 	AmpulDizisi.ger(ip, 1.0, 0.7, 1.15)
 	# kopup yola saçılmış ufak tefek
-	for a: Array in [["atac", 24.0, 1.0, Vector3(70, 40, 0), 0.8, 0.3], ["raptiye", 36.0, -1.0, Vector3(150, 0, 20), 0.8, 0.45], ["makara_3", 78.0, 1.0, Vector3(90, 60, 0), 0.6, 0.9], ["para", 91.0, -1.0, Vector3(66, 30, 10), 1.0, 0.7],
+	for a: Array in [["atac", 24.0, 1.0, Vector3(70, 40, 0), 0.8, 0.3], ["raptiye", 36.0, -1.0, Vector3(150, 0, 20), 0.8, 0.45], ["makara_3", 78.0, 1.0, Vector3(90, 60, 0), 0.6, 0.9, 0.55], ["para", 91.0, -1.0, Vector3(66, 30, 10), 1.0, 0.7],
 			["mandal", 100.0, 1.0, Vector3(8, 70, 0), 0.7, 0.1], ["misket_3", 137.0, -1.0, Vector3(0, 40, 0), 0.6, -0.1], ["tahta_kup_1", 148.0, 1.0, Vector3(6, 24, -8), 0.7, -0.2], ["dugme", 158.0, -1.0, Vector3(70, 40, 0), 1.0, 0.7]]:
-		uzakta_gizle(koy(a[0], kenar(a[1], a[2], 1.1), a[3], a[4], a[5]), 60.0)
+		uzakta_gizle(koy(a[0], kenar(a[1], a[2], a[6] if a.size() > 6 else 1.1), a[3], a[4], a[5]), 60.0)      # sonuncusu duvardan uzaklık: arkasına girilmesin
 	for k: Array in [[14.0, 0.4, 0.5], [44.0, -0.5, 0.6], [88.0, 0.3, 0.55], [139.0, -0.3, 0.6]]:
 		duvara("kok", rota.yer(k[0]) + Vector3.UP * 2.2, Vector3(k[1], 1.0, k[1] * 0.4), k[2] * 0.7, 0.6)
 
@@ -117,6 +118,7 @@ func _destek(s: float) -> void:
 	malzeme_degis(d, "kibrit", "ahsap_maden")
 	malzeme_degis(d, "ahsap_acik", "ahsap_maden")
 	d.global_transform = Transform3D(Basis.looking_at((rota.ileri(s) * Vector3(1, 0, 1)).normalized()) * Basis.from_scale(Vector3(minf(1.35, en / 7.0), minf(1.4, ((t.position as Vector3).y - rota.yer(s).y - 0.1) / 5.0), 1.0)), Vector3(orta.x, zemine(orta - Vector3.UP * 2.0).y - 0.1, orta.z))
+	sus_engeli(d, "destek", "ag")
 	uzakta_gizle(d, 60.0)
 
 
@@ -126,8 +128,9 @@ func _salonu_kur() -> void:
 	for a: Array in [["ordek", Vector3(-20.6, -2.6, -34.6), Vector3(6, 118, -5), 0.78, -0.7], ["tahta_kup_1", Vector3(-15.4, -2.6, -51.2), Vector3(0, 24, 0), 1.0, -0.1], ["tahta_kup_2", Vector3(-17.8, -2.6, -49.8), Vector3(0, 58, 0), 0.85, -0.1],
 			["tahta_kup_2", Vector3(-15.9, -2.6, -50.8), Vector3(4, 70, 0), 0.72, 2.9], ["kosteklisaat", Vector3(-22.6, -2.6, -40.4), Vector3(-18, 100, 8), 1.0, 0.5], ["makara_1", Vector3(-3.6, -2.8, -32.8), Vector3(0, 20, 0), 1.0, -0.1],
 			["misket_1", Vector3(-0.8, -2.8, -35.6), Vector3(0, 80, 0), 0.85, -0.1], ["anahtar", Vector3(-21.4, -2.4, -46.6), Vector3(-58, 60, 0), 0.62, 4.4], ["kalem", Vector3(-13.0, -2.4, -31.6), Vector3(0, 200, 24), 0.8, 2.6],
-			["dugme", Vector3(-6.4, -3.0, -51.0), Vector3(74, 20, 0), 1.2, 0.9], ["metre", Vector3(-21.2, -2.8, -50.0), Vector3(0, 40, 0), 0.7, 0.0]]:
+			["metre", Vector3(-21.2, -2.8, -50.0), Vector3(0, 40, 0), 0.7, 0.0]]:
 		koy(a[0], a[1], a[2], a[3], a[4])
+	DevDugme.koy(zemine(Vector3(-9.6, -2.4, -48.6), -0.05), 20.0, 0.15)
 	yigin(zemine(Vector3(-18.6, -2.7, -38.0)), 5.0, 2.6, 190)
 	yigin(zemine(Vector3(-4.6, -3.0, -50.4)), 3.0, 1.5, 84)
 	yansima(SALON + Vector3(0, 3.6, 0), Vector3(36.0, 14.0, 34.0), 0.0)
@@ -143,8 +146,8 @@ func _salonu_kur() -> void:
 	for a: Array in [[3.6, -38.4, 1.1], [3.8, -48.6, 1.3], [2.4, -49.6, 0.7], [2.8, -37.4, 0.8]]:
 		koy("kaya_%d" % _r.randi_range(1, 3), Vector3(a[0], -3.0, a[1]), Vector3(_r.randf_range(-12, 12), _r.randf_range(0, 360), 0), a[2], -0.3)
 	duvar(Vector3(3.2, -0.6, -43.4), Vector3(8.2, 6.0, 7.6))
-	koy("tabela", Vector3(-3.4, -2.9, -39.4), Vector3(0, -34, 0), 0.8, -0.1, "yok")
-	yazi("Uyuyor!", zemine(Vector3(-3.4, -2.9, -39.4), 1.56), -34.0)
+	koy("tabela", Vector3(-3.4, -2.9, -39.4), Vector3(0, -34, 0), 0.8, -0.1, "sus")
+	yazi("Uyuyor!", zemine(Vector3(-3.4, -2.9, -39.4), 1.48), -34.0)
 	isik(Vector3(2.6, 1.8, -44.6), Color(1.0, 0.74, 0.50), 2.6, 8.0)
 
 
@@ -225,15 +228,17 @@ func _duragi_kur() -> void:
 		duvar(p + Vector3.UP * 0.17, Vector3(2.7, 0.36, 8.7))
 	var saat := koy("kosteklisaat", DURAK + Vector3(0, 0, -8.0), Vector3.ZERO, 0.72, 6.2, "yok")
 	saat.rotation_degrees.x = 8.0
-	koy("tabela", DURAK + Vector3(-6.6, 0, -1.4), Vector3(0, 24, 0), 0.95, -0.1, "yok")
-	yazi("Hurdalık", zemine(DURAK + Vector3(-6.6, 0, -1.4), 1.86), 24.0)
+	koy("tabela", DURAK + Vector3(-6.6, 0, -1.4), Vector3(0, 24, 0), 0.95, -0.1, "sus")
+	yazi("Hurdalık", zemine(DURAK + Vector3(-6.6, 0, -1.4), 1.77), 24.0)
 	koy("teneke", DURAK + Vector3(11.2, 0, 2.2), Vector3(0, 40, 0), 0.62, -0.2)
 	koy("konserve", DURAK + Vector3(8.6, 0, 5.2), Vector3(0, 80, 0), 0.7, -0.1)
 	koy("makara_2", DURAK + Vector3(-11.0, 0, -2.4), Vector3(0, 10, 0), 0.8, -0.1)
 	koy("cay_mumu", DURAK + Vector3(6.6, 0, -11.2), Vector3.ZERO, 0.45, 0.3, "yok")
 	isik(DURAK + Vector3(6.6, 1.7, -11.2), Color(0.45, 1.0, 0.40), 3.0, 7.0)
 	isik(DURAK + Vector3(0, 6.6, -2.0), SARI, 5.0, 14.0, true)
-	duvar(Vector3(24, -6, -142.5), Vector3(18, 14, 1))
+	_durak_duvarlari = [duvar(Vector3(24, -6, -137.5), Vector3(20, 14, 1)),
+		duvar(Vector3(31.0, -6, -135.6), Vector3(4.0, 14, 5.0)),      # maden ile tünelin kabukları burada üst üste biner; arasına girilmesin
+		duvar(Vector3(17.1, -6, -135.0), Vector3(3.6, 14, 6.0))]
 	var kamp := Kamp.new()
 	kamp.demirci_yeri = DURAK + Vector3(-6.0, 0, 9.0)
 	kamp.cicek_yeri = null
@@ -244,6 +249,7 @@ func _duragi_kur() -> void:
 	add_child(_binek)
 	var c := _vagon.rota.cerceve(5.0)
 	_binek.global_transform = Transform3D(c * Basis(Vector3.UP, PI), _vagon.rota.nokta(5.0, 0.0, 0.12))
+	_durak_duvarlari.append(sus_engeli(_binek, "vagon"))
 
 
 ## Sandıklar, çatlak duvar ve yalnızca ateş böceğinin gösterdiği gizli sandık. En çok sandık bu bölümdedir.
@@ -251,9 +257,9 @@ func _sandiklari_kur() -> void:
 	sandik("maden_1", zemine(Vector3(-44.2, -3.2, -41.6)), 105.0, "", {"bopcu": 3, "demir": 3})
 	sandik("maden_2", zemine(Vector3(67.6, -7.4, -79.8)), -40.0)
 	sandik("maden_3", zemine(DURAK + Vector3(-10.4, 0, 3.8)), 120.0, "", {"bopcu": 2, "nektar": 1})
-	sandik("maden_4", zemine(rota.yer(150.0) + rota.yan(150.0) * 2.5), 200.0)
-	sandik("maden_altin", zemine(Vector3(58.6, -10.8, -130.4)), -35.0, "guc")
-	sandik("maden_gizli", zemine(Vector3(-20.2, -2.6, -30.8)), 140.0, "", {"nektar": 2, "para": 60}, true)
+	sandik("maden_4", zemine(Vector3(36.5, -9.4, -107.1)), 205.0)
+	sandik("maden_altin", zemine(Vector3(58.0, -10.8, -130.0)), -35.0, "guc")
+	sandik("maden_gizli", zemine(Vector3(-11.2, -2.6, -52.6)), 0.0, "", {"nektar": 2, "para": 60}, true)
 	var c := CatlakDuvar.new()
 	c.olay = "maden_catlak"
 	c.position = zemine(Vector3(46.6, -10.6, -119.7))
@@ -320,8 +326,8 @@ func _hurdaligi_kur() -> void:
 	var cik: Vector3 = isaretler.cikis
 	sandik("maden_altin2", zemine(Vector3(-1.6, -83.6, -227.6)), -50.0, "hasar")
 	isik(cik + Vector3(0, 3.0, 0), SARI, 3.4, 9.0)
-	koy("tabela", zemine(cik + Vector3(1.2, 0, 2.8)), Vector3(0, 220, 0), 0.8, -0.1, "yok")
-	yazi("Karakol", zemine(cik + Vector3(1.2, 0, 2.8), 1.56), 220.0)
+	koy("tabela", zemine(cik + Vector3(1.2, 0, 2.8)), Vector3(0, 220, 0), 0.8, -0.1, "sus")
+	yazi("Karakol", zemine(cik + Vector3(1.2, 0, 2.8), 1.48), 220.0)
 	kapi(cik + Vector3.UP * 0.8, "Karakol düzlüğüne çık", "karakol", "Maden", func() -> String:
 		return "" if Oyun.oldu("demir") else "Önce hurdalıktakiyle görüşmelisin", 3.0)
 
@@ -403,6 +409,8 @@ func _vagona_bin() -> void:
 	_bindi = true
 	Oyun.gorev_bitir("maden")
 	get_node("VagonIstemi").queue_free()
+	for d in _durak_duvarlari:      # vagon içlerinden geçerken kamera takılmasın, kahraman vagona sığsın
+		d.queue_free()
 	Ses.ozel_muzik("ucus")
 	Ses.cal("zipla")
 	Ses.cal("metal", _binek.global_position, 2.0, 0.8)

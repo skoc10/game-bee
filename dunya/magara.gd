@@ -84,7 +84,7 @@ func _esyalari_sac() -> void:
 	koy("makara_2", Vector3(22.6, -5, -39.0), Vector3(90, 60, 0), 0.8, 1.0)
 	koy("tornavida", Vector3(-17.0, -10, -66.0), Vector3(72, 60, 0), 0.75, 1.0)
 	koy("mandal", Vector3(-20.5, -10.4, -58.4), Vector3(6, 30, 10), 0.9, 0.1)
-	koy("dugme", Vector3(-24.6, -11.4, -64.0), Vector3(70, 40, 0), 1.0, 0.7)
+	DevDugme.koy(zemine(Vector3(-24.6, -10.6, -64.0), -0.05), 40.0, 0.2)
 	koy("tahta_kup_1", Vector3(-22.4, -15.8, -80.6), Vector3(6, 24, -8), 0.9, -0.3)
 	koy("kosteklisaat", Vector3(-35.0, -15.8, -79.0), Vector3(-20, 40, 14), 1.0, 0.4)
 	koy("atac", kenar(136.0, 1.0, 1.2), Vector3(70, 40, 0), 0.9, 0.3)
@@ -108,10 +108,10 @@ func _isiklari_kur() -> void:
 
 ## Sandıklar, kömür damarları, çatlak duvar ve yalnızca ateş böceğinin gösterdiği gizli sandık.
 func _sandiklari_kur() -> void:
-	sandik("magara_1", zemine(Vector3(33.0, -5, -34.4)), -40.0, "", {"bopcu": 3, "komur": 4})
+	sandik("magara_1", zemine(Vector3(32.1, -5, -33.4)), -40.0, "", {"bopcu": 3, "komur": 4})
 	sandik("magara_2", zemine(Vector3(-33.5, -15.8, -93.6)), 30.0)
 	sandik("magara_altin", zemine(Vector3(-47.0, -15.2, -84.6)), 130.0, "kibrit")
-	sandik("magara_gizli", zemine(Vector3(-5.4, -9.8, -66.0)), -20.0, "", {"nektar": 2, "para": 40}, true)
+	sandik("magara_gizli", zemine(Vector3(-5.6, -9.8, -65.4)), -20.0, "", {"nektar": 2, "para": 40}, true)
 	var c := CatlakDuvar.new()
 	c.olay = "magara_catlak"
 	c.position = zemine(Vector3(-39.6, -15.5, -89.7))
@@ -136,7 +136,7 @@ func _ucurumu_kur() -> void:
 		_korlastir(m, _r.randf_range(0.9, 1.7))
 	for z: float in [-8.0, 0.0, 8.0]:
 		isik(orta + Vector3(0, 2.2, z), KOR, 3.4, 9.0)
-	tehlike(orta + Vector3(0, 0.6, 0), Vector3(9.0, 2.2, 30.0), true)
+	tehlike(orta + Vector3(0, 0.5, 0), Vector3(10.0, 2.4, 38.0), true)      # uçlarında karanlık bir köşe kalmasın
 	var kiv := bolge(Vector3(-3.4, -9.0, -59.0), 3.2, func() -> void: Ekran.ogret([["zipla", "Havada yine zıpla, basılı tut: süzül"]], 7.0))
 	kiv.name = "UcurumOgreti"
 

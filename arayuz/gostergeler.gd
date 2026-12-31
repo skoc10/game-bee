@@ -51,6 +51,10 @@ func ogret(satirlar: Array, sure := 8.0) -> void:
 	_ogret_kalan = sure
 
 
+func ogretiyor() -> bool:
+	return _ogret_kalan > 0.0
+
+
 func _esya(ad: String, sayi: int) -> void:
 	var bilgi: Dictionary = Veri.al("esyalar").get(ad, {})
 	if bilgi.is_empty() or sayi <= 0:

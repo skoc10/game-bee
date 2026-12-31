@@ -7,6 +7,7 @@ var acik := false                     ## baştan açık gelsin
 
 var _model: Node3D
 var _kanat := {}                      # "sol", "sag" -> düğüm
+var _kanat_engeli: Array[StaticBody3D] = []
 var _engel := CollisionShape3D.new()
 
 
@@ -16,6 +17,8 @@ func _ready() -> void:
 	add_child(_model)
 	for yan: String in ["sol", "sag"]:
 		_kanat[yan] = _model.find_child("kanat_" + yan, true, false)
+		_kanat_engeli.append(Mekan.sus_engeli(_kanat[yan], "petek_kapi"))
+	_kanatlar_dursun(false)
 	var govde := StaticBody3D.new()
 	add_child(govde)
 	var c := _model.find_child("cerceve", true, false) as MeshInstance3D
@@ -41,18 +44,28 @@ func ac(sure := 2.0) -> void:
 	_cevir(1.85, sure)
 	if sure <= 0.0:
 		_engel.disabled = true
+		_kanatlar_dursun(true)
 		return
 	Ses.cal("kapi", global_position + Vector3.UP * 3.0, 6.0, 0.8)
 	Efekt.sac("polen", global_position + Vector3.UP * 4.0 * olcek, 40, Vector3.BACK.rotated(Vector3.UP, global_rotation.y), 3.0, 0.8, 1.5, 3.0 * olcek)
 	Efekt.sars(0.3, global_position)
 	await get_tree().create_timer(sure * 0.55).timeout
 	_engel.set_deferred("disabled", true)
+	await get_tree().create_timer(sure * 0.45 + 0.1).timeout
+	_kanatlar_dursun(acik)
+
+
+## Açık duran kanadın içinden geçilmez. Dönerken engel değildir, yoksa kahramanı süpürür.
+func _kanatlar_dursun(dursun: bool) -> void:
+	for g in _kanat_engeli:
+		g.collision_layer = Mekan.SUS_KATMANI if dursun else 0
 
 
 func kapat(sure := 0.8) -> void:
 	if not acik:
 		return
 	acik = false
+	_kanatlar_dursun(false)
 	_engel.set_deferred("disabled", false)
 	_cevir(0.0, sure)
 	Ses.cal("kapi", global_position + Vector3.UP * 3.0, 6.0, 0.65)

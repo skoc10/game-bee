@@ -144,7 +144,7 @@ func acik_yer(bak: Vector3, yerler: Array[Vector3]) -> Vector3:
 	kure.radius = 0.22
 	var yol := PhysicsShapeQueryParameters3D.new()
 	yol.shape = kure
-	yol.collision_mask = 1
+	yol.collision_mask = 1 | Mekan.SUS_KATMANI
 	yol.transform = Transform3D(Basis(), bak)
 	var en_iyi := yerler[0]
 	var en_acik := -1.0
@@ -168,8 +168,12 @@ func sifirla() -> void:
 	atla = false
 
 
-## İki nokta arasında duvar ya da eşya var mı: kamera onun içinden süzülmez, kesme yapılır.
+## İki nokta arasında duvar, eşya ya da kahramanın kendisi var mı: kamera onun içinden süzülmez, kesme yapılır.
 func _kapali(a: Vector3, b: Vector3) -> bool:
+	if is_instance_valid(Dovus.kahraman):
+		var gogus: Vector3 = Dovus.kahraman.global_position + Vector3.UP
+		if Geometry3D.get_closest_point_to_segment(gogus, a, b).distance_to(gogus) < 0.95:
+			return true
 	return not _kamera.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
 
 

@@ -54,7 +54,6 @@ func bicim(x: float, z: float) -> float:
 func _kur() -> void:
 	alt = -14.0
 	ortam("res://dunya/ortam.tres")
-	hava.sdfgi_enabled = false
 	hava.volumetric_fog_density = 0.0046
 	hava.volumetric_fog_albedo = Color(0.95, 0.66, 0.60)
 	hava.ambient_light_color = Color(0.70, 0.54, 0.74)
@@ -100,6 +99,7 @@ func _kovani_kur() -> void:
 	delik.material_override = m
 	delik.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(delik)
+	duvar(KAPI + Vector3(0, 12.0, -3.2), Vector3(48.0, 40.0, 1.0))      # dehlize E ile girilir, içinden yürünüp arkasına çıkılmaz
 	# içeriden sızan bal ışığı
 	isik(KAPI + Vector3(0, 9.0, -5.0), Color(1.0, 0.62, 0.22), 5.0, 26.0)
 	isik(KAPI + Vector3(-9.0, 5.0, 7.0), Color(1.0, 0.66, 0.30), 2.2, 13.0)
@@ -130,8 +130,8 @@ func _cepheyi_kur() -> void:
 	kamp.demirci_yeri = Vector2(19.0, 26.5)
 	kamp.cicek_yeri = Vector2(-17.0, 24.5)
 	add_child(kamp)
-	koy("tabela", Vector2(5.8, 39.5), Vector3(0, -20, 3), 1.0, -0.1, "yok")
-	yazi("Kovan Kapısı", zemine(Vector2(5.8, 39.5), 1.96), -20.0)
+	koy("tabela", Vector2(5.8, 39.5), Vector3(0, -20, 3), 1.0, -0.1, "sus")
+	yazi("Kovan Kapısı", zemine(Vector2(5.8, 39.5), 1.86), -20.0)
 	fotograf("Kapi", zemine(Vector2(-5.0, 37.0)), -118.0)
 	# siperler: aralarından geçilir
 	koy("tahta_kup_1", Vector2(-6.4, 9.0), Vector3(0, 24, 0), 0.9, -0.3)
@@ -140,11 +140,11 @@ func _cepheyi_kur() -> void:
 	koy("makara_3", Vector2(18.4, 7.4), Vector3(0, 10, 86), 0.9, 1.1)
 	koy("dugme", Vector2(3.0, 9.4), Vector3(74, 12, 0), 1.3, 0.9)
 	koy("dugme", Vector2(-3.2, 9.0), Vector3(76, -16, 0), 1.3, 0.9)
-	koy("kibrit", Vector2(-17.0, 6.0), Vector3(3, 24, 0), 1.0, 0.16)
+	DevKibrit.koy(self, Vector2(-17.0, 6.0), Vector3(3, 24, 0), 1.0, 0.16)
 	koy("mandal", Vector2(23.0, 13.0), Vector3(4, 70, 0), 1.0, 0.18)
 	koy("kalem", Vector2(-23.0, 14.0), Vector3(5, 62, 7), 0.9, 0.3)
-	koy("misket_1", Vector2(8.4, 26.0), Vector3.ZERO, 0.8, 0.3)
-	koy("misket_3", Vector2(9.8, 28.0), Vector3.ZERO, 0.7, 0.3)
+	koy("misket_1", Vector2(8.4, 26.0), Vector3.ZERO, 0.8, -0.06)
+	koy("misket_3", Vector2(9.8, 28.0), Vector3.ZERO, 0.7, -0.06)
 	koy("konserve", Vector2(24.0, 32.0), Vector3(0, 40, 0), 1.1, -0.4)
 	koy("semsiye", Vector2(-19.5, 33.0), Vector3(8, 0, -6), 0.9, 0.0)
 	sandik("kapi_s1", zemine(Vector2(-25.0, 30.0)), 120.0)

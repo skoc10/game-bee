@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b62lr8bxeiqkc"
 path.s3tc="res://.godot/imported/kaya.jpg-6733660f9ee669ac9d8f2c0e9cb4837d.s3tc.ctex"
+path.etc2="res://.godot/imported/kaya.jpg-6733660f9ee669ac9d8f2c0e9cb4837d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://doku/kaya.jpg"
-dest_files=["res://.godot/imported/kaya.jpg-6733660f9ee669ac9d8f2c0e9cb4837d.s3tc.ctex"]
+dest_files=["res://.godot/imported/kaya.jpg-6733660f9ee669ac9d8f2c0e9cb4837d.s3tc.ctex", "res://.godot/imported/kaya.jpg-6733660f9ee669ac9d8f2c0e9cb4837d.etc2.ctex"]
 
 [params]
 

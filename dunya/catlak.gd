@@ -52,9 +52,17 @@ func _process(_dt: float) -> void:
 
 func patladi(yer: Vector3) -> void:
 	remove_from_group("patlar")
-	for g in _taslar:
-		var e: Enkaz = Mekan.ekle(Enkaz.new(), g.global_position)
-		e.kur(g, (g.global_position - yer).normalized() * randf_range(4.0, 9.0) + Vector3.UP * randf_range(2.0, 5.0))
+	for g in _taslar:      # her taş üç küçük parçaya ayrılır; bütün kalırsa dar geçitte sıkışıp yolu ve kamerayı kapatır
+		var orta := g.mesh.get_aabb().get_center()
+		var merkez := g.global_transform * orta
+		var boy := g.mesh.get_aabb().get_longest_axis_size() * g.global_basis.get_scale().x
+		g.scale *= 0.4
+		for i in 3:
+			g.rotation = Vector3(randf(), randf(), randf()) * TAU
+			var p := merkez + Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * boy * 0.25
+			g.global_position += p - g.global_transform * orta
+			var e: Enkaz = Mekan.ekle(Enkaz.new(), p)
+			e.kur(g, (p - yer).normalized() * randf_range(4.0, 9.0) + Vector3.UP * randf_range(2.0, 5.0), 3.6)
 	Efekt.sac("duman", global_position + Vector3.UP * yuksek * 0.4, 26, Vector3.UP, 3.5, 0.95, 2.0, genis)
 	Efekt.sars(0.7, global_position)
 	Ses.cal("catla", global_position, 4.0)

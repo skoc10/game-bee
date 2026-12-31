@@ -7,6 +7,7 @@ extends Node3D
 signal cekildi
 
 const KORLUK := 14.0                 ## flaşın kör ettiği uzaklık
+const TABAN: Array[Vector3] = [Vector3(-5.1, 0, -3.0), Vector3(5.1, 0, -3.0), Vector3(-5.1, 0, -0.7), Vector3(5.1, 0, -0.7)]      ## modelin yere değen köşeleri
 
 var giris := "Kameraman"             ## mekânın girişler listesindeki adı: yenilen oyuncu burada uyanır
 var gorev := ""                      ## ilk fotoğrafla biten görev
@@ -27,6 +28,8 @@ func _ready() -> void:
 	add_child(m)
 	m.position = Vector3(0.0, 0.0, uzaklik)
 	m.global_position.y = Mekan.zemin_yuksekligi(m.global_position) - 0.55 * olcek
+	if Mekan.simdiki and Mekan.simdiki.arazi:
+		_kuma_oturt(m)
 	Mekan.carpisma_ekle(m, "makine")
 	for n in 2:
 		var a := Karakter.yeni("kameraman", rotation_degrees.y + 180.0, "", "kameraman" if n == 0 else "kameraman_2")
@@ -51,6 +54,21 @@ func _ready() -> void:
 	add_child(_flas)
 
 
+## Makineyi kumun eğimine yatırır; gövdesinin hiçbir köşesi havada kalmaz.
+func _kuma_oturt(m: Node3D) -> void:
+	var y: Array[float] = []
+	for k in TABAN:
+		y.append(Mekan.zemin_yuksekligi(m.global_transform * k) - m.global_position.y)
+	var sag := (y[1] - y[0] + y[3] - y[2]) / (4.0 * TABAN[1].x * olcek)          # modelin kendi +X ve +Z yönündeki eğimler
+	var on := (y[2] - y[0] + y[3] - y[1]) / (2.0 * (TABAN[2].z - TABAN[0].z) * olcek)
+	m.basis = m.basis * Basis(Quaternion(Vector3.UP, Vector3(-clampf(sag, -0.18, 0.18), 1.0, -clampf(on, -0.18, 0.18)).normalized()))
+	var bosluk := -INF
+	for k in TABAN:
+		var p := m.global_transform * k
+		bosluk = maxf(bosluk, p.y - Mekan.zemin_yuksekligi(p))
+	m.global_position.y -= bosluk + 0.12 * olcek
+
+
 ## Dövüşürken poz verilmez: istem, aynı tuşla yapılan işlerin (vagon itme, fiş çekme) önüne geçmesin.
 func _physics_process(_dt: float) -> void:
 	_istem.acik = not _cekiyor and not Dovus.savas_var()
@@ -67,11 +85,13 @@ func cek() -> void:
 	var orta := global_position
 	var on := global_basis.z.normalized()
 	var yan := global_basis.x.normalized()
+	var cekim := _cekim_yeri(k)
 	Sinema.basla()
 	if ilk:
 		Sinema.kamera(orta - on * 3.2 + yan * 2.2 + Vector3.UP * 1.5, orta + on * 3.0 + Vector3.UP * 1.6, 50.0, 0.8)
+	else:                                   # kahraman yürüyüp kareye kendisi girer
+		Sinema.kamera(cekim, orta + Vector3.UP * 0.92, 41.0, 0.5)
 	await k.yuru(orta)
-	var cekim := _cekim_yeri()
 	k.don(cekim)
 	if ilk:
 		kam.beden.oynat("el_salla")
@@ -83,7 +103,8 @@ func cek() -> void:
 		kam.beden.birak()
 	k.beden.oynat("foto")
 	k.beden.duygu = "mutlu"
-	Sinema.kamera(cekim, orta + Vector3.UP * 0.92, 41.0, 0.5 if not ilk else 0.0)
+	if ilk:
+		Sinema.kamera(cekim, orta + Vector3.UP * 0.92, 41.0)
 	await Sinema.bekle(1.0 if ilk else 0.6)
 	await _patlat(k, cekim)
 	var kart := Lisans.new()
@@ -105,11 +126,13 @@ func cek() -> void:
 	cekildi.emit()
 
 
-## Çekim yeri: merceğin hemen yanı. Tam önünden çekilse kamera makinenin içinde kalırdı.
-func _cekim_yeri() -> Vector3:
+## Çekim yeri: merceğin hemen yanı, kahramanın geldiği yönün karşısı.
+## Tam önünden çekilse kamera makinenin içinde kalırdı.
+func _cekim_yeri(k: Kahraman) -> Vector3:
+	var yan := -1.0 if global_basis.x.dot(k.global_position - global_position) > 0.0 else 1.0
 	var yerler: Array[Vector3] = []
 	for aci: float in [30.0, -30.0, 42.0, -42.0, 56.0, -56.0]:
-		yerler.append(global_position + global_basis.z.normalized().rotated(Vector3.UP, deg_to_rad(aci)) * 2.35 + Vector3.UP * 1.12)
+		yerler.append(global_position + global_basis.z.normalized().rotated(Vector3.UP, deg_to_rad(aci) * yan) * 2.35 + Vector3.UP * 1.12)
 	return Sinema.acik_yer(global_position + Vector3.UP * 1.0, yerler)
 
 

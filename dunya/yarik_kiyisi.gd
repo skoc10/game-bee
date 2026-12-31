@@ -28,7 +28,6 @@ static func uzak_duvar(m: Mekan) -> void:
 			g.owner = null
 			kap.add_child(g)
 			g.transform = t
-			g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	yarik.queue_free()
 	var k := Mekan.model_ac("karakol_dis")
@@ -40,8 +39,8 @@ static func uzak_duvar(m: Mekan) -> void:
 func _ready() -> void:
 	_m = Mekan.simdiki
 	_m.koy("kasik", Vector2(69.5, 5.2), Vector3(-3, 90, 0), 0.62, 0.05, "ag", self)      # boşluğa uzanan kaşık
-	_m.koy("tabela", Vector2(60.6, -8.0), Vector3(0, -14, 0), 0.95, -0.1, "yok", self)
-	_m.yazi("Karakol", _m.zemine(Vector2(60.6, -8.0), 1.86), -14.0)
+	_m.koy("tabela", Vector2(60.6, -8.0), Vector3(0, -14, 0), 0.95, -0.1, "sus", self)
+	_m.yazi("Karakol", _m.zemine(Vector2(60.6, -8.0), 1.77), -14.0)
 	_m.koy("kaya_3", Vector2(56.0, -12.5), Vector3(0, 60, 0), 1.3, -0.5, "ag", self)
 	_m.fotograf("Yarik", _m.zemine(Vector2(52.0, 5.0)), 20.0, 0.5)
 	if "yusufcuk" in Oyun.petler:
@@ -74,6 +73,8 @@ func _agi_koy(kesik: bool) -> void:
 	_ag.position = _m.zemine(AG)
 	_ag.rotation_degrees.y = -62.0
 	add_child(_ag)
+	for yan: String in ["direk_sol", "direk_sag"]:
+		Mekan.sus_engeli(_ag.find_child(yan, true, false) as Node3D, "ag")
 	if kesik:
 		(_ag.find_child("ag_sol", true, false) as Node3D).rotation_degrees = Vector3(6, 118, -8)
 		(_ag.find_child("ag_sag", true, false) as Node3D).rotation_degrees = Vector3(4, -126, 9)

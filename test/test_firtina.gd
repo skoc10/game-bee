@@ -173,3 +173,43 @@ func test_vantilator_yavaslar() -> void:
 	assert_almost_eq(vadi.esinti.guc, 0.45, 0.01, "esinti de hafifler")
 	v.guc = 1.0
 	vadi.esinti.guc = 1.0
+
+
+## Uçurumun kıyısındaki kahramanın çevresinde dönen arı, boşluğun üstünde yetişilmez bir yerde beklemez.
+func test_ari_boslugun_ustunde_beklemez() -> void:
+	var k := vadi.kahraman
+	var ilk := k.global_position
+	k.global_position = vadi.zemine(Vector2(0.0, 22.4), 0.05)
+	k._son_yer = k.global_position
+	var d: Ari = Dusman.uret("normal")
+	Mekan.ekle(d, k.global_position + Vector3(0, 1.4, 2.0))
+	d.set_physics_process(false)
+	var hedef := k.global_position + Vector3.UP * 0.85
+	var bosta := 0
+	for i in 16:
+		var yer := hedef + Vector3(cos(i * TAU / 16.0), 0.0, sin(i * TAU / 16.0)) * d.uzaklik
+		if Mekan.zemin_yuksekligi(yer) < k.global_position.y - 2.5:
+			bosta += 1
+		var durulan := d._karada(yer, hedef)
+		assert_true(Mekan.zemin_yuksekligi(durulan) >= k.global_position.y - 2.5 or Vector2(durulan.x - hedef.x, durulan.z - hedef.z).length() < 1.4, "%d. yönde yetişilir yerde durmalı" % i)
+	assert_gt(bosta, 3, "deneme gerçekten kıyıda yapılmalı")
+	d.free()
+	k.global_position = ilk
+	k._son_yer = ilk
+
+
+## Çıkışı olmayan bir çıkıntıdan üst üste düşen oyuncu üçüncüde daha geriye konur.
+func test_ayni_yerden_ucuncu_dususte_geri_konur() -> void:
+	var k := vadi.kahraman
+	var ilk := k.global_position
+	var once := vadi.zemine(Vector2(0.0, 90.0))
+	var cikinti := vadi.zemine(Vector2(2.0, 56.0))
+	k._gecilen.assign([once, cikinti])
+	k._son_yer = cikinti
+	for i in 3:
+		assert_lt(k._son_yer.distance_to(cikinti), 0.1)
+		k.dustu()
+	assert_lt(k.global_position.distance_to(once), 1.0, "geçtiği önceki yere konmalı")
+	k.global_position = ilk
+	k._son_yer = ilk
+	Oyun.can = Oyun.en_cok_can()

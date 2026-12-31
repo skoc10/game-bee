@@ -29,7 +29,6 @@ static func yay(yer: Vector3, hasar_: float, en_cok_ := 9.0, renk := Color(1.0, 
 	mal.albedo_color = Color(renk * 1.6, 0.8)
 	d.material_override = mal
 	d.cast_shadow = SHADOW_CASTING_SETTING_OFF
-	d.gi_mode = GI_MODE_DISABLED
 	Mekan.ekle(d, yer + Vector3.UP * 0.12)
 	return d
 

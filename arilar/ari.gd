@@ -54,7 +54,7 @@ func _dolan(dt: float, hedef: Vector3) -> void:
 	_aci += _taraf * dt * 0.62
 	var yer := hedef + Vector3(cos(_aci), 0.0, sin(_aci)) * uzaklik
 	yer.y = hedef.y + 0.75 + 0.45 * sin(ani * 1.3 + _aci)
-	_suzul(yer, 5.2, dt, 3.6)
+	_suzul(_karada(yer, hedef), 5.2, dt, 3.6)
 	_don(hedef, 4.0, dt)
 	if is_on_wall():
 		_taraf = -_taraf

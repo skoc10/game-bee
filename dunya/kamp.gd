@@ -36,7 +36,7 @@ func _ready() -> void:
 	cicek = CicekAdam.yeni("cicek_adam", 90.0)
 	cicek.position = _m.zemine(cicek_yeri, -0.06)
 	add_child(cicek)
-	_m.koy("tabela", _yanina(cicek_yeri, -1.5, -2.0), Vector3(0, 40, 0), 0.7, -0.1, "yok", self)
+	_m.koy("tabela", _yanina(cicek_yeri, -1.5, -2.0), Vector3(0, 40, 0), 0.7, -0.1, "sus", self)
 	_istem(cicek.position + Vector3(0.7, 0.7, 0), "Çiçek Adam'la konuş", _cicekle_konus)
 
 

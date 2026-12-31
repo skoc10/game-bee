@@ -51,7 +51,7 @@ func _dolan(dt: float, hedef: Vector3) -> void:
 	_aci += _taraf * dt * 0.35
 	var yer := hedef + Vector3(cos(_aci), 0.0, sin(_aci)) * lerpf(3.4, uzaklik, _yuksek)
 	yer.y = _zemin() + lerpf(1.35, 5.2, _yuksek) + 0.25 * sin(_salinim * 1.2)
-	_suzul(yer, 3.4, dt, 1.8)
+	_suzul(_karada(yer, hedef), 3.4, dt, 1.8)
 	_don(hedef, 3.0, dt)
 	_sira -= dt
 	if _sira <= 0.0 and _yuksek > 0.8 and _uzaklik() < 13.0 and _saldirabilir() and Dovus.sira_al(self):

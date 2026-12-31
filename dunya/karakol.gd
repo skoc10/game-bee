@@ -48,7 +48,6 @@ func _kur() -> void:
 	kum = true
 	ortam("res://dunya/ortam.tres")
 	gunes(Vector3(-0.62, 0.50, 0.46), Color(1.0, 0.735, 0.46), 3.1, 70.0)
-	hava.sdfgi_enabled = false
 	ic_kur("yarik", false)
 	alt = -70.0
 	_n = nobet()
@@ -88,6 +87,7 @@ func _karakolu_kur() -> void:
 	koy("konserve", ORTA + Vector3(-ARA + 6.6, 0, -6.8), Vector3(0, 130, 0), 0.62)
 	koy("tahta_kup_1", ORTA + Vector3(-ARA + 6.4, 0, 6.6), Vector3(0, 24, 0), 0.7)
 	koy("dugme", ORTA + Vector3(-ARA + 4.0, 0, 7.6), Vector3(72, 0, 0), 1.0, 0.8)
+	DevDugme.koy(ORTA + Vector3(6.6, 0, 6.6), 225.0, 0.15)      # nöbet odasının köşesi
 	for i in 5:
 		var a: Array = [[-7.4, -4.2], [-7.8, 1.4], [-4.8, 7.6], [2.0, 7.9], [3.8, -7.8]][i]
 		var y := yatak("karakol_kristal_%d" % i, ORTA + Vector3(-ARA + a[0], 0, a[1]), "bal_kristali", 3, "esya_bal_kristali", 1.5)
@@ -120,8 +120,8 @@ func _madeni_kur() -> void:
 		koy("ray", MADEN + Vector3(-1.0 + 4.0 * i, 0, 0), Vector3(0, 90, 0), 1.0, -0.02, "yok")
 	koy("vagon", MADEN + Vector3(16.6, 0, 0), Vector3(0, 90, 0), 1.0, 0.12)
 	isik(MADEN + Vector3(5.0, 3.6, 0), Color(1.0, 0.62, 0.28), 3.0, 9.0)
-	koy("tabela", MADEN + Vector3(12.5, 0, 6.2), Vector3(0, 60, 0), 0.95, -0.1, "yok")
-	yazi("Maden", zemine(MADEN + Vector3(12.5, 0, 6.2), 1.86), 60.0)
+	koy("tabela", MADEN + Vector3(12.5, 0, 6.2), Vector3(0, 60, 0), 0.95, -0.1, "sus")
+	yazi("Maden", zemine(MADEN + Vector3(12.5, 0, 6.2), 1.77), 60.0)
 	var karanlik := MeshInstance3D.new()
 	var p := PlaneMesh.new()
 	p.orientation = PlaneMesh.FACE_X
@@ -146,8 +146,8 @@ func _duzlugu_dose() -> void:
 			["konserve", 40.0, -608.0, 30, 1.0], ["dal", -44.0, -664.0, 60, 1.0], ["yagdanlik", 66.0, -658.0, 200, 1.0], ["anahtar", 22.0, -604.0, 64, 0.7], ["tahta_kup_2", -30.0, -648.0, 24, 1.0]]:
 		koy(a[0], Vector3(a[1], 14, a[2]), Vector3(0, a[3], 0), a[4], -0.25)
 	fotograf("Karakol", zemine(Vector3(-10.0, 14, -610.0)), 205.0, 0.5)
-	koy("tabela", Vector3(5.4, 14, -604.4), Vector3(0, 60, 0), 0.95, -0.1, "yok")
-	yazi("Karakol", zemine(Vector3(5.4, 14, -604.4), 1.86), 60.0)
+	koy("tabela", Vector3(5.4, 14, -604.4), Vector3(0, 60, 0), 0.95, -0.1, "sus")
+	yazi("Karakol", zemine(Vector3(5.4, 14, -604.4), 1.77), 60.0)
 
 
 # --- olup bitenler ----------------------------------------------------------
@@ -209,7 +209,7 @@ func _nobeti_kur() -> void:
 	var d := ORTA + Vector3(-ARA, 0, 0)
 	sandik("karakol_altin", d + Vector3(0, 0, -7.0), 0.0, "kanat")
 	sandik(ad + "_s1", d + Vector3(-7.0, 0, -1.6), 90.0)
-	sandik(ad + "_s2", d + Vector3(-3.0, 0, 7.0), 180.0, "", {"nektar": 2, "para": 30 + 15 * mini(_n, 6)} if _n > 1 else {"ok": 12, "para": 30})
+	sandik(ad + "_s2", d + Vector3(-3.0, 0, 5.4), 180.0, "", {"nektar": 2, "para": 30 + 15 * mini(_n, 6)} if _n > 1 else {"ok": 12, "para": 30})
 
 
 func _nobetciler_bitti() -> void:

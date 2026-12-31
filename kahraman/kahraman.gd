@@ -62,8 +62,11 @@ var _son_yer := Vector3.ZERO          # kahramanın bastığı son sağlam yer
 var _yer_sayaci := 0.0               # yerde aralıksız geçen süre
 var _sikisma := 0.0
 var _gecilen: Array[Vector3] = []     # arkada bırakılan sağlam yerler; sıkışan oyuncu bunlardan birine konur
+var _dusulen := Vector3.INF           # son düşüşten önce basılan yer
+var _dusus_sayisi := 0                # oradan üst üste kaç kez düşüldüğü
 var _dar_yer := Vector3.INF           # uğraşıp da ayrılamadığı yer
 var _dar_sure := 0.0
+var _dar_yonler := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0])   # sekiz yönün her birinde boşa geçen süre
 var _hayalet: ShaderMaterial
 var _yuruyus := 0                       # sahnelerdeki yürüyüşün sırası; yenisi eskisini keser
 
@@ -352,17 +355,32 @@ func kurtar() -> bool:
 	return false
 
 
-## Altı saniye uğraştığı hâlde çukurdan çıkamayan oyuncuya duraklat menüsündeki düğmeyi söyler.
+## Her yana yürüyüp de kıpırdayamayan oyuncu kendiliğinden kurtarılır. Bir çukurda altı saniye uğraşana ise
+## duraklat menüsündeki düğme söylenir.
 func _darda_mi(dt: float, istenen: Vector3) -> void:
 	if global_position.distance_to(_dar_yer) > 1.0:
 		_dar_yer = global_position
 		_dar_sure = 0.0
+		_dar_yonler.fill(0.0)
 	elif durum == Durum.SERBEST and istenen.length() > 0.5:
 		_dar_sure += dt
+		if (get_real_velocity() * Vector3(1, 0, 1)).length() < 1.5:
+			_dar_yonler[roundi(atan2(istenen.x, istenen.z) / TAU * 8.0) & 7] += dt
+		if _her_yon_kapali() and kurtar():
+			Ekran.parla(Color.BLACK, 1.0, 0.7)
+			return
 		if _dar_sure > 6.0:
 			_dar_sure = -60.0
 			if not ferah(global_position):
 				Ekran.ogret([["duraklat", "Sıkıştıysan \"Takıldım\"ı seç"]], 7.0)
+
+
+## Dört bir yana yürümeyi denedi ama hiçbirinde yol alamadı mı? Tek bir duvara yaslanan oyuncu bunu sağlamaz.
+func _her_yon_kapali() -> bool:
+	for i in 8:
+		if _dar_yonler[i] < 0.35 and _dar_yonler[(i + 1) & 7] < 0.35 and _dar_yonler[(i + 2) & 7] < 0.35:
+			return false
+	return true
 
 
 ## Kahraman bu noktaya konsa yürüyerek, zıplayarak ya da çift zıplayarak bir yöne 2,5 metre gidebilir mi?
@@ -384,7 +402,16 @@ func yer_sayma() -> void:
 
 
 ## Boş bir çukura düşen kahraman canının birazını yitirip son bastığı yere döner.
+## Aynı yerden üst üste üçüncü düşüşünde, çıkışı olmayan bir çıkıntıda sayılıp daha önce geçtiği bir yere konur.
 func dustu() -> void:
+	_dusus_sayisi = _dusus_sayisi + 1 if _dusulen.distance_to(_son_yer) < 3.0 else 1
+	_dusulen = _son_yer
+	if _dusus_sayisi >= 3 and Dovus.arena_yaricapi <= 0.0:
+		while not _gecilen.is_empty() and _gecilen[-1].distance_to(_dusulen) < 6.0:
+			_gecilen.pop_back()
+		if not _gecilen.is_empty():
+			_son_yer = _gecilen[-1]
+			_dusus_sayisi = 0
 	global_position = _son_yer + Vector3.UP * 0.4
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
@@ -518,6 +545,7 @@ func _dilimi_vur() -> void:
 				Efekt.sac("kivilcim", h.yer, 22, -yon + Vector3.UP * 0.6, 6.5, 0.65)
 				Ses.cal("kalkan", h.yer)
 				velocity = -yon * 3.0
+	Dovus.esyalara_vur(global_position + Vector3.UP * 0.8, yon, menzil, _vurus.aci, _vurulanlar)
 	if Oyun.silah == "cam" and _vurus_turu == "kilic" and _vurus.get("agir", false) and not _vurulanlar.has("dalga"):
 		_vurulanlar.append("dalga")
 		Mekan.ekle(CamDalga.new(), global_position + Vector3.UP * 0.7 + yon * 1.2).atil(yon)

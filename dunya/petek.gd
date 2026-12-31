@@ -237,7 +237,6 @@ func bitir() -> void:
 			c.set_instance_custom_data(i, _isilti[a][i])
 		var g := MultiMeshInstance3D.new()
 		g.multimesh = c
-		g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		if (a[0] as String).begins_with("goz_"):
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # gölgeyi arkadaki kabuk düşürür
 		add_child(g)
@@ -277,6 +276,5 @@ func _ciz(s: SurfaceTool, malzeme: Material) -> void:
 	var g := MeshInstance3D.new()
 	g.mesh = m
 	g.material_override = malzeme
-	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	add_child(g)

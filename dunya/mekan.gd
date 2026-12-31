@@ -4,6 +4,8 @@ extends Node3D
 ## Her mekân bunu genişletip _kur() içinde kendini döşer.
 
 const KAMERA_KATMANI := 16            ## yalnızca kameranın çarptığı kabuklar; kahraman ve arılar içinden geçer
+const SUS_KATMANI := 32               ## direk gibi ince parçalar: kahramanı ve sahne kameralarını durdurur, oyun kamerası bunlarda zıplamaz
+const AGZI_ACIK := ["konserve"]        ## içine girilince çıkılmaz ya da kamera sığmaz; ağızları kapalıymış gibi çarpışırlar
 
 static var simdiki: Mekan
 static var menu := false              ## ana menü arkasında duruyorsa kahraman ve arılar gelmez
@@ -201,7 +203,6 @@ func ic_kur(ad: String, yol_olsun := true) -> Node3D:
 	add_child(n)
 	carpisma_ekle(n, ad)
 	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		g.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		_ucgenler.append([g.mesh.generate_triangle_mesh(), g.get_aabb()])
 	if yol_olsun:
@@ -304,7 +305,7 @@ static func bolum_adi(no: int) -> String:
 	return ""
 
 
-## Modeli yerleştirir. don derece, gomme kuma gömülme payıdır. carpisma: "ag", "kabuk" ya da "yok".
+## Modeli yerleştirir. don derece, gomme kuma gömülme payıdır. carpisma: "ag", "kabuk", "sus" (yalnız kahramana engel) ya da "yok".
 func koy(model: String, yer: Variant, don := Vector3.ZERO, olcek := 1.0, ustu := 0.0, carpisma := "ag", ust: Node = null) -> Node3D:
 	var n := model_ac(model)
 	n.name = model.capitalize().replace(" ", "")
@@ -312,10 +313,10 @@ func koy(model: String, yer: Variant, don := Vector3.ZERO, olcek := 1.0, ustu :=
 	n.rotation_degrees = don
 	n.scale = Vector3.ONE * olcek
 	(ust if ust else self).add_child(n, true)
-	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
-		g.gi_mode = GeometryInstance3D.GI_MODE_STATIC
-	if carpisma != "yok":
-		carpisma_ekle(n, model, carpisma)
+	if carpisma == "sus":
+		sus_engeli(n, model, "ag")
+	elif carpisma != "yok":
+		carpisma_ekle(n, model, "kabuk" if model in AGZI_ACIK else carpisma)
 	return n
 
 
@@ -327,9 +328,11 @@ static func model_ac(ad: String) -> Node3D:
 
 static func carpisma_ekle(n: Node3D, model: String, tur := "ag") -> StaticBody3D:
 	var govde := StaticBody3D.new()
+	var parcalar := n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		parcalar.append(n)
 	n.add_child(govde)
-	var i := 0
-	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+	for g: MeshInstance3D in parcalar:
 		var anahtar := "%s/%s/%s" % [model, g.name, tur]
 		if not _sekiller.has(anahtar):
 			_sekiller[anahtar] = g.mesh.create_trimesh_shape() if tur == "ag" else g.mesh.create_convex_shape(true, true)
@@ -337,7 +340,14 @@ static func carpisma_ekle(n: Node3D, model: String, tur := "ag") -> StaticBody3D
 		s.shape = _sekiller[anahtar]
 		govde.add_child(s)
 		s.global_transform = g.global_transform
-		i += 1
+	return govde
+
+
+## İnce süsün engeli: yalnızca kahramanı durdurur.
+static func sus_engeli(n: Node3D, model: String, tur := "kabuk") -> StaticBody3D:
+	var govde := carpisma_ekle(n, model, tur)
+	govde.collision_layer = SUS_KATMANI
+	govde.collision_mask = 0
 	return govde
 
 

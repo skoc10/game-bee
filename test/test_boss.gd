@@ -44,13 +44,19 @@ func test_vuruldukca_para_doker() -> void:
 	assert_eq(get_tree().get_nodes_in_group("ganimet").size(), 4)
 
 
+## Toplanmayan iki para boss'a döner. İlk karşılaşmada para başına yarısı kadar iyileştirir.
 func test_toplanmayan_para_boss_u_iyilestirir() -> void:
-	_vur(100.0)
-	var can := boss.can
-	for g: Ganimet in get_tree().get_nodes_in_group("ganimet"):
-		g.donus_suresi = 0.1
-	await wait_seconds(3.0)
-	assert_almost_eq(boss.can, can + 48.0, 1.0)
+	for a: Array in [["para_arisi", 24.0], ["para_arisi_son", 48.0]]:
+		if boss.tur != a[0]:
+			boss.free()
+			boss = Mekan.ekle(Dusman.uret(a[0]), Mekan.simdiki.zemine(Vector2(0, 40), 3.0))
+			boss.basla()
+		_vur(100.0)
+		var can := boss.can
+		for g: Ganimet in get_tree().get_nodes_in_group("ganimet"):
+			g.donus_suresi = 0.1
+		await wait_seconds(3.0)
+		assert_almost_eq(boss.can, can + a[1], 1.0, a[0])
 
 
 func test_yari_canda_kacar() -> void:

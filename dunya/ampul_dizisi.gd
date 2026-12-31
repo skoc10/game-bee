@@ -79,7 +79,6 @@ static func coklu(ag: Mesh, yerler: Array[Transform3D], renkler := [], uzak := 0
 			c.set_instance_color(i, renkler[i])
 	var g := MultiMeshInstance3D.new()
 	g.multimesh = c
-	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if uzak > 0.0:
 		g.visibility_range_end = uzak
 		g.visibility_range_end_margin = 6.0

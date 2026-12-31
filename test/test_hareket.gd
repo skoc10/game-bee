@@ -71,6 +71,51 @@ func test_sikisan_oyuncu_kurtulur() -> void:
 		d.free()
 
 
+## Dar bir aralığa düşen oyuncu her yana yürümeyi deneyince menüye girmeden kurtulur; duvara yaslanan ise yerinde kalır.
+func test_her_yonde_takilan_oyuncu_kendiliginden_kurtulur() -> void:
+	var m := Mekan.simdiki
+	kahraman.global_position = m.zemine(Vector2(0, 50), 0.1)
+	await wait_physics_frames(50)
+	var cukur := m.zemine(Vector2(6, 42), 0.1)
+	var duvarlar: Array[StaticBody3D] = []
+	for i in 4:
+		var yan := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 2.0)
+		duvarlar.append(m.duvar(cukur + yan * 0.8, Vector3(2.0, 12.0, 0.4), i * 90.0))
+	kahraman.global_position = cukur
+	kahraman.kamera.yon = 0.0
+	Input.action_press("ileri")
+	await wait_physics_frames(420)
+	assert_lt(kahraman.global_position.distance_to(cukur), 1.0, "tek yöne basarken yerinde kalır")
+	for i in 3:
+		kahraman.kamera.yon = (i + 1) * PI / 2.0
+		await wait_physics_frames(40)
+	Input.action_release("ileri")
+	assert_gt(kahraman.global_position.distance_to(cukur), 3.0, "dört yönü de deneyince açık yere alınır")
+	for d in duvarlar:
+		d.free()
+
+
+## Kahraman bir eşyaya yaslanmışken kamera hangi yöne dönerse dönsün o eşyanın içine girmez.
+func test_yaslaninca_kamera_esyanin_icine_girmez() -> void:
+	var m := Mekan.simdiki
+	var yer := m.zemine(Vector2(0, 50), 0.1)
+	var kutu: StaticBody3D = m.duvar(yer + Vector3(1.3, 0, 0), Vector3(2.0, 12.0, 6.0))      # yüzü 0,3 m sağda
+	kahraman.global_position = yer
+	await wait_physics_frames(40)
+	var kol: SpringArm3D = kahraman.kamera.get_node("Kol")
+	var goz: Camera3D = kol.get_node("Kamera")
+	for i in 16:
+		kahraman.kamera.yon = i * TAU / 16.0
+		await wait_physics_frames(3)
+		assert_lt(goz.global_position.x, yer.x + 0.3, "yön %d°" % roundi(rad_to_deg(kahraman.kamera.yon)))
+	kahraman.kamera.yon = 0.0
+	await wait_physics_frames(3)
+	assert_almost_eq(kol.position.x, 0.0, 0.1, "omuz payı duvara yaslanınca kısalır")
+	kutu.free()
+	await wait_physics_frames(3)
+	assert_almost_eq(kol.position.x, 0.3, 0.01)
+
+
 func test_yariktan_dusen_geri_doner() -> void:
 	kahraman.global_position = Vector3(64.0, Mekan.zemin_yuksekligi(Vector3(64, 0, 20)) + 0.1, 20.0)
 	await wait_physics_frames(50)

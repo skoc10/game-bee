@@ -56,7 +56,7 @@ func _yaklas(dt: float, hedef: Vector3) -> void:
 	var yan := fark.normalized().cross(Vector3.UP) * _taraf * 0.9
 	var yer := hedef + (fark.normalized() * ara + yan).normalized() * ara
 	yer.y = _zemin() + boy
-	_suzul(yer, 2.6 if not kilicli else 3.2, dt, 3.0)
+	_suzul(_karada(yer, hedef), 2.6 if not kilicli else 3.2, dt, 3.0)
 	_don(hedef, 1.9, dt)
 	_sira -= dt
 	if ani > 3.0 and randf() < dt * 0.3:

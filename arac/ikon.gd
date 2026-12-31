@@ -142,7 +142,6 @@ func _kur(ad: String, boy: int, don: float, egim: float, yatis: float, zemin: Co
 	var o := WorldEnvironment.new()
 	var e: Environment = (load("res://dunya/ortam.tres") as Environment).duplicate()
 	e.volumetric_fog_enabled = false
-	e.sdfgi_enabled = false
 	if zemin.a < 0.5:             # bunlar saydam zemini siyaha boyar
 		e.fog_enabled = false
 		e.glow_enabled = false

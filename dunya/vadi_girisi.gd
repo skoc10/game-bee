@@ -29,8 +29,8 @@ func _ready() -> void:
 	k.position = Vector3(YER.x, ZEMIN, YER.y)
 	_m.giris("Vadi", _nokta(0.2, 5.0), YON + 180.0)
 	_m.isaretle("vadi", _nokta(1.0, -3.4))
-	_m.koy("tabela", _duz(-7.6, 12.0), Vector3(0, YON + 14.0, 3), 1.0, -0.1, "yok", self)
-	_m.yazi("Fırtına Vadisi", _nokta(-7.6, 12.0, 1.96), YON + 14.0)
+	_m.koy("tabela", _duz(-7.6, 12.0), Vector3(0, YON + 14.0, 3), 1.0, -0.1, "sus", self)
+	_m.yazi("Fırtına Vadisi", _nokta(-7.6, 12.0, 1.86), YON + 14.0)
 	_m.koy("kaya_3", _duz(7.4, 10.6), Vector3(0, 40, 0), 1.2, -0.5, "ag", self)
 	_m.koy("kaya_1", _duz(-9.4, 8.8), Vector3(0, 160, 0), 1.5, -0.4, "ag", self)
 	for p: Array in [[-10.6, 13.4, 0.72, 16.0], [9.4, 13.6, 0.86, -14.0]]:

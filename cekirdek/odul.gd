@@ -62,7 +62,7 @@ func _bos_yon(k: Kahraman) -> Vector3:
 		var bos := true
 		for yan: float in [-0.7, 0.0, 0.7]:
 			var bas := k.global_position + Vector3.UP * 0.9
-			var isin := PhysicsRayQueryParameters3D.create(bas, bas + y * 3.4 + y.cross(Vector3.UP) * yan, 1)
+			var isin := PhysicsRayQueryParameters3D.create(bas, bas + y * 3.4 + y.cross(Vector3.UP) * yan, 1 | Mekan.SUS_KATMANI)
 			if not uzay.intersect_ray(isin).is_empty():
 				bos = false
 				break

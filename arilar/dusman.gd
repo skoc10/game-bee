@@ -194,6 +194,20 @@ func _zemin() -> float:
 	return y
 
 
+## Uçurumun kıyısındaki kahraman, boşluğun üstünde süzülen arıya yetişemez: altı boşsa durulacak yer ona yaklaştırılır.
+func _karada(yer: Vector3, hedef: Vector3) -> Vector3:
+	if not is_instance_valid(kahraman) or is_instance_valid(kahraman.binek):
+		return yer
+	var taban := kahraman.zemini().y - 2.5
+	if Mekan.zemin_yuksekligi(yer) >= taban or Mekan.zemin_yuksekligi(hedef) < taban:
+		return yer
+	for pay: float in [0.7, 0.45, 0.28]:
+		var y := hedef.lerp(yer, pay)
+		if pay < 0.3 or Mekan.zemin_yuksekligi(y) >= taban:
+			return Vector3(y.x, yer.y, y.z)
+	return yer
+
+
 func _don(nokta: Vector3, hiz: float, dt: float) -> void:
 	var fark := nokta - global_position
 	if Vector2(fark.x, fark.z).length() > 0.1:

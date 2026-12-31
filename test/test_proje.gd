@@ -31,6 +31,19 @@ func test_her_model_malzemesi_projedeki_dosyadan_gelir() -> void:
 		model.free()
 
 
+## Atlanan malzeme ya da model, ilk göründüğü anda oyunu takar.
+func test_ilk_acilis_hazirligi_hicbir_dosyayi_atlamaz() -> void:
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://arayuz/hazirlik.tscn")
+	var hazirlik: Node = load("res://arayuz/hazirlik.gd").new()
+	var isler: Array[String] = hazirlik._isler()
+	for k: Array in [["res://malzeme", "tres"], ["res://model", "glb"], ["res://model/hazir", "gltf"]]:
+		for dosya in DirAccess.get_files_at(k[0]):
+			if dosya.get_extension() == k[1]:
+				assert_eq(isler.count("%s/%s" % [k[0], dosya]), 1, "%s bir kez hazırlanmalı" % dosya)
+	hazirlik._gozler.free()
+	hazirlik.free()
+
+
 func test_tuyler_katmanli_cizilir() -> void:
 	var model: Node = (load("res://model/ari.glb") as PackedScene).instantiate()
 	for ad: String in ["kurk_gogus", "kurk_karin", "kurk_bas"]:

@@ -89,7 +89,7 @@ func etkiles(kahraman: Kahraman) -> void:
 	# kapak titrer, aralığından ışık sızar
 	Ses.cal("sandik_titre", global_position)
 	_isik.light_color = DEGER.beyaz
-	Sinema.kamera(once + on * 1.7 + yan * 1.9 + Vector3.UP * 1.5, global_position + Vector3.UP * 0.75, 44.0, 0.35)
+	Sinema.kamera(_kamera_yeri(once + on * 1.7, yan * 1.9, 1.5), global_position + Vector3.UP * 0.75, 44.0, 0.35)
 	var t := 0.0
 	while t < 0.6 and not Sinema.atla:
 		t += get_process_delta_time()
@@ -106,7 +106,7 @@ func etkiles(kahraman: Kahraman) -> void:
 	# içine dalar: yalnızca bacakları görünür, dışarı düğme ve makara uçar
 	kahraman.beden.oynat("sandik_ara")
 	Ses.cal("karistir", global_position)
-	Sinema.kamera(once + on * 1.2 - yan * 1.6 + Vector3.UP * 1.25, global_position + Vector3.UP * 0.8, 46.0, 1.5)
+	Sinema.kamera(_kamera_yeri(once + on * 1.2, yan * -1.6, 1.25), global_position + Vector3.UP * 0.8, 46.0, 1.5)
 	for i in 5:
 		await Sinema.bekle(0.3)
 		_dokuntu(on, yan)
@@ -131,6 +131,12 @@ func etkiles(kahraman: Kahraman) -> void:
 	create_tween().tween_property(_isik, "light_energy", 0.0, 1.0)
 	await Sinema.bitir(0.5)
 	acildi.emit()
+
+
+## Kamera sandığın bir yanından bakar; o yanı duvar ya da eşya kapatıyorsa öbür yandan, o da olmazsa tam önden.
+func _kamera_yeri(orta: Vector3, yana: Vector3, boy: float) -> Vector3:
+	var yerler: Array[Vector3] = [orta + yana + Vector3.UP * boy, orta - yana + Vector3.UP * boy, orta + Vector3.UP * (boy + 0.9)]
+	return Sinema.acik_yer(global_position + Vector3.UP * 0.9, yerler)
 
 
 ## Sandıktan çıkacaklar: [[eşya, adet], ...]; ilki gösterilir.

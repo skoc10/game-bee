@@ -61,6 +61,7 @@ func _ready() -> void:
 		var m := _misir_ac(MISIR * 0.8)
 		m.position = Vector3(4.8 + 1.7 * (i % 2), 1.0 + 1.5 * float(i == 2), 5.2 + 0.6 * i)
 		add_child(m)
+		Mekan.sus_engeli(m, "misir_yigini")
 		_yigin.append(m)
 	var govde := StaticBody3D.new()
 	add_child(govde)

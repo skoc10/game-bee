@@ -22,6 +22,7 @@ var _omuz := 0.0
 var _boy := 3.4
 var _zaman := 0.0
 var _gurultu := FastNoiseLite.new()
+var _haric: Array[RID] = []           # kameranın çarpmadığı gövdeler
 
 @onready var _kol: SpringArm3D = $Kol
 @onready var _kamera: Camera3D = $Kol/Kamera
@@ -32,12 +33,29 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_gurultu.frequency = 0.9
 	global_position = _bakis_noktasi()
-	_kol.add_excluded_object(hedef.get_rid())
+	_haric_tut(hedef.get_rid())
 
 
 ## Kamera bu gövdenin içinden geçebilir: yaklaşınca saydamlaşan bal duvarlar ve zarlar.
 func gormezden_gel(govde: CollisionObject3D) -> void:
-	_kol.add_excluded_object(govde.get_rid())
+	_haric_tut(govde.get_rid())
+
+
+func _haric_tut(govde: RID) -> void:
+	_kol.add_excluded_object(govde)
+	_haric.append(govde)
+
+
+## Kolun kahramanın sağına ne kadar kayabileceği. Kol bir eşyanın içinden başlarsa o eşyaya çarpmaz ve kamera
+## içine girerdi; kahraman sağıyla bir yere yaslanınca kol onun ortasına yaklaşır.
+func _yana(pay: float) -> float:
+	var s := PhysicsShapeQueryParameters3D.new()
+	s.shape = _kol.shape
+	s.collision_mask = _kol.collision_mask
+	s.exclude = _haric
+	s.transform.origin = global_position
+	s.motion = global_basis.x * (pay + _kol.margin)
+	return maxf(0.0, get_world_3d().direct_space_state.cast_motion(s)[0] * (pay + _kol.margin) - _kol.margin)
 
 
 func _unhandled_input(olay: InputEvent) -> void:
@@ -62,17 +80,19 @@ func _process(dt: float) -> void:
 	var savas := 0.9 if Dovus.savas_var() else 0.0
 	_boy = lerpf(_boy, binek_uzakligi if binekte else uzaklik + savas, 1.0 - exp(-2.4 * dt))
 	_kol.spring_length = lerpf(_boy, 1.75, _omuz)
-	_kol.position = Vector3(lerpf(0.3, 0.62, _omuz), lerpf(0.0, 0.16, _omuz), 0.0)
 	# sarsıntı: gürültüyle titreyen küçük dönüşler
 	var s := Efekt.sarsinti * Efekt.sarsinti * (1.0 if Ayarlar.sarsinti else 0.0)
 	var titrek := Vector3(_gurultu.get_noise_2d(_zaman * 22.0, 0.0), _gurultu.get_noise_2d(_zaman * 22.0, 40.0), _gurultu.get_noise_2d(_zaman * 22.0, 80.0)) * s * 0.16
 	rotation = Vector3(0.0, yon, 0.0)
+	_kol.position = Vector3(_yana(lerpf(0.3, 0.62, _omuz)), lerpf(0.0, 0.16, _omuz), 0.0)
 	_kol.rotation.x = egim
-	# dar yerde kamera kahramanın dibine girince beden çabucak silikleşir; yarı saydam kalsa içi görünürdü
+	# dar yerde kamera kahramanın dibine girince beden çabucak silikleşir, başının içine girince hiç görünmez
 	if kahraman:
-		# ara sahnede başka bir kamera çeker, bu kamera duvara dayanmış olsa da kahraman görünür kalır
-		_icinde = not Sinema.acik and _kol.get_hit_length() < (1.05 if _icinde else 0.85)
-		_silik = move_toward(_silik, 0.86 if _icinde else 0.0, dt / Engine.time_scale * 7.0) if not Sinema.acik else 0.0
+		# ara sahneyi başka bir kamera çeker; o sırada bu kamera duvara dayanmış olsa da kahraman görünür kalır
+		var aralik := _kol.get_hit_length()
+		_icinde = _kamera.current and aralik < (1.05 if _icinde else 0.85)
+		var hedef_silik := 0.0 if not _icinde else (1.0 if aralik < 0.6 else 0.86)
+		_silik = move_toward(_silik, hedef_silik, dt / Engine.time_scale * 7.0) if _kamera.current else 0.0
 		kahraman.beden.saydamlastir(_silik)
 	_kamera.rotation = titrek
 	var hiz := Vector2(hedef.velocity.x, hedef.velocity.z).length() if hedef is CharacterBody3D else 0.0

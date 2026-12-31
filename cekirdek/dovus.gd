@@ -106,6 +106,23 @@ func alandakiler(yer: Vector3, yaricap: float) -> Array[Dusman]:
 	return bulunan
 
 
+## Vurulunca işe yarayan dev eşyalar: düğme yuvarlanır, kibrit tutuşur. yon sıfırsa (patlama) eşya dışa itilir.
+func esyalara_vur(yer: Vector3, yon: Vector3, menzil: float, aci := 360.0, haric := []) -> void:
+	var sinir := cos(deg_to_rad(aci * 0.5))
+	for e: VurulanEsya in get_tree().get_nodes_in_group("vurulur"):
+		if e in haric or not e.hazir():
+			continue
+		var fark := e.vurus_yeri() - yer
+		var dik := absf(fark.y)
+		fark.y = 0.0
+		if dik > 2.2 or fark.length() > menzil + e.yaricap:
+			continue
+		if aci < 359.0 and fark.length() > 0.6 and fark.normalized().dot(yon) < sinir:
+			continue
+		haric.append(e)
+		e.vuruldu(yon if yon != Vector3.ZERO else fark.normalized())
+
+
 ## Kahraman verilen noktaya yeterince yakınsa hasar alır.
 func kahramana_vur(h: Hasar, yer: Vector3, yaricap: float) -> bool:
 	if kahraman == null or not kahraman.vurulabilir():
