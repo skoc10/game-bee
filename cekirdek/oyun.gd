@@ -34,6 +34,7 @@ var sure := 0.0
 var guc_dolum := 1.0            # 1 olunca özel güç hazır
 var yakin_silah := "ikiz"       # ok bitince dönülen silah
 var kibrit := 1.0               # meşalenin kalan payı
+var yenilgi := {}               # boss ya da görev -> kaç kez yenildik; aynı boss her seferinde biraz zayıflar
 var aranan := ""                # pusulada aranan yer (veri/mekanlar.json'daki adı); varınca boşalır
 
 
@@ -222,6 +223,7 @@ func gorev_no(kimlik: String) -> int:
 func yeni_oyun() -> void:
 	var bos: Node = (get_script() as GDScript).new()
 	yukle_durum(bos.durum())
+	yenilgi.clear()
 	bos.free()
 
 

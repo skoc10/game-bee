@@ -3,6 +3,8 @@ extends Node3D
 ## Kahramanın yanındaki küçük dost. Aynı anda yalnızca biri çağrılır; R sıradakini getirir.
 ## Alt sınıflar kendi işini _yasa() içinde yapar.
 
+const YAKINLIK := 2.1                 ## kameraya bundan yakın düşerse görünmez
+
 static var yaninda: Pet
 
 var kahraman: Kahraman
@@ -11,6 +13,7 @@ var hiz := Vector3.ZERO
 
 var _zaman := 0.0
 var _model: Node3D
+var _silik := -1.0                    # modele son verilen gizlenme uzaklığı
 
 
 ## Seçili peti kahramanın yanına getirir.
@@ -53,8 +56,24 @@ func _kur() -> void:
 	pass
 
 
+## Kameranın önüne geçen pet görüşü kapatmasın diye bu uzaklıktan yakında silikleşir. 0: hep görünür.
+func _gizlenme() -> float:
+	return YAKINLIK
+
+
+func _silikles(uzaklik: float) -> void:
+	if uzaklik == _silik or _model == null:
+		return
+	_silik = uzaklik
+	for g: GeometryInstance3D in _model.find_children("*", "GeometryInstance3D", true, false):
+		g.visibility_range_begin = uzaklik
+		g.visibility_range_begin_margin = 0.7 if uzaklik > 0.0 else 0.0
+		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if uzaklik > 0.0 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+
 func _physics_process(dt: float) -> void:
 	_zaman += dt
+	_silikles(_gizlenme())
 	if is_instance_valid(kahraman):
 		if global_position.distance_to(kahraman.global_position) > 26.0:
 			global_position = kahraman.global_position + Vector3.UP

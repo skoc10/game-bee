@@ -16,7 +16,7 @@ void fragment(){
 	float fr = pow(1.0-abs(dot(NORMAL,VIEW)), 2.0);
 	vec3 yanar = 0.5+0.5*cos(6.2831*(fr*0.9+UV.x*0.45+vec3(0.0,0.33,0.67)));
 	ALBEDO = mix(mix(vec3(0.95,0.90,0.82), yanar, 0.38), damar_renk, damar);
-	ALPHA = clamp(mix(saydam*(0.55+0.9*fr), 0.88, damar)*COLOR.a, 0.0, 1.0);
+	ALPHA *= clamp(mix(saydam*(0.55+0.9*fr), 0.88, damar)*COLOR.a, 0.0, 1.0);
 	ROUGHNESS = 0.14; SPECULAR = 0.8; BACKLIGHT = vec3(1.0,0.80,0.52)*(1.0-0.7*damar);
 	EMISSION = mix(vec3(0.9,0.72,0.5)*0.05, vec3(0.0), damar);
 }

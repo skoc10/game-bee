@@ -62,6 +62,11 @@ func _process(dt: float) -> void:
 	_kol.rotation = Vector3(sin(_zaman * 0.9) * (0.018 + _sallanti), sin(_zaman * 0.31) * 0.2, sin(_zaman * 0.7 + 1.0) * (0.024 + _sallanti * 0.8))
 
 
+## Düşerken kameranın izleyeceği parça.
+func govde() -> Node3D:
+	return _m
+
+
 ## Yakınına bir şey çarpınca kafes sallanır.
 func salla(guc := 0.16) -> void:
 	_sallanti = maxf(_sallanti, guc)

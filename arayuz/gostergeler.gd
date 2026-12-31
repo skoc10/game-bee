@@ -18,7 +18,7 @@ var _can := 1.0
 var _can_izi := 1.0
 var _boss := 1.0
 var _boss_izi := 1.0
-var _boss_acilis := 0.0
+var boss_acilis := 0.0         ## boss'un can çubuğu: 0 kapalı, 1 açık
 var _istem_acilis := 0.0
 var _gorev_parlak := 0.0
 var _yara := 0.0
@@ -73,7 +73,7 @@ func _process(dt: float) -> void:
 	_gorev_parlak = move_toward(_gorev_parlak, 0.0, dt * 0.5)
 	_istem_acilis = move_toward(_istem_acilis, 1.0 if istem != "" else 0.0, dt * 7.0)
 	var boss_var := is_instance_valid(boss)
-	_boss_acilis = move_toward(_boss_acilis, 1.0 if boss_var else 0.0, dt * 1.6)
+	boss_acilis = move_toward(boss_acilis, 1.0 if boss_var else 0.0, dt * 1.6)
 	if boss_var:
 		_boss = lerpf(_boss, clampf(boss.can_payi(), 0.0, 1.0), 1.0 - exp(-12.0 * dt))
 		_boss_izi = maxf(_boss, move_toward(_boss_izi, _boss, dt * 0.18))
@@ -98,8 +98,8 @@ func _draw() -> void:
 	if _istem_acilis > 0.0:
 		_istemi(Vector2(w * 0.5, h * 0.76))
 	if _ogret_acilis > 0.0:
-		_ogreti(Vector2(w * 0.5, h * lerpf(0.86, 0.79, _boss_acilis)))
-	if _boss_acilis > 0.0:
+		_ogreti(Vector2(w * 0.5, h * lerpf(0.86, 0.79, boss_acilis)))
+	if boss_acilis > 0.0:
 		_bossu(Vector2(w * 0.5, h - 84))
 	if nisan:
 		_nisani(Vector2(w, h) * 0.5)
@@ -223,7 +223,7 @@ func _ogreti(p: Vector2) -> void:
 
 
 func _bossu(p: Vector2) -> void:
-	var genis := 860.0 * smoothstep(0.0, 1.0, _boss_acilis)
+	var genis := 680.0 * smoothstep(0.0, 1.0, boss_acilis)
 	var c := Rect2(p.x - genis * 0.5, p.y, genis, 24)
 	draw_style_box(Tema.kutu(Color(Tema.MOR, 0.85), 14, Color(Tema.BAL, 0.7), 3), c.grow(6))
 	if _boss_izi > 0.005:
@@ -231,7 +231,7 @@ func _bossu(p: Vector2) -> void:
 	if _boss > 0.005:
 		draw_style_box(Tema.kutu(Tema.KIRMIZI, 10), Rect2(c.position, Vector2(maxf(20.0, genis * _boss), 24)))
 		draw_style_box(Tema.kutu(Color(1, 1, 1, 0.25), 4), Rect2(c.position + Vector2(6, 4), Vector2(maxf(8.0, genis * _boss - 12.0), 6)))
-	if is_instance_valid(boss) and _boss_acilis > 0.7:
+	if is_instance_valid(boss) and boss_acilis > 0.7:
 		_yaz(Vector2(p.x, p.y - 20), boss.bilgi.ad, 40, Tema.KREM, HORIZONTAL_ALIGNMENT_CENTER)
 
 

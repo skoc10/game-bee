@@ -39,9 +39,11 @@ var _oda_isigi: OmniLight3D
 
 func _kur() -> void:
 	agir = true
-	en_cok_can *= carpan
+	var pay: Dictionary = Oyun.denge().yenildikce
+	var yenilgi := mini(int(Oyun.yenilgi.get(tur, 0)), int(pay.en_cok))
+	en_cok_can *= carpan * (1.0 - yenilgi * float(pay.can))
 	can = en_cok_can
-	hasar *= lerpf(1.0, carpan, 0.5)
+	hasar *= lerpf(1.0, carpan, 0.5) * (1.0 - yenilgi * float(pay.hasar))
 	durum = Durum.SAHNE
 	govde.cirpma = 9.0
 	govde.hiz = 9.0
@@ -412,9 +414,7 @@ func _yikil(_h: Hasar) -> void:
 	Ses.cal("muzik_zafer")
 	govde.visible = false
 	_parcalan()
-	if bilgi.get("para", 0) > 0:
-		for i in 10:
-			Ganimet.birak("para", maxi(1, int(bilgi.para) / 10), global_position, 1.3)
+	ganimet_sac(bilgi, global_position)
 	await Sinema.bekle(1.5)
 	if ganimet and bilgi.has("oz"):
 		await _odul_ver()
@@ -426,6 +426,18 @@ func _yikil(_h: Hasar) -> void:
 ## Alt sınıf: gövdesi hangi malzemedense ona dağılır.
 func _parcalan() -> void:
 	pass
+
+
+## Boss'un parasını ve kılıcının malzemesini saçar; hepsi kahramana kendiliğinden uçar.
+static func ganimet_sac(boss_bilgisi: Dictionary, yer: Vector3) -> void:
+	var para := int(boss_bilgisi.get("para", 0))
+	for i in mini(para, 10):
+		Ganimet.birak("para", para / 10 + (1 if i < para % 10 else 0), yer, 1.3).gelir = true
+	for ad: String in boss_bilgisi.get("dusen", {}):
+		var kalan := int(boss_bilgisi.dusen[ad])
+		while kalan > 0:
+			Ganimet.birak(ad, mini(kalan, 2), yer, 1.4).gelir = true
+			kalan -= 2
 
 
 func _odul_ver() -> void:

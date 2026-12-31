@@ -44,6 +44,10 @@ func test_pusula() -> void:
 	var eski := maden.kahraman.global_position
 	maden.kahraman.global_position = maden.girisler.Hurdalik[0]
 	assert_eq(maden.isarete("karakol"), "cikis")
+	# hurdalıktan çıkarken önce tünelin ağzı gösterilir; düz çizgi hurda yığınının içinden geçerdi
+	var yigin_onu: Vector3 = maden.zemine(maden.HURDALIK + Vector3(2.0, 0, -9.0))
+	assert_almost_eq(maden.siradaki_nokta(yigin_onu, "cikis").x, maden.HURDALIK.x + 18.0, 0.5)
+	assert_eq(maden.siradaki_nokta(maden.HURDALIK + Vector3(18.4, 0, 1.0), "cikis"), maden.isaretler.cikis)
 	maden.kahraman.global_position = eski
 
 

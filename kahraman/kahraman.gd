@@ -61,6 +61,9 @@ var _izler := {}
 var _son_yer := Vector3.ZERO          # kahramanın bastığı son sağlam yer
 var _yer_sayaci := 0.0               # yerde aralıksız geçen süre
 var _sikisma := 0.0
+var _gecilen: Array[Vector3] = []     # arkada bırakılan sağlam yerler; sıkışan oyuncu bunlardan birine konur
+var _dar_yer := Vector3.INF           # uğraşıp da ayrılamadığı yer
+var _dar_sure := 0.0
 var _hayalet: ShaderMaterial
 var _yuruyus := 0                       # sahnelerdeki yürüyüşün sırası; yenisi eskisini keser
 
@@ -128,6 +131,7 @@ func _physics_process(dt: float) -> void:
 		_:
 			yatay = yatay.move_toward(Vector3.ZERO, yavaslama * dt)
 	_hareket_et(dt, yatay, yerde)
+	_darda_mi(dt, istenen)
 	_etkilesim(yerde)
 	_gorunus(dt)
 
@@ -278,6 +282,10 @@ func _hareket_et(dt: float, yatay: Vector3, yerde: bool) -> void:
 		if _yer_sayaci > 0.5 and get_floor_normal().y > 0.8:
 			_son_yer = global_position
 			_yer_sayaci = 0.0
+			if _gecilen.is_empty() or _gecilen[-1].distance_to(_son_yer) > 5.0:
+				_gecilen.append(_son_yer)
+				if _gecilen.size() > 8:
+					_gecilen.pop_front()
 		if not yerde:
 			_indi()
 	if global_position.y < Mekan.alt_sinir():
@@ -315,6 +323,59 @@ func _indi() -> void:
 ## Son bastığı sağlam yer.
 func zemini() -> Vector3:
 	return _son_yer
+
+
+## Bir yere sıkışan oyuncuyu geçtiği son açık yere, yoksa en yakın girişe koyar (duraklat menüsündeki "Takıldım").
+func kurtar() -> bool:
+	if durum in [Durum.BINEK, Durum.OLU, Durum.KILITLI]:
+		return false
+	var yerler: Array[Vector3] = []
+	for i in range(_gecilen.size() - 1, -1, -1):
+		if _gecilen[i].distance_to(global_position) > 3.0:
+			yerler.append(_gecilen[i])
+	if Dovus.arena_yaricapi > 0.0:                # dövüş alanında kalmalı
+		for i in 8:
+			yerler.append(Dovus.arena_merkezi + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 8.0) * Dovus.arena_yaricapi * 0.55)
+		yerler = yerler.filter(func(y: Vector3) -> bool: return ((y - Dovus.arena_merkezi) * Vector3(1, 0, 1)).length() < Dovus.arena_yaricapi)
+	elif is_instance_valid(Mekan.simdiki):
+		var girisler: Array = Mekan.simdiki.girisler.values().map(func(g: Array) -> Vector3: return g[0])
+		girisler.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(global_position) < b.distance_to(global_position))
+		yerler.append_array(girisler)
+	for y in yerler:
+		y.y = Mekan.zemin_yuksekligi(y + Vector3.UP * 0.6)
+		if ferah(y):
+			global_position = y + Vector3.UP * 0.1
+			velocity = Vector3.ZERO
+			_son_yer = y
+			reset_physics_interpolation()
+			return true
+	return false
+
+
+## Altı saniye uğraştığı hâlde çukurdan çıkamayan oyuncuya duraklat menüsündeki düğmeyi söyler.
+func _darda_mi(dt: float, istenen: Vector3) -> void:
+	if global_position.distance_to(_dar_yer) > 1.0:
+		_dar_yer = global_position
+		_dar_sure = 0.0
+	elif durum == Durum.SERBEST and istenen.length() > 0.5:
+		_dar_sure += dt
+		if _dar_sure > 6.0:
+			_dar_sure = -60.0
+			if not ferah(global_position):
+				Ekran.ogret([["duraklat", "Sıkıştıysan \"Takıldım\"ı seç"]], 7.0)
+
+
+## Kahraman bu noktaya konsa yürüyerek, zıplayarak ya da çift zıplayarak bir yöne 2,5 metre gidebilir mi?
+func ferah(yer: Vector3) -> bool:
+	var bas := Transform3D(Basis.IDENTITY, yer + Vector3.UP * 0.12)
+	for boy: float in [0.12, 0.6, 1.3, 2.2, 2.7]:
+		if test_move(bas, Vector3.UP * boy):
+			return false
+		var ust := bas.translated(Vector3.UP * boy)
+		for i in 16:
+			if not test_move(ust, Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0) * 2.5):
+				return true
+	return false
 
 
 ## Bastığı yer birazdan düşecekse (kırılgan petek) son sağlam yer olarak akılda tutulmaz.
@@ -633,14 +694,23 @@ func coz() -> void:
 		_gec(Durum.SERBEST)
 
 
-## Ara sahnede verilen noktaya yürür. Atlanırsa doğrudan oraya konur.
+## Ara sahnede verilen noktaya yürür. Atlanırsa ya da önünde bir engel varsa doğrudan oraya konur.
 func yuru(nokta: Vector3, hiz := 3.2) -> void:
 	var sinir := 6.0
+	var en_yakin := INF
+	var duran := 0.0
 	_yuruyus += 1
 	var benim := _yuruyus
 	while sinir > 0.0 and not Sinema.atla:
 		var fark := (nokta - global_position) * Vector3(1, 0, 1)
 		if fark.length() < 0.15:
+			break
+		duran += get_physics_process_delta_time()
+		if fark.length() < en_yakin - 0.05:
+			en_yakin = fark.length()
+			duran = 0.0
+		elif duran > 0.6:
+			sinir = 0.0
 			break
 		yon = fark.normalized()
 		velocity = Vector3(yon.x * minf(hiz, fark.length() * 5.0 + 0.4), velocity.y, yon.z * minf(hiz, fark.length() * 5.0 + 0.4))

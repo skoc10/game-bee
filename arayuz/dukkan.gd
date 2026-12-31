@@ -63,13 +63,19 @@ func _al(ad: String) -> void:
 		_doldur()
 
 
-## Bot önce yayı, sonra eksik bopçu ve nektarı alır.
-func bot() -> void:
+## Botun alacağı sıradaki şey: önce yay, sonra eksik nektar ve bopçu. Boşsa alacağı yoktur.
+static func eksik() -> String:
 	if neden("yay") == "":
-		_al("yay")
-		return
-	for ad: String in ["nektar", "bopcu", "ok"]:
-		if Oyun.adet(ad) < {"nektar": 3, "bopcu": 4, "ok": 20}[ad] and neden(ad) == "" and Oyun.para > 60:
-			_al(ad)
-			return
-	kapat()
+		return "yay"
+	for ad: String in ["nektar", "bopcu"]:
+		if Oyun.adet(ad) < {"nektar": 5, "bopcu": 4}[ad] and neden(ad) == "":
+			return ad
+	return ""
+
+
+func bot() -> void:
+	var ad := eksik()
+	if ad == "":
+		kapat()
+	else:
+		_al(ad)

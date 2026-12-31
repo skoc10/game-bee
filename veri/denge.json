@@ -7,6 +7,7 @@
 	"kilic_fiyati": [40, 80, 140, 220, 340],
 	"bolum_artisi": 0.25,
 	"bolum_para_artisi": 0.10,
+	"yenildikce": {"can": 0.08, "hasar": 0.06, "en_cok": 4},
 	"kolay": {"alinan_hasar": 0.5, "verilen_hasar": 1.3, "uyari": 1.35},
 	"mesale": 90,
 	"suzulme": 3.0,

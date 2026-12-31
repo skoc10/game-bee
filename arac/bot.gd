@@ -7,8 +7,12 @@ extends Node
 ##
 ## bas, bit    veri/gorevler.json'daki görev adları;  sinir  bu kadar oyun saniyesi içinde bitmezse başarısız olur
 ## iz=3        her 3 saniyede bir kahramanın yerini yazar;  yara=1  alınan her yarayı ve boss'un o anki işini yazar
-## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  sessiz=1  yalnızca sonucu yazar
+## izle=1      ara sahneleri atlamaz;  film=yol  oyunu küçük karelerle levhalara çeker (arac/film.gd)
+## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  kolay=1  kolay mod;  sessiz=1  yalnızca sonucu yazar
 
+const Tezgah := preload("res://arayuz/demirci.gd")
+const Dukkan := preload("res://arayuz/dukkan.gd")
+const Film := preload("res://arac/film.gd")
 const TUSLAR := ["ileri", "geri", "sola", "saga", "zipla", "siyril", "vurus", "nisan", "etkiles", "tekme", "bopcu", "ozel_guc", "mesale", "nektar", "pusula"]
 
 var arg := {}
@@ -34,6 +38,13 @@ var _deneme := 0
 var _aranan := {}                    ## eşya -> ona gitmek için geçen süre
 var _kullanilan := {}                ## etkileşim -> kullanıldığı an; hemen yeniden kullanmasın
 var _son_can := 0
+var _donanim := ""
+var _toplanan: Node3D = null         ## kazılacak damar ya da açılacak sandık
+var _alisveris_ani := 0.0            ## bundan önce Demirci'ye ve Çiçek Adam'a uğramaz
+var _alisveris_basi := -1.0
+var _film: Film
+var _durak := Vector3.INF            ## kırk saniyedir ayrılamadığı yer
+var _durak_ani := 0.0
 
 
 func _ready() -> void:
@@ -55,8 +66,12 @@ func _tek_basina() -> void:
 	hazirla(Oyun, String(arg.get("bas", "tepe")))
 	if arg.has("seviye"):
 		Oyun.seviye = int(arg.seviye)
+	Ayarlar.kolay = arg.has("kolay")
 	Oyun.can = Oyun.en_cok_can()
-	get_tree().root.add_child.call_deferred.bind(self)
+	if arg.has("film"):
+		_film = Film.new()
+		_film.bot = self
+		add_child(_film)
 	var kok := get_tree().root
 	(func() -> void:
 		get_tree().current_scene = null
@@ -78,11 +93,15 @@ static func hazirla(oyun: Node, gorev: String) -> void:
 	for i in no:
 		oyun.isaretle("gorev:" + sira[i].kimlik)
 		oyun.isaretle(sira[i].kimlik)
+	if no > 0:
+		oyun.isaretle("acilis")
+	if no > oyun.gorev_no("foto1"):
+		oyun.isaretle("tanisma_kameraman")
 	oyun.gorev = no
 	oyun.seviye = [1, 5, 8, 11, 14, 18][bolum - 1] if no > 0 else 1
 	oyun.damga = bolum - 1
 	oyun.kilic_artisi = bolum - 1
-	oyun.para = 60 * bolum
+	oyun.para = 60 * bolum if no > 0 else 0
 	for ad: String in ["bopcu", "ok", "nektar"]:
 		oyun.canta[ad] = {"bopcu": 3, "ok": 20, "nektar": 2}[ad] if no > 4 else 0
 	for m: String in ["igne", "balmumu"]:
@@ -116,21 +135,27 @@ func _physics_process(dt: float) -> void:
 	if Oyun.hedef().kimlik != _son_gorev:
 		if _son_gorev != "":
 			gunluk.append([_son_gorev, snappedf(sure, 0.1), snappedf(sure - _gorev_ani, 0.1), Oyun.seviye])
-			_yaz("%7.1f sn  %-10s bitti (%.0f sn)  Lv %d  can %d  para %d" % [sure, _son_gorev, sure - _gorev_ani, Oyun.seviye, Oyun.can, Oyun.para])
+			var malzeme := ["igne", "balmumu", "komur", "demir", "bal_kristali"].map(func(ad: String) -> String: return "%s %d" % [ad, Oyun.adet(ad)])
+			_yaz("%7.1f sn  %-10s bitti (%.0f sn)  Lv %d  can %d  para %d  %s" % [sure, _son_gorev, sure - _gorev_ani, Oyun.seviye, Oyun.can, Oyun.para, ", ".join(malzeme)])
 		_son_gorev = Oyun.hedef().kimlik
 		_gorev_ani = sure
 	if get_tree().current_scene == null or arg.is_empty():
 		_oyna(dt)
 		return
+	var donanim := "%s +%d  petler %s" % [", ".join(Oyun.silahlar), Oyun.kilic_artisi, ", ".join(Oyun.petler)]
+	if donanim != _donanim:
+		_donanim = donanim
+		_yaz("%7.1f sn      %s  (Lv %d, para %d)" % [sure, donanim, Oyun.seviye, Oyun.para])
 	if arg.has("iz") and _tik % int(60.0 * float(arg.iz)) == 0 and is_instance_valid(Dovus.kahraman):
 		var k := Dovus.kahraman
-		print("%6.1f  yer %s  durum %d  can %d  savaş %s  yakın %s  hedef %s" % [sure, k.global_position.snapped(Vector3.ONE * 0.1), k.durum, Oyun.can, Dovus.savas_var(),
+		print("%6.1f  yer %s  durum %d%s  can %d  savaş %s  yakın %s  hedef %s" % [sure, k.global_position.snapped(Vector3.ONE * 0.1), k.durum, " sinema" if Sinema.acik else "", Oyun.can, Dovus.savas_var(),
 			k._yakindaki.etkilesim_metni() if k._yakindaki else "-", _hedef(k).snapped(Vector3.ONE * 0.1)])
 	if arg.has("yara"):
 		if Oyun.can < _son_can:
 			var b: Variant = Ekran.gostergeler.boss
 			print("%6.1f  yara %d -> %d  boss %s" % [sure, Oyun.can - _son_can, Oyun.can, "%s/%d can %.0f evre %d uzak %.1f" % [b.saldiri, b.durum, b.can, b.evre, b.global_position.distance_to(Dovus.kahraman.global_position)] if is_instance_valid(b) else "-"])
 		_son_can = Oyun.can
+	_sikismaya_bak()
 	if Oyun.gecti(String(arg.get("bit", "kralice"))) and not Sinema.acik and not Gecis.gecerken:
 		_bitir(true)
 	elif sure > float(arg.get("sinir", "300")) or sure - _gorev_ani > float(arg.get("gorev_siniri", "150")):
@@ -139,9 +164,28 @@ func _physics_process(dt: float) -> void:
 		_oyna(dt)
 
 
+## Kırk saniyedir iki metre öteye gidemediyse durumunu yazar ve oyuncunun yapacağı gibi "Takıldım" der.
+func _sikismaya_bak() -> void:
+	var k := Dovus.kahraman
+	if not is_instance_valid(k):
+		return
+	if k.global_position.distance_to(_durak) > 2.0:
+		_durak = k.global_position
+		_durak_ani = sure
+	elif sure - _durak_ani > 40.0:
+		_durak_ani = sure
+		print("%7.1f sn  SIKIŞTI  %s %s yer %s  durum %d yerde %s ferah %s  sinema %s/%d geçiş %s pencere %s savaş %s  toplanan %s  yakın %s  hedef %s" % [sure, Mekan.simdiki.kimlik, Oyun.hedef().kimlik, k.global_position.snapped(Vector3.ONE * 0.1),
+			k.durum, k.is_on_floor(), k.ferah(k.global_position), Sinema.acik, Sinema._derinlik, Gecis.gecerken, Ekran.pencere, Dovus.savas_var(), _toplanan.get("olay") if is_instance_valid(_toplanan) else "-",
+			k._yakindaki.etkilesim_metni() if k._yakindaki else "-", _hedef(k).snapped(Vector3.ONE * 0.1)])
+		k.kurtar()
+
+
 func _bitir(oldu_: bool) -> void:
 	set_physics_process(false)
+	if _film:
+		_film.yaz()
 	var k := Dovus.kahraman
+	_yaz("sandık ve damarlar: %s" % ", ".join(Oyun.olaylar.keys().filter(func(o: String) -> bool: return o.contains("_") and not o.contains(":") or o.begins_with("sandik"))))
 	print("BOT %s  süre %.0f sn  yenilgi %d  Lv %d  para %d  görev %s  mekân %s  yer %s  çanta %s" % ["TAMAM" if oldu_ else "TAKILDI", sure, olum, Oyun.seviye, Oyun.para, Oyun.hedef().kimlik,
 		Mekan.simdiki.kimlik if Mekan.simdiki else "-", k.global_position.snapped(Vector3.ONE * 0.1) if is_instance_valid(k) else Vector3.INF, Oyun.canta])
 	for ad in DirAccess.get_files_at(Kayit.klasor):
@@ -185,6 +229,8 @@ func _oyna(dt: float) -> void:
 	if Dovus.savas_var():
 		_dovus(k, dt)
 		return
+	if _alisveris(k, dt) or _topla(k, dt):
+		return
 	if k._yakindaki and not _yanlis_kapi(k._yakindaki) and sure - float(_kullanilan.get(k._yakindaki.get_instance_id(), -99.0)) > 25.0:
 		if _tik % 10 < 2:
 			_bas("etkiles")
@@ -199,6 +245,57 @@ func _oyna(dt: float) -> void:
 	var hedef := _hedef(k)
 	if hedef != Vector3.INF:
 		git(k, hedef, dt)
+
+
+## Yeni bir silaha ya da kılıç bilemeye gücü yetiyorsa Demirci'ye, nektarı ve bopçusu azaldıysa Çiçek Adam'a uğrar.
+func _alisveris(k: Kahraman, dt: float) -> bool:
+	if not Oyun.gecti("kamp1") or sure < _alisveris_ani:
+		return false
+	var kisi := {}
+	for e in get_tree().get_nodes_in_group("etkilesim"):
+		if e is Etkilesim and ((e as Etkilesim).metin.begins_with("Demirci'yle") or (e as Etkilesim).metin.begins_with("Çiçek Adam'la")):
+			kisi[(e as Etkilesim).metin.left(3)] = e
+	if kisi.is_empty():
+		return false
+	var hedef: Etkilesim = null
+	if (Veri.al("tarifler").keys() + ["artis"]).any(func(ad: String) -> bool: return Tezgah._neden(ad) == ""):
+		hedef = kisi.get("Dem")
+	elif Dukkan.eksik() != "":
+		hedef = kisi.get("Çiç")
+	if _alisveris_basi < 0.0:
+		_alisveris_basi = sure
+	if hedef == null or sure - _alisveris_basi > 60.0:
+		_alisveris_basi = -1.0
+		_alisveris_ani = sure + (30.0 if hedef == null else 150.0)
+		return false
+	if k._yakindaki == hedef:
+		_bas_an("etkiles", 20)
+	else:
+		git(k, hedef.global_position, dt, 0.6)
+	return true
+
+
+## Yakındaki damarı kazar, sandığı açar. On iki saniyede ulaşamadığını bırakır.
+func _topla(k: Kahraman, dt: float) -> bool:
+	if _tik % 20 == 0 or is_instance_valid(_toplanan) and not (_toplanan as Etkilesim).etkilesebilir():
+		_toplanan = null
+		var en_yakin := 18.0
+		for e in get_tree().get_nodes_in_group("etkilesim"):
+			if (e is Yatak or e is Sandik) and (e as Etkilesim).etkilesebilir() and float(_aranan.get(e.get_instance_id(), 0.0)) < 12.0:
+				var fark := (e as Node3D).global_position - k.global_position
+				var uzak := (fark * Vector3(1, 2.5, 1)).length()
+				if uzak < en_yakin:
+					en_yakin = uzak
+					_toplanan = e
+	if not is_instance_valid(_toplanan):
+		return false
+	var no := _toplanan.get_instance_id()
+	_aranan[no] = float(_aranan.get(no, 0.0)) + dt
+	if k._yakindaki == _toplanan:
+		_bas_an("etkiles", 20)
+	else:
+		git(k, _toplanan.global_position, dt, 0.6)
+	return true
 
 
 ## Görev bu mekândayken ya da kapı görevin yerine açılmıyorken kapıdan geçilmez.

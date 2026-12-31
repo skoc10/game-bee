@@ -41,6 +41,8 @@ func _ready() -> void:
 	Oyun.can = float(_arg.get("can", Oyun.en_cok_can()))
 	Gecis.giris = _arg.get("giris", "Baslangic")
 	_oyun = (load(_arg.get("sahne", "res://dunya/kum_meydani.tscn")) as PackedScene).instantiate()
+	process_mode = Node.PROCESS_MODE_ALWAYS        # pencere açılıp oyun durunca da çeker
+	_oyun.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_oyun)
 	if _arg.has("bot"):
 		var bot := Bot.new()
@@ -64,7 +66,6 @@ func _ready() -> void:
 		add_child(_kamera)
 		_kamera.make_current()
 	if _arg.has("pencere"):
-		process_mode = Node.PROCESS_MODE_ALWAYS
 		await get_tree().create_timer(0.6).timeout
 		Ekran.ac_pencere("res://arayuz/%s.gd" % _arg.pencere)
 	if _arg.has("olcum"):

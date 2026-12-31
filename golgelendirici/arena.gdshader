@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, blend_add, shadows_disabled, depth_draw_nev
 uniform float cevre = 80.0;
 uniform float acilis = 1.0;
 uniform vec3 kahraman = vec3(0.0);
+uniform float parlaklik = 1.0;         // kapalı ve karanlık yerlerde düşük
 varying vec3 w;
 void vertex(){ w = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 float altigen(vec2 p){
@@ -20,7 +21,7 @@ void fragment(){
 	float yakin = smoothstep(6.5, 0.8, distance(w, kahraman+vec3(0.0,0.8,0.0)));
 	float dip = smoothstep(1.0, 0.72, UV.y)*0.0 + smoothstep(0.55, 1.0, UV.y)*0.10;
 	float a = (yakin*(0.10+0.75*cizgi) + dip*cizgi)*acilis;
-	ALBEDO = vec3(1.0, 0.62, 0.14)*1.5;
+	ALBEDO = vec3(1.0, 0.62, 0.14)*1.5*parlaklik;
 	a *= smoothstep(1.5, 5.0, length(VERTEX));      // kameranın dibindeyken görünmez
 	ALPHA = a*(0.85+0.15*sin(TIME*3.0+w.x+w.z));
 }

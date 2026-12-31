@@ -77,6 +77,30 @@ func test_fotograf_kaydeder_ve_iyilestirir() -> void:
 	assert_eq(kahraman.durum, Kahraman.Durum.SERBEST)
 
 
+## Boss dövüşünde vagon itmek de E'dir: yanındaki makinenin istemi araya girmez.
+func test_dovusurken_fotograf_istemi_cikmaz() -> void:
+	var makine: FotografMakinesi = sahne.find_children("*", "FotografMakinesi", true, false)[0]
+	assert_true(makine._istem.etkilesebilir())
+	var ari: Dusman = Dusman.uret("normal")
+	sahne.add_child(ari)
+	ari.global_position = makine.global_position + Vector3(3, 1, 0)
+	ari.uyandir()
+	await wait_physics_frames(2)
+	assert_false(makine._istem.etkilesebilir())
+	ari.free()
+	await wait_physics_frames(2)
+	assert_true(makine._istem.etkilesebilir())
+
+
+func test_kamera_acik_yeri_secer() -> void:
+	var orta: Vector3 = sahne.zemine(Vector2(0, 52), 30.0)      # açık havada, yerden yüksekte
+	var d: StaticBody3D = sahne.duvar(orta + Vector3(2, 0, 0), Vector3(0.5, 4, 4))
+	await wait_physics_frames(2)
+	assert_eq(Sinema.acik_yer(orta, [orta + Vector3(4, 0, 0), orta - Vector3(4, 0, 0)]), orta - Vector3(4, 0, 0))
+	assert_lt(Sinema.acik_yer(orta, [orta + Vector3(4, 0, 0)]).x, orta.x + 1.75, "hepsi kapalıysa duvarın önünde kalır")
+	d.free()
+
+
 func test_sandik_bir_kez_acilir() -> void:
 	var s: Sandik = sahne.find_children("*", "Sandik", true, false)[0]
 	kahraman.global_position = s.global_position + s.global_basis.z * 1.6 + Vector3.UP * 0.2
@@ -111,7 +135,7 @@ func test_demirci_malzemeyi_harcar() -> void:
 	p.set("_secili", "ayak_bicagi")
 	p.call("_uret")
 	assert_eq(p.get("uretilen"), "ayak_bicagi")
-	assert_eq([Oyun.para, Oyun.adet("igne"), Oyun.adet("balmumu")], [80, 0, 1])
+	assert_eq([Oyun.para, Oyun.adet("igne"), Oyun.adet("balmumu")], [80, 2, 3])
 	assert_null(Ekran.pencere)
 	Oyun.yukle_durum(once)
 
@@ -133,3 +157,33 @@ func test_tus_degisince_digeriyle_yer_degistirir() -> void:
 	assert_eq(Ayarlar.tus_adi("bopcu"), "E")
 	Ayarlar.tuslari_sifirla()
 	assert_eq(Ayarlar.tus_adi("etkiles"), "E")
+
+
+## Bir sahne kapanırken kamera kahramana süzülür; o sırada başlayan yeni sahneyi eskisi kapatmamalı.
+func test_ust_uste_binen_sahneler_kahramani_birakir() -> void:
+	var oyun_kamerasi := get_viewport().get_camera_3d()
+	Sinema.basla()
+	Sinema.kamera(kahraman.global_position + Vector3(0, 2, 4), kahraman.global_position)
+	await wait_process_frames(3)
+	Sinema.bitir(0.5)
+	await wait_process_frames(3)
+	Sinema.basla()
+	Sinema.kamera(kahraman.global_position + Vector3(4, 2, 0), kahraman.global_position)
+	await wait_seconds(0.8)
+	assert_true(Sinema.acik, "ikinci sahne sürüyor")
+	assert_eq(kahraman.durum, Kahraman.Durum.KILITLI)
+	await Sinema.bitir(0.2)
+	assert_false(Sinema.acik)
+	assert_eq(kahraman.durum, Kahraman.Durum.SERBEST)
+	assert_eq(get_viewport().get_camera_3d(), oyun_kamerasi)
+
+
+func test_dukkan_eksigi_soyler() -> void:
+	var once := Oyun.durum()
+	var dukkan := load("res://arayuz/dukkan.gd") as GDScript
+	Oyun.para = 0
+	Oyun.canta = {}
+	assert_eq(dukkan.call("eksik"), "", "parasız oyuncu dükkâna yollanmaz")
+	Oyun.para = 200
+	assert_ne(dukkan.call("eksik"), "")
+	Oyun.yukle_durum(once)

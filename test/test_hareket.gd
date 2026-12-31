@@ -50,6 +50,27 @@ func test_ziplar_ve_geri_iner() -> void:
 	assert_true(kahraman.is_on_floor())
 
 
+## Dört duvarın arasında kalan oyuncu çıkamaz; "Takıldım" onu geçtiği son açık yere koyar.
+func test_sikisan_oyuncu_kurtulur() -> void:
+	var m := Mekan.simdiki
+	kahraman.global_position = m.zemine(Vector2(0, 50), 0.1)
+	await wait_physics_frames(50)
+	assert_true(kahraman.ferah(kahraman.global_position))
+	var cukur := m.zemine(Vector2(6, 42), 0.1)
+	var duvarlar: Array[StaticBody3D] = []
+	for i in 4:
+		var yan := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 2.0)
+		duvarlar.append(m.duvar(cukur + yan * 0.8, Vector3(2.0, 12.0, 0.4), i * 90.0))
+	kahraman.global_position = cukur
+	await wait_physics_frames(20)
+	assert_false(kahraman.ferah(kahraman.global_position))
+	assert_true(kahraman.kurtar())
+	assert_gt(kahraman.global_position.distance_to(cukur), 3.0)
+	assert_true(kahraman.ferah(kahraman.global_position))
+	for d in duvarlar:
+		d.free()
+
+
 func test_yariktan_dusen_geri_doner() -> void:
 	kahraman.global_position = Vector3(64.0, Mekan.zemin_yuksekligi(Vector3(64, 0, 20)) + 0.1, 20.0)
 	await wait_physics_frames(50)

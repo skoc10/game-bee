@@ -42,12 +42,14 @@ func _kur() -> void:
 	add_child(_vagon)
 	_vagon.kur(Veri.al("ic_mekanlar").maden_ray.yollar[0])
 	giris("Baslangic", Vector3(0, 0, 5.6))
-	giris("Durak", zemine(DURAK + Vector3(-3.6, 0, 5.0)), 0.0)
+	giris("Durak", zemine(DURAK + Vector3(-2.6, 0, 3.4)), 0.0)
 	giris("Hurdalik", zemine(HURDALIK + Vector3(-11.6, 0, 3.2)), -90.0)
 	isaretle("giris", Vector3(0, 0, 8.4))
 	isaretle("vagon", _vagon.rota.nokta(6.4, 1.9, 0.1))
 	isaretle("boss", zemine(HURDALIK))
 	isaretle("cikis", zemine(Vector3(-5.6, -83.6, -223.4)))
+	# hurdalıktan çıkış: yığınların arasından tünelin ağzına
+	yol.append_array([isaretler.boss, zemine(HURDALIK + Vector3(18.0, 0, 1.0)), isaretler.cikis])
 	_galeriyi_kur()
 	_salonu_kur()
 	_ocagi_kur()
@@ -128,6 +130,7 @@ func _salonu_kur() -> void:
 		koy(a[0], a[1], a[2], a[3], a[4])
 	yigin(zemine(Vector3(-18.6, -2.7, -38.0)), 5.0, 2.6, 190)
 	yigin(zemine(Vector3(-4.6, -3.0, -50.4)), 3.0, 1.5, 84)
+	yansima(SALON + Vector3(0, 3.6, 0), Vector3(36.0, 14.0, 34.0), 0.0)
 	isik(SALON + Vector3(-6.0, 5.2, 2.0), SARI, 4.5, 13.0, true)
 	isik(SALON + Vector3(5.0, 4.6, -4.0), Color(1.0, 0.62, 0.42), 2.6, 10.0)
 	# duvardan başını uzatmış uyuyan köstebek
@@ -158,6 +161,18 @@ func yigin(p: Vector3, r: float, boy: float, sayi: int, olcek := 3.0) -> void:
 	kubbe.position = p
 	add_child(kubbe)
 	carpisma_ekle(kubbe, "yigin_%d_%d" % [int(r * 10), int(boy * 10)], "kabuk")
+	# sikkeler kubbeden taşar: yalnızca kameranın çarptığı daha geniş bir kabuk, aralarına girmesini önler
+	var genis := kure.duplicate() as SphereMesh
+	genis.radius += 0.7
+	genis.height += 1.4
+	var kamera_kabugu := StaticBody3D.new()
+	kamera_kabugu.collision_layer = KAMERA_KATMANI
+	kamera_kabugu.collision_mask = 0
+	kamera_kabugu.position = p
+	var sekil := CollisionShape3D.new()
+	sekil.shape = genis.create_convex_shape(true, true)
+	kamera_kabugu.add_child(sekil)
+	add_child(kamera_kabugu)
 	var paralar: Array[Transform3D] = []
 	var dugmeler: Array[Transform3D] = []
 	for i in sayi:
@@ -219,6 +234,12 @@ func _duragi_kur() -> void:
 	isik(DURAK + Vector3(6.6, 1.7, -11.2), Color(0.45, 1.0, 0.40), 3.0, 7.0)
 	isik(DURAK + Vector3(0, 6.6, -2.0), SARI, 5.0, 14.0, true)
 	duvar(Vector3(24, -6, -142.5), Vector3(18, 14, 1))
+	var kamp := Kamp.new()
+	kamp.demirci_yeri = DURAK + Vector3(-6.0, 0, 9.0)
+	kamp.cicek_yeri = null
+	if not Oyun.oldu("demirci_maden"):
+		kamp.selam = kamp.maden_selami
+	add_child(kamp)
 	_binek = model_ac("vagon")
 	add_child(_binek)
 	var c := _vagon.rota.cerceve(5.0)
@@ -285,8 +306,9 @@ func _hurdaligi_kur() -> void:
 		if not c.is_empty():
 			ip.append((c.position as Vector3).lerp(o + Vector3.UP * 6.0, 0.05))
 	AmpulDizisi.ger(ip, 1.4, 1.4, 1.5)
-	fotograf("Hurdalik", zemine(HURDALIK + Vector3(-12.4, 0, 6.8)), 100.0, 0.5)
-	sandik("maden_5", zemine(HURDALIK + Vector3(-9.6, 0, -11.6)), 40.0, "", {"bopcu": 3, "nektar": 2})
+	yansima(o + Vector3.UP * 11.0, Vector3(54.0, 26.0, 54.0), -6.0)
+	fotograf("Hurdalik", zemine(HURDALIK + Vector3(-10.0, 0, 2.8)), 13.0, 0.5)
+	sandik("maden_5", zemine(HURDALIK + Vector3(2.0, 0, -11.2)), -6.0, "", {"bopcu": 3, "nektar": 2})
 	if not Oyun.oldu("demir"):
 		for i in 16:
 			var aci := i * 2.4

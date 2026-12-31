@@ -30,6 +30,17 @@ func _ready() -> void:
 		m.rotation = Vector3(r.randf() * 0.5, r.randf() * TAU, r.randf() * 0.5)
 		add_child(m)
 		_taslar.append(g)
+	# kamera kristallerin içine girmesin; kahramana engel değildir
+	var govde := StaticBody3D.new()
+	govde.collision_layer = Mekan.KAMERA_KATMANI
+	govde.collision_mask = 0
+	var kure := SphereShape3D.new()
+	kure.radius = olcek * 2.2
+	var sekil := CollisionShape3D.new()
+	sekil.shape = kure
+	sekil.position.y = olcek * 0.9
+	govde.add_child(sekil)
+	add_child(govde)
 	var isik := OmniLight3D.new()
 	isik.light_color = Veri.renk(bilgi.renk)
 	isik.light_energy = 0.7

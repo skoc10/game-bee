@@ -16,6 +16,8 @@ var binek_uzakligi := 7.2             ## sürüş kendi uzaklığını verir
 var hiz_acisi := 5.0                  ## hızlanınca görüş bu kadar genişler (derece)
 
 var _hiz_payi := 0.0
+var _icinde := false                  # kamera kahramanın dibine girdi
+var _silik := 0.0
 var _omuz := 0.0
 var _boy := 3.4
 var _zaman := 0.0
@@ -66,10 +68,12 @@ func _process(dt: float) -> void:
 	var titrek := Vector3(_gurultu.get_noise_2d(_zaman * 22.0, 0.0), _gurultu.get_noise_2d(_zaman * 22.0, 40.0), _gurultu.get_noise_2d(_zaman * 22.0, 80.0)) * s * 0.16
 	rotation = Vector3(0.0, yon, 0.0)
 	_kol.rotation.x = egim
-	# dar yerde kamera kahramanın içine girince beden saydamlaşır
+	# dar yerde kamera kahramanın dibine girince beden çabucak silikleşir; yarı saydam kalsa içi görünürdü
 	if kahraman:
 		# ara sahnede başka bir kamera çeker, bu kamera duvara dayanmış olsa da kahraman görünür kalır
-		kahraman.beden.saydamlastir(0.0 if Sinema.acik else clampf(inverse_lerp(1.05, 0.55, _kol.get_hit_length()), 0.0, 1.0))
+		_icinde = not Sinema.acik and _kol.get_hit_length() < (1.05 if _icinde else 0.85)
+		_silik = move_toward(_silik, 0.86 if _icinde else 0.0, dt / Engine.time_scale * 7.0) if not Sinema.acik else 0.0
+		kahraman.beden.saydamlastir(_silik)
 	_kamera.rotation = titrek
 	var hiz := Vector2(hedef.velocity.x, hedef.velocity.z).length() if hedef is CharacterBody3D else 0.0
 	_hiz_payi = lerpf(_hiz_payi, clampf(hiz / 5.4, 0.0, 1.6), 1.0 - exp(-4.0 * dt))

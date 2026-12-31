@@ -3,6 +3,8 @@ extends Node3D
 ## Bütün mekânların ortak yanı: zemin, eşya yerleştirme, girişler, karşılaşmalar ve görev işaretleri.
 ## Her mekân bunu genişletip _kur() içinde kendini döşer.
 
+const KAMERA_KATMANI := 16            ## yalnızca kameranın çarptığı kabuklar; kahraman ve arılar içinden geçer
+
 static var simdiki: Mekan
 static var menu := false              ## ana menü arkasında duruyorsa kahraman ve arılar gelmez
 
@@ -77,6 +79,11 @@ static func ekle(dugum: Node3D, yer: Vector3) -> Variant:
 
 static func kumlu() -> bool:
 	return simdiki != null and simdiki.kum
+
+
+## Güneş görmeyen mekân: ateş böceği burada işe yarar.
+static func karanlik() -> bool:
+	return simdiki != null and simdiki.kimlik in ["magara", "maden", "kovan_ici"]
 
 
 static func alt_sinir() -> float:
@@ -439,6 +446,19 @@ func kendiliginden_kaydet(giris_adi: String) -> void:
 	Oyun.iyiles(Oyun.en_cok_can())
 	Oyun.kaydet()
 	Ekran.bildir("Kameraman uzaktan çekti. Oyun kaydedildi.", Tema.YESIL)
+
+
+## Kapalı mekânda metaller çevrelerini yansıtsın diye: verilen kutunun içi bir kez çekilir. Yoksa gölgede kapkara kalırlar.
+func yansima(orta: Vector3, boy: Vector3, goz := 0.0) -> void:
+	var a := ReflectionProbe.new()
+	a.size = boy
+	a.origin_offset = Vector3(0, goz, 0)
+	a.position = orta
+	a.interior = true
+	a.ambient_mode = ReflectionProbe.AMBIENT_DISABLED      # genel ışık mekânınki kalsın
+	a.max_distance = 60.0
+	a.intensity = 1.6
+	add_child(a)
 
 
 ## Yanına gelince E ile yapılan iş.

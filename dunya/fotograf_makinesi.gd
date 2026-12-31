@@ -51,14 +51,16 @@ func _ready() -> void:
 	add_child(_flas)
 
 
+## Dövüşürken poz verilmez: istem, aynı tuşla yapılan işlerin (vagon itme, fiş çekme) önüne geçmesin.
+func _physics_process(_dt: float) -> void:
+	_istem.acik = not _cekiyor and not Dovus.savas_var()
+
+
 ## Çekim sahnesi. İlkinde Kameraman kendini tanıtır, sonrakiler kısadır.
 func cek() -> void:
 	if _cekiyor or Dovus.savas_var():
-		if not _cekiyor:
-			Ekran.bildir("Arılar varken poz verilmez!", Tema.KIRMIZI)
 		return
 	_cekiyor = true
-	_istem.acik = false
 	var ilk := not Oyun.oldu("tanisma_kameraman")
 	var kam := _adamlar[0]
 	var k := Dovus.kahraman
@@ -69,7 +71,8 @@ func cek() -> void:
 	if ilk:
 		Sinema.kamera(orta - on * 3.2 + yan * 2.2 + Vector3.UP * 1.5, orta + on * 3.0 + Vector3.UP * 1.6, 50.0, 0.8)
 	await k.yuru(orta)
-	k.don(orta + on)
+	var cekim := _cekim_yeri()
+	k.don(cekim)
 	if ilk:
 		kam.beden.oynat("el_salla")
 		await Sinema.konus("kameraman", "Dur! Kımıldama! Işık tam şu an çok güzel!")
@@ -80,9 +83,9 @@ func cek() -> void:
 		kam.beden.birak()
 	k.beden.oynat("foto")
 	k.beden.duygu = "mutlu"
-	Sinema.kamera(orta + on * 2.7 + yan * 0.35 + Vector3.UP * 1.12, orta + Vector3.UP * 0.92, 36.0, 0.5 if not ilk else 0.0)
+	Sinema.kamera(cekim, orta + Vector3.UP * 0.92, 41.0, 0.5 if not ilk else 0.0)
 	await Sinema.bekle(1.0 if ilk else 0.6)
-	await _patlat(k)
+	await _patlat(k, cekim)
 	var kart := Lisans.new()
 	Ekran.add_child(kart)
 	kart.gir()
@@ -98,14 +101,21 @@ func cek() -> void:
 		await Sinema.konus("kameraman", Oyun.hedef().get("ipucu", ""), 0.0)
 	await Sinema.bitir()
 	Ekran.bildir("Oyun kaydedildi", Tema.YESIL)
-	_istem.acik = true
 	_cekiyor = false
 	cekildi.emit()
 
 
+## Çekim yeri: merceğin hemen yanı. Tam önünden çekilse kamera makinenin içinde kalırdı.
+func _cekim_yeri() -> Vector3:
+	var yerler: Array[Vector3] = []
+	for aci: float in [30.0, -30.0, 42.0, -42.0, 56.0, -56.0]:
+		yerler.append(global_position + global_basis.z.normalized().rotated(Vector3.UP, deg_to_rad(aci)) * 2.35 + Vector3.UP * 1.12)
+	return Sinema.acik_yer(global_position + Vector3.UP * 1.0, yerler)
+
+
 ## Flaş: önce lisans fotoğrafı çekilir, sonra ışık patlar.
-func _patlat(k: Kahraman) -> void:
-	await fotograf_al(get_tree(), global_position + global_basis.z.normalized() * 2.3 + Vector3.UP * 1.12, k.global_position + Vector3.UP * 0.98)
+func _patlat(k: Kahraman, cekim: Vector3) -> void:
+	await fotograf_al(get_tree(), cekim, k.global_position + Vector3.UP * 0.98)
 	_flas.light_energy = 16.0
 	create_tween().tween_property(_flas, "light_energy", 0.0, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 	Ekran.parla(Color(1, 1, 1), 0.95, 0.8)

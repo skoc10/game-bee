@@ -273,7 +273,7 @@ func _ilerle() -> void:
 
 ## Parçalar çevresinden uçup gelir, bedenine oturur.
 func _kusan() -> void:
-	_soyle("Boss'larımı yendin. Ama güçleri benim!")
+	_soyle("En güçlü arılarımı yendin... Ama güçleri bende!")
 	Ekran.ogret([["bopcu", "Zırhını en çabuk bopçu ve dalış kırar"]], 7.0)
 	for i in PARCALAR.size():
 		var ad: String = PARCALAR[i]
@@ -412,7 +412,8 @@ func _kafes_duser() -> void:
 	Sinema.basla(false)
 	var yer := kafes.global_position
 	var orta := (Dovus.arena_merkezi - yer) * Vector3(1, 0, 1)
-	Sinema.kamera(yer + orta.normalized() * 7.0 - Vector3.UP * 2.6, yer + Vector3.DOWN * 1.2, 50.0)
+	var dip := Vector3(yer.x, Mekan.zemin_yuksekligi(yer), yer.z)
+	Sinema.kamera(dip + orta.normalized() * 7.2 + Vector3.UP * 2.0, kafes.govde(), 52.0)
 	await kafes.dus()
 	await Sinema.bekle(0.35)
 	kafes.abla.dovus(self)

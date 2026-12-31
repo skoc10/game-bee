@@ -1,5 +1,5 @@
 extends GutTest
-## Boss kuralları: para dökme ve geri emme, kaçış, evreler, sersemlememe.
+## Boss kuralları: para dökme ve geri emme, kaçış, evreler, sersemlememe, yenildikçe zayıflama, ganimet.
 
 var sahne: Node3D
 var boss: Boss
@@ -73,3 +73,57 @@ func test_can_azalinca_evre_degisir() -> void:
 	_vur(boss.en_cok_can * 0.3)
 	assert_eq(boss.evre, 2)
 	assert_signal_emitted_with_parameters(boss, "evre_degisti", [2])
+
+
+func test_yenildikce_zayiflar_ama_sonsuza_dek_degil() -> void:
+	var pay: Dictionary = Oyun.denge().yenildikce
+	var olculen := []
+	for kez: int in [0, 1, int(pay.en_cok), int(pay.en_cok) + 3]:
+		Oyun.yenilgi["para_arisi"] = kez
+		var b: Boss = Mekan.ekle(Dusman.uret("para_arisi"), boss.global_position + Vector3(6, 0, 0))
+		olculen.append([b.en_cok_can, b.hasar])
+		b.queue_free()
+	Oyun.yenilgi.clear()
+	assert_almost_eq(olculen[1][0], olculen[0][0] * (1.0 - float(pay.can)), 1.0)
+	assert_almost_eq(olculen[1][1], olculen[0][1] * (1.0 - float(pay.hasar)), 0.1)
+	assert_almost_eq(olculen[2][0], olculen[0][0] * (1.0 - float(pay.can) * float(pay.en_cok)), 1.0)
+	assert_eq(olculen[3], olculen[2], "en çok %d kez zayıflar" % int(pay.en_cok))
+
+
+func test_kolay_modda_yara_yariya_iner_vurus_guclenir() -> void:
+	var k := Dovus.kahraman
+	var vurus := Oyun.hasar_carpani()
+	var yaralar := []
+	for kolay: bool in [false, true]:
+		Ayarlar.kolay = kolay
+		Oyun.can = Oyun.en_cok_can()
+		k._dokunulmaz = 0.0
+		assert_true(k.hasar_al(Hasar.yeni(20.0, "igne", Vector3.BACK, 1.0, k.global_position)))
+		yaralar.append(Oyun.en_cok_can() - Oyun.can)
+	assert_almost_eq(Oyun.hasar_carpani(), vurus * float(Oyun.denge().kolay.verilen_hasar), 0.001)
+	Ayarlar.kolay = false
+	Oyun.can = Oyun.en_cok_can()
+	assert_almost_eq(float(yaralar[1]), float(yaralar[0]) * float(Oyun.denge().kolay.alinan_hasar), 0.01)
+
+
+func test_dusen_malzeme_kendiliginden_gelir() -> void:
+	var once := [Oyun.para, Oyun.adet("balmumu"), Oyun.adet("komur")]
+	Boss.ganimet_sac({"para": 34, "dusen": {"balmumu": 5, "komur": 2}}, Dovus.kahraman.global_position + Vector3(3, 1.5, 3))
+	await wait_seconds(3.5)
+	assert_eq([Oyun.para, Oyun.adet("balmumu"), Oyun.adet("komur")], [once[0] + 34, once[1] + 5, once[2] + 2])
+	assert_eq(get_tree().get_nodes_in_group("ganimet").size(), 0)
+
+
+## Planın kuralı: her saldırı en az 0,6 saniye önceden görünür.
+func test_her_saldiri_onceden_gorunur() -> void:
+	for ad: String in Veri.al("bosslar"):
+		var b: Boss = Mekan.ekle(Dusman.uret(ad), Vector3(0, 60, 40))
+		assert_false(b.saldirilar.is_empty(), ad)
+		for s: String in b.saldirilar:
+			assert_gte(float(b.saldirilar[s].uyari), 0.6, "%s, %s" % [ad, s])
+		b.free()
+	for ad: String in Veri.al("arilar"):
+		var a: Dusman = Mekan.ekle(Dusman.uret(ad), Vector3(0, 60, 40))
+		if a is Ari:
+			assert_gte((a as Ari).hazirlik, 0.6, ad)
+		a.free()

@@ -64,7 +64,9 @@ func _process(dt: float) -> void:
 	_alt.position = Vector2(0, boy.y - kalin)
 	_alt.size = Vector2(boy.x, kalin)
 	_yazi.size.x = boy.x * 0.72
-	_yazi.position = Vector2(boy.x * 0.14, boy.y * 0.88 - _yazi.size.y)
+	# oyun sürerken söylenen söz, ipucu kutusuyla boss'un adı arasındaki boşluğa sığar
+	var alt_kenar := 0.88 if acik else lerpf(0.835, 0.866, Ekran.gostergeler.boss_acilis)
+	_yazi.position = Vector2(boy.x * 0.14, boy.y * alt_kenar - _yazi.size.y)
 	_gec.position = Vector2(boy.x - _gec.size.x - 40, boy.y - 52)
 	if not acik:
 		_gec.modulate.a = 0.0
@@ -96,8 +98,9 @@ func basla(atlanabilir := true) -> void:
 	Dovus.dur = true
 	if Dovus.kahraman:
 		Dovus.kahraman.kilitle()
-	_oyun_kamerasi = get_viewport().get_camera_3d()
-	if _oyun_kamerasi:
+	if get_viewport().get_camera_3d() != _kamera:      # kapanmakta olan bir sahnenin üstüne başlıyorsa oyun kamerası bellidir
+		_oyun_kamerasi = get_viewport().get_camera_3d()
+	if is_instance_valid(_oyun_kamerasi) and not _kamera.current:
 		_kamera.global_transform = _oyun_kamerasi.global_transform
 		_kamera.fov = _oyun_kamerasi.fov
 		_hedef = _oyun_kamerasi.global_position - _oyun_kamerasi.global_basis.z * 6.0
@@ -111,7 +114,7 @@ func bitir(sure := 0.7) -> void:
 	_derinlik = 0
 	_cekim += 1
 	sus()
-	if is_instance_valid(_oyun_kamerasi) and _kamera.current and sure > 0.0 and not atla:
+	if is_instance_valid(_oyun_kamerasi) and _kamera.current and sure > 0.0 and not atla and not _kapali(_kamera.global_position, _oyun_kamerasi.global_position):
 		var bas := _kamera.global_transform
 		var fov := _kamera.fov
 		var t := 0.0
@@ -123,6 +126,8 @@ func bitir(sure := 0.7) -> void:
 			_hedef = _kamera.global_position - _kamera.global_basis.z * 5.0
 			_kamera.fov = lerpf(fov, _oyun_kamerasi.fov, u)
 			await get_tree().process_frame
+			if _derinlik > 0:                          # süzülürken yeni bir sahne başladı: kapatmak artık onun işi
+				return
 	if is_instance_valid(_oyun_kamerasi):
 		_oyun_kamerasi.make_current()
 	acik = false
@@ -132,12 +137,50 @@ func bitir(sure := 0.7) -> void:
 		Dovus.kahraman.coz()
 
 
+## Kamera için verilen yerlerden, bakılan noktayla arasına hiçbir şey girmeyen ilki.
+## Hepsinin önü kapalıysa en açık olanının engelden önceki yeri.
+func acik_yer(bak: Vector3, yerler: Array[Vector3]) -> Vector3:
+	var kure := SphereShape3D.new()
+	kure.radius = 0.22
+	var yol := PhysicsShapeQueryParameters3D.new()
+	yol.shape = kure
+	yol.collision_mask = 1
+	yol.transform = Transform3D(Basis(), bak)
+	var en_iyi := yerler[0]
+	var en_acik := -1.0
+	for yer in yerler:
+		yol.motion = yer - bak
+		var pay: float = _kamera.get_world_3d().direct_space_state.cast_motion(yol)[0]
+		if pay >= 1.0:
+			return yer
+		if pay > en_acik:
+			en_acik = pay
+			en_iyi = bak + (yer - bak) * pay
+	return en_iyi
+
+
+## Mekân değişirken yarım kalan sahneyi bırakır: onu sürdüren düğüm artık yoktur.
+func sifirla() -> void:
+	_derinlik = 0
+	_cekim += 1
+	sus()
+	acik = false
+	atla = false
+
+
+## İki nokta arasında duvar ya da eşya var mı: kamera onun içinden süzülmez, kesme yapılır.
+func _kapali(a: Vector3, b: Vector3) -> bool:
+	return not _kamera.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
+
+
 ## Kamerayı verilen yere taşır. bak bir nokta ya da düğümdür; sure 0 ise kesme olur.
 func kamera(yer: Vector3, bak: Variant, fov := 42.0, sure := 0.0, egri := Tween.TRANS_SINE) -> void:
 	_cekim += 1
 	var benim := _cekim
 	if not _kamera.current:
 		_kamera.make_current()
+		if sure > 0.0 and _kapali(_kamera.global_position, yer):
+			sure = 0.0
 	if sure <= 0.0 or atla:
 		_kamera.global_position = yer
 		_kamera.fov = fov

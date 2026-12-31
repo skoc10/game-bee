@@ -20,6 +20,10 @@ func _kur() -> void:
 	Ses.dongu(self, "vizilti", -14.0, 3.0).pitch_scale = 1.7
 
 
+func _gizlenme() -> float:
+	return 0.0 if suren else YAKINLIK
+
+
 func _yasa(dt: float) -> void:
 	if not suren:
 		# kameranın önünden geçmesin diye yeri kahramana değil bakışa göredir: solda ve biraz ileride

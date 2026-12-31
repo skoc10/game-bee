@@ -1,13 +1,15 @@
 class_name Kamp
 extends Node3D
 ## Dikiş kutusunun önündeki kamp: Demirci'nin örsü ve Çiçek Adam'ın saksısı. İkisi de Para Arısı kaçınca yerleşir.
-## Konuşmalar, tezgâh ve dükkân pencereleri, dövme sahnesi buradadır.
+## Konuşmalar, tezgâh ve dükkân pencereleri, dövme sahnesi buradadır. Başka mekânlarda yerleri verilerek yeniden kurulur;
+## Maden'in durağında yalnızca Demirci vardır.
 
 const DEMIRCI := Vector2(10.0, 47.0)
 const CICEK := Vector2(-9.4, 46.2)
 
-var demirci_yeri := DEMIRCI
-var cicek_yeri := CICEK
+var demirci_yeri: Variant = DEMIRCI   ## açıkta Vector2, içeride yüksekliğiyle Vector3
+var cicek_yeri: Variant = CICEK       ## null ise Çiçek Adam gelmez
+var selam := Callable()               ## doluysa Demirci'nin bu mekândaki ilk sözü
 var demirci: Karakter
 var cicek: CicekAdam
 
@@ -19,21 +21,27 @@ var _vurus := -1
 
 func _ready() -> void:
 	_m = Mekan.simdiki
-	_ors = _m.koy("ors", demirci_yeri + Vector2(-1.5, 0.3), Vector3(0, 80, 0), 0.62, -0.04, "ag", self)
-	_m.koy("tezgah", demirci_yeri + Vector2(2.4, 1.4), Vector3(0, -104, 0), 0.78, -0.05, "ag", self)
-	_m.koy("cay_mumu", demirci_yeri + Vector2(1.8, -2.4), Vector3(0, 20, 0), 0.8, -0.06, "ag", self)
+	_ors = _m.koy("ors", _yanina(demirci_yeri, -1.5, 0.3), Vector3(0, 80, 0), 0.62, -0.04, "ag", self)
+	_m.koy("tezgah", _yanina(demirci_yeri, 2.4, 1.4), Vector3(0, -104, 0), 0.78, -0.05, "ag", self)
+	_m.koy("cay_mumu", _yanina(demirci_yeri, 1.8, -2.4), Vector3(0, 20, 0), 0.8, -0.06, "ag", self)
 	_ocak = Alev.yeni(0.75, 3.4, 9.0)
-	_ocak.position = _m.zemine(demirci_yeri + Vector2(1.8, -2.4), 0.78)
+	_ocak.position = _m.zemine(_yanina(demirci_yeri, 1.8, -2.4), 0.78)
 	add_child(_ocak)
 	demirci = Karakter.yeni("demirci", -90.0, "cekic")
 	demirci.position = _m.zemine(demirci_yeri)
 	add_child(demirci)
+	_istem(demirci.position + Vector3(-0.9, 0.7, 0), "Demirci'yle konuş", _demirciyle_konus)
+	if cicek_yeri == null:
+		return
 	cicek = CicekAdam.yeni("cicek_adam", 90.0)
 	cicek.position = _m.zemine(cicek_yeri, -0.06)
 	add_child(cicek)
-	_m.koy("tabela", cicek_yeri + Vector2(-1.5, -2.0), Vector3(0, 40, 0), 0.7, -0.1, "yok", self)
-	_istem(demirci.position + Vector3(-0.9, 0.7, 0), "Demirci'yle konuş", _demirciyle_konus)
+	_m.koy("tabela", _yanina(cicek_yeri, -1.5, -2.0), Vector3(0, 40, 0), 0.7, -0.1, "yok", self)
 	_istem(cicek.position + Vector3(0.7, 0.7, 0), "Çiçek Adam'la konuş", _cicekle_konus)
+
+
+func _yanina(yer: Variant, sag: float, geri: float) -> Variant:
+	return yer + (Vector2(sag, geri) if yer is Vector2 else Vector3(sag, 0.0, geri))
 
 
 func _istem(yer: Vector3, metin: String, is_: Callable) -> void:
@@ -82,6 +90,10 @@ func _demirciyle_konus() -> void:
 	var k := _m.kahraman
 	if not Oyun.gecti("kamp1"):
 		await _tanisma()
+	elif selam.is_valid():
+		var soz := selam
+		selam = Callable()
+		await soz.call()
 	else:
 		k.don(demirci.global_position)
 		Ses.mirilda("demirci", "Hoş geldin")
@@ -110,6 +122,25 @@ func _tanisma() -> void:
 	demirci.beden.birak()
 	await Odul.goster("kibrit", "Kibrit", "Mangalın közünde yakınca meşale olur", Color(1.0, 0.6, 0.3), 2.4)
 	Oyun.gorev_bitir("kamp1")
+	await Sinema.bitir(0.4)
+
+
+## Maden'in durağındaki ilk karşılaşma.
+func maden_selami() -> void:
+	Oyun.isaretle("demirci_maden")
+	var k := _m.kahraman
+	var d := demirci.global_position
+	demirci.bosta = ""
+	demirci.beden.birak()
+	Sinema.basla()
+	_cek(d, _m.zemine(d + Vector3(-1.1, 0, -2.0)), 1.0, 0.8)
+	await _karsisina(d, Vector3(-1.1, 0, -2.0))
+	demirci.beden.oynat("el_salla")
+	await Sinema.konus("demirci", "Sen de mi buradasın? Demirim bitti, örsü sırtladığım gibi aramaya indim.")
+	demirci.beden.oynat("anlat")
+	await Sinema.konus("demirci", "Hurdalıkta kocaman bir Demir Arı dolanıyor.")
+	await Sinema.konus("demirci", "Oraya bu kılıçlarla gidilmez. Getir de bileyelim!")
+	demirci.beden.birak()
 	await Sinema.bitir(0.4)
 
 

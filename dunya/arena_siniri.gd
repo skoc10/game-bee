@@ -21,6 +21,8 @@ func _ready() -> void:
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	_malzeme.shader = load("res://golgelendirici/arena.gdshader")
 	_malzeme.set_shader_parameter("cevre", TAU * yaricap)
+	if Mekan.simdiki and Mekan.simdiki.hava and Mekan.simdiki.hava.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR:
+		_malzeme.set_shader_parameter("parlaklik", 0.42)
 	material_override = _malzeme
 	create_tween().tween_method(func(x: float) -> void: _malzeme.set_shader_parameter("acilis", x), 0.0, 1.0, 0.8)
 

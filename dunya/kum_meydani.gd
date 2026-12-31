@@ -243,7 +243,10 @@ func _kibriti_yak(yer: Vector3) -> void:
 	var k := kahraman
 	var f := ((yer - k.global_position) * Vector3(1, 0, 1)).normalized()
 	Sinema.basla()
-	Sinema.kamera(yer - f * 0.6 + f.cross(Vector3.UP) * 3.0 + Vector3.UP * 1.0, yer - f * 0.9 + Vector3.UP * 0.75, 40.0, 0.7)
+	var bak := yer - f * 1.0 + Vector3.UP * 0.8
+	var sag := f.cross(Vector3.UP)
+	Sinema.kamera(Sinema.acik_yer(bak, [bak + sag * 3.0 + f * 0.4 + Vector3.UP * 0.35, bak - sag * 3.0 + f * 0.4 + Vector3.UP * 0.35,
+		bak + sag * 2.4 - f * 1.6 + Vector3.UP * 0.9, bak - sag * 2.4 - f * 1.6 + Vector3.UP * 0.9]), bak, 40.0, 0.7)
 	await k.yuru(yer - f * 1.35)
 	k.don(yer)
 	k.beden.oynat("topla")
@@ -516,8 +519,7 @@ func _para_kacisi(alan: BossAlani, b: Boss) -> void:
 	var fark := ((k.global_position - orta) * Vector3(1, 0, 1)).normalized()
 	Sinema.kamera(orta + fark * 5.0 + Vector3(0, 0.3, 0), b, 46.0)
 	b.kukre()
-	for i in 12:
-		Ganimet.birak("para", 1, orta, 1.4)
+	Boss.ganimet_sac(b.bilgi, orta)
 	await Sinema.bekle(1.0)
 	var hedef := Vector3(150, 24, -40)
 	var ufuk := ((hedef - k.global_position) * Vector3(1, 0, 1)).normalized()
@@ -560,6 +562,9 @@ func _geyik_sahnesi() -> void:
 	tik.tween_property(bocek, "rotation:x", 0.18, 0.12)
 	tik.tween_property(bocek, "rotation:x", -0.18, 0.12)
 	k.don(yer)
+	for yan: String in ["sag", "sol"]:             # böceği tutacak elleri boş olsun
+		k.beden.tak(yan, null)
+		k.beden.bicak_goster(yan, false)
 	Sinema.kamera(yer + Vector3(-1.6, 0.9, 1.8), yer + Vector3.UP * 0.35, 40.0, 0.7)
 	Ses.cal("pet_yara", yer)
 	await Sinema.bekle(1.0)
@@ -580,8 +585,9 @@ func _geyik_sahnesi() -> void:
 	Oyun.pet_ver("geyik")
 	var p: Dictionary = Veri.al("petler").geyik
 	Ekran.baslik(p.lakap, p.aciklama, 2.8)
-	Sinema.kamera(yer + Vector3(-0.6, 0.55, 1.5), yer + Vector3.UP * 0.4, 36.0, 2.4)
+	Sinema.kamera(yer + Vector3(-0.8, 0.95, 2.9), yer.lerp(k.global_position, 0.5) + Vector3.UP * 0.66, 36.0, 2.4)
 	await Sinema.bekle(2.8)
 	bocek.queue_free()
+	k.silahi_tak()
 	Pet.cagir(k)
 	Ekran.ogret([["pet", "Peti çağır ya da değiştir"]], 7.0)

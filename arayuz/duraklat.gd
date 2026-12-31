@@ -16,11 +16,22 @@ func _ready() -> void:
 		kapat()
 		Ekran.ac_pencere("res://arayuz/canta.gd"), _dugmeler)
 	dugme("Ayarlar", _ayar_ac, _dugmeler)
+	dugme("Takıldım", _kurtar, _dugmeler)
 	dugme("Ana menü", _sor.bind("Ana menüye dön", func() -> void:
 		kapat()
 		Gecis.menuye()), _dugmeler)
 	dugme("Oyundan çık", _sor.bind("Oyundan çık", func() -> void: get_tree().quit()), _dugmeler)
 	yazi("Görev: %s" % Oyun.hedef().metin, 26, Tema.SOLUK, null, true)
+
+
+## Bir yere sıkışan oyuncuyu biraz geriye, açık bir yere koyar.
+func _kurtar() -> void:
+	kapat()
+	var k := Dovus.kahraman
+	if is_instance_valid(k) and k.kurtar():
+		Ekran.parla(Color.BLACK, 1.0, 0.7)
+	else:
+		Ekran.bildir("Şu an buradan taşınamazsın.", Tema.KIRMIZI)
 
 
 ## Kaydedilmemiş ilerleme kaybolacağı için bir kez sorar.

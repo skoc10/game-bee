@@ -9,6 +9,7 @@ var adet := 1
 var mesafe := 2.4
 var sahip: Node                ## doluysa belli süre sonra ona geri döner (Para Arısı'nın paraları)
 var donus_suresi := -1.0
+var gelir := false             ## boss'tan düşenler E beklemeden kahramana uçar
 
 var _hiz := Vector3.ZERO
 var _yerde := false
@@ -81,6 +82,9 @@ func _physics_process(dt: float) -> void:
 	_yas += dt
 	if _cekilen:
 		_cek(dt)
+		return
+	if gelir and _yas > 1.5 and is_instance_valid(Dovus.kahraman):
+		cek(Dovus.kahraman)
 		return
 	if _ilk_y == INF:
 		_ilk_y = global_position.y

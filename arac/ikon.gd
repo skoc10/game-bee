@@ -4,6 +4,7 @@ extends Node
 ##   godot --path . res://arac/ikon.tscn -- ikon=para,igne        arayuz/ikon/<ad>.png dosyalarını yeniler
 ##   godot --path . res://arac/ikon.tscn -- vitrin=/tmp/v.png modeller=ari,hazir:sandik sutun=4 boy=480 aci=-25,15
 ##   odak=bas yazılırsa yalnızca adı öyle başlayan parçaya yaklaşır
+##   godot --path . res://arac/ikon.tscn -- uygulama=arayuz/ikon/uygulama.png      uygulamanın simgesi
 
 const IKONLAR := {                    ## ikon adı -> [model, sağa dönüş, yukarıdan bakış, yatış] (derece)
 	"ikiz": ["silah_makas", 78, 4, 90], "kor": ["silah_kor", 60, 10, -45], "altin": ["silah_altin", 60, 10, -45], "demir_kilic": ["silah_demir", 60, 10, -45],
@@ -18,6 +19,8 @@ func _ready() -> void:
 		_arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if _arg.has("vitrin"):
 		await _vitrin()
+	elif _arg.has("uygulama"):
+		await _uygulama()
 	else:
 		await _ikonlar()
 	get_tree().quit()
@@ -40,6 +43,59 @@ func _vitrin() -> void:
 		r.convert(Image.FORMAT_RGB8)
 		hepsi.blit_rect(r, Rect2i(0, 0, boy, boy), Vector2i(i % sutun, i / sutun) * boy)
 	hepsi.save_png(_arg.vitrin)
+
+
+## Uygulama simgesi: mor-yeşil göğün önünde kahraman, arkasından bakan arı. Köşeleri yuvarlak, çevresi saydam karedir.
+func _uygulama() -> void:
+	const BOY := 1024
+	const KARE := 824.0                 # macOS simge ızgarası: 1024'ün ortasında 824'lük kare
+	_arg["odak"] = "bas"
+	var p := _kur("kahraman", BOY, -14, 5, 0, Color(0.42, 0.34, 0.46))
+	var kamera: Camera3D = p.find_children("*", "Camera3D", true, false)[0]
+	var kok: Node3D = p.get_child(1)
+	var bas: Node3D = kok.find_child("bas", true, false)
+	var orta := _ust(bas, p) * Vector3.ZERO
+	kamera.fov = 20.5
+	kamera.position += Vector3(0.09, -0.01, 0)
+	var ari := (load("res://model/ari.glb") as PackedScene).instantiate() as Node3D
+	kok.add_child(ari)
+	ari.scale = Vector3.ONE * 0.62
+	ari.position = orta + Vector3(0.43, 0.36, -1.05)
+	ari.rotation_degrees = Vector3(6, -20, -8)
+	var gok := MeshInstance3D.new()
+	var kare := QuadMesh.new()
+	kare.size = Vector2.ONE * 9.0
+	gok.mesh = kare
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.30, 0.52, 0.72])
+	g.colors = PackedColorArray([Color("7a2fb0"), Color("3f7f86"), Color("57c79a")])
+	var doku := GradientTexture2D.new()
+	doku.gradient = g
+	doku.fill_from = Vector2(0.4, 0)
+	doku.fill_to = Vector2(0.6, 1)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = doku
+	gok.material_override = m
+	kok.add_child(gok)
+	gok.position = orta + Vector3(0, 0, -5.0)
+	for i in 20:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var r := p.get_texture().get_image()
+	r.convert(Image.FORMAT_RGBA8)
+	r.resize(int(KARE), int(KARE), Image.INTERPOLATE_LANCZOS)
+	var son := Image.create(BOY, BOY, false, Image.FORMAT_RGBA8)
+	var bosluk := (BOY - int(KARE)) / 2
+	for y in int(KARE):
+		for x in int(KARE):
+			var q := (Vector2(x + 0.5, y + 0.5) - Vector2.ONE * KARE * 0.5).abs() - Vector2.ONE * (KARE * 0.5 - 185.0)
+			var uzak := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() - 185.0
+			var c := r.get_pixel(x, y)
+			c.a = clampf(0.5 - uzak, 0.0, 1.0)
+			if c.a > 0.0:
+				son.set_pixel(x + bosluk, y + bosluk, c)
+	son.save_png(_arg.uygulama)
 
 
 func _ikonlar() -> void:

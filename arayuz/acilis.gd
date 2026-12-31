@@ -129,7 +129,7 @@ func _ana() -> void:
 		kart.top_level = true
 		kart.scale = Vector2.ONE * 0.5
 		kart.rotation = 0.05
-		kart.position = Vector2(_yuzey.get_viewport_rect().size.x - Lisans.BOY.x * 0.5 - 70.0, -20.0)
+		kart.position = Vector2(_yuzey.get_viewport_rect().size.x - Lisans.BOY.x * 0.75 - 90.0, -20.0)      # ortasından küçülür
 
 
 func _devam() -> void:
@@ -166,6 +166,7 @@ func _ayarlar() -> void:
 	var v := _sayfa_ac()
 	v.offset_right = 1500
 	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(p)
 	var a := AyarlarPaneli.new()
 	p.add_child(a)

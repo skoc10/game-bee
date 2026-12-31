@@ -33,7 +33,8 @@ func _sahne_ac(yol: String) -> void:
 	Dovus.temizle()
 	Efekt.temizle()
 	Ses.ozel_muzik("")
-	get_tree().change_scene_to_packed(sahne)
+	get_tree().change_scene_to_packed(sahne)      # eski mekân hemen çıkar, yenisi karenin sonunda girer
+	Sinema.sifirla()
 	await get_tree().scene_changed
 	for i in 3:
 		await get_tree().process_frame
@@ -42,7 +43,19 @@ func _sahne_ac(yol: String) -> void:
 
 
 ## Canı biten oyuncu son fotoğrafın yanında uyanır; topladıkları kaybolmaz.
+## Uyanınca kendisini yenen boss'un ipucunu, ikinci yenilgide de Kolay modun yerini görür.
 func yeniden_dog() -> void:
+	var kim: String = Oyun.hedef().kimlik
+	var ipucu := ""
+	if is_instance_valid(Ekran.gostergeler.boss):
+		var b: Dusman = Ekran.gostergeler.boss
+		kim = b.tur
+		ipucu = b.bilgi.get("ipucu", "")
+	Oyun.yenilgi[kim] = int(Oyun.yenilgi.get(kim, 0)) + 1
+	if int(Oyun.yenilgi[kim]) % 3 == 2 and not Ayarlar.kolay:
+		ipucu = "Zorlanıyorsan duraklat: Ayarlar'da Kolay mod var."
 	Oyun.can = Oyun.en_cok_can()
 	Oyun.degisti.emit()
 	await git(Oyun.mekan, Oyun.giris, 0.9)
+	if ipucu != "":
+		Ekran.ogret([["İpucu", ipucu]], 10.0)

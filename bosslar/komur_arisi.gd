@@ -78,6 +78,11 @@ func _saldir_ufle(dt: float) -> bool:
 	var agiz := global_position + ileri() * yaricap
 	for i in 2:
 		Efekt.sac("duman", agiz, 1, ileri() + Vector3.DOWN * 0.08, 13.0, 0.22, 1.3)
+	for m in get_tree().get_nodes_in_group("yanar"):       # yoluna çıkan mumlar da söner
+		if m is Mum and (m as Mum).yanik:
+			var ara := ((m as Mum).global_position - global_position) * Vector3(1, 0, 1)
+			if ara.length() < 13.0 and ara.normalized().dot(ileri()) > 0.80:
+				(m as Mum).sondur()
 	if is_instance_valid(kahraman):
 		var fark := (kahraman.global_position - global_position) * Vector3(1, 0, 1)
 		if fark.length() < 11.0 and fark.normalized().dot(ileri()) > 0.80 and kahraman.durum != Kahraman.Durum.SIYRILMA:

@@ -44,6 +44,18 @@ func _ready() -> void:
 	_misir.position = Vector3(0, 1.25, (6.6 + KOL) * KASIK)
 	_kasik.add_child(_misir)
 	_misir.visible = false
+	# kamera kaşığın ve mısırın içine girmesin
+	var kabuk := StaticBody3D.new()
+	kabuk.collision_layer = Mekan.KAMERA_KATMANI
+	kabuk.collision_mask = 0
+	for p: Array in [[Vector3(1.7, 1.3, 10.4), Vector3(0, 0.2, -1.5)], [Vector3(5.2, 1.9, 6.4), Vector3(0, 0.5, 6.2)], [Vector3(3.0, 2.4, 3.0), Vector3(0, 2.0, 6.2)]]:
+		var s := CollisionShape3D.new()
+		var kutu := BoxShape3D.new()
+		kutu.size = p[0]
+		s.shape = kutu
+		s.position = p[1]
+		kabuk.add_child(s)
+	_kasik.add_child(kabuk)
 	_catiyi_kur()
 	for i in 3:
 		var m := _misir_ac(MISIR * 0.8)

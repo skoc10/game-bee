@@ -111,7 +111,7 @@ func _sandiklari_kur() -> void:
 	sandik("magara_1", zemine(Vector3(33.0, -5, -34.4)), -40.0, "", {"bopcu": 3, "komur": 4})
 	sandik("magara_2", zemine(Vector3(-33.5, -15.8, -93.6)), 30.0)
 	sandik("magara_altin", zemine(Vector3(-47.0, -15.2, -84.6)), 130.0, "kibrit")
-	sandik("magara_gizli", zemine(Vector3(-5.4, -9.8, -66.0)), 160.0, "", {"nektar": 2, "para": 40}, true)
+	sandik("magara_gizli", zemine(Vector3(-5.4, -9.8, -66.0)), -20.0, "", {"nektar": 2, "para": 40}, true)
 	var c := CatlakDuvar.new()
 	c.olay = "magara_catlak"
 	c.position = zemine(Vector3(-39.6, -15.5, -89.7))
@@ -276,8 +276,9 @@ func _pirilti() -> void:
 	if "ates" in Oyun.petler:
 		return
 	var k := kahraman
-	var yan := k.yon.cross(Vector3.UP)
-	var yer := zemine(k.global_position + k.yon * 3.0 + yan * 0.8)
+	var on := Odul._bos_yon(k)
+	var yan := on.cross(Vector3.UP)
+	var yer := zemine(k.global_position + on * 3.0 + yan * 0.8)
 	var tas := koy("komur_2", yer, Vector3(0, 30, 0), 0.42, 0.10, "yok")
 	_korlastir(tas, 0.0)
 	var bocek := model_ac("pet_ates")
@@ -285,7 +286,10 @@ func _pirilti() -> void:
 	add_child(bocek)
 	var isik_ := isik(yer + Vector3(0, 0.5, 0.6), Color(0.80, 1.0, 0.45), 0.0, 9.0, true)
 	k.don(yer)
-	Sinema.kamera(yer + Vector3(1.2, 0.8, 2.0), yer + Vector3.UP * 0.3, 40.0, 0.6)
+	var yerler: Array[Vector3] = []
+	for aci: float in [1.1, -1.1, 0.7, -0.7, 1.9, -1.9, 2.8]:
+		yerler.append(yer - on.rotated(Vector3.UP, aci) * 2.3 + Vector3.UP * 0.8)
+	Sinema.kamera(Sinema.acik_yer(yer + Vector3.UP * 0.75, yerler), yer + Vector3.UP * 0.3, 40.0, 0.6)
 	for i in 3:
 		create_tween().tween_property(isik_, "light_energy", 2.2, 0.16)
 		Ses.cal("pet_yara", yer, -4.0, 1.2)
@@ -308,7 +312,10 @@ func _pirilti() -> void:
 	Ses.cal("pet", yer)
 	create_tween().tween_property(isik_, "light_energy", 5.5, 0.5)
 	create_tween().tween_property(hava, "ambient_light_energy", 0.42, 1.2)
-	Sinema.kamera(k.global_position + k.yon * 2.9 + yan * 0.9 + Vector3.UP * 1.3, k.global_position + Vector3.UP * 1.15, 42.0, 0.8)
+	yerler.clear()
+	for aci: float in [0.3, -0.3, 0.8, -0.8, 1.4, -1.4]:
+		yerler.append(k.global_position + k.yon.rotated(Vector3.UP, aci) * 3.0 + Vector3.UP * 1.3)
+	Sinema.kamera(Sinema.acik_yer(k.global_position + Vector3.UP * 1.15, yerler), k.global_position + Vector3.UP * 1.15, 42.0, 0.8)
 	k.beden.duygu = "mutlu"
 	Oyun.pet_ver("ates")
 	var p: Dictionary = Veri.al("petler").ates

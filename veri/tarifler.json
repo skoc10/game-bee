@@ -1,5 +1,5 @@
 {
-	"ayak_bicagi": {"ad": "Ayak Bıçağı", "bolum": 1, "para": 20, "malzeme": {"igne": 8, "balmumu": 8}, "aciklama": "Kalemtıraş bıçağı. F ile tekme atar, kalkanı 2 saniye açar."},
+	"ayak_bicagi": {"ad": "Ayak Bıçağı", "bolum": 1, "para": 20, "malzeme": {"igne": 6, "balmumu": 6}, "aciklama": "Kalemtıraş bıçağı. F ile tekme atar, kalkanı 2 saniye açar."},
 	"mizrak":      {"ad": "Mızrak", "bolum": 2, "para": 40, "malzeme": {"igne": 12, "komur": 6}},
 	"kor":         {"ad": "Kor Kılıcı", "bolum": 2, "para": 80, "malzeme": {"komur": 10, "balmumu": 8, "oz_komur": 1}},
 	"altin":       {"ad": "Altın Kılıç", "bolum": 3, "para": 80, "malzeme": {"bal_kristali": 5, "igne": 6, "oz_para": 1}},
