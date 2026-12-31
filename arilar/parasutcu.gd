@@ -50,7 +50,7 @@ func _dolan(dt: float, hedef: Vector3) -> void:
 	_yuksek = move_toward(_yuksek, 1.0 if yukari else 0.0, dt * (0.9 if yukari else 0.55))
 	_aci += _taraf * dt * 0.35
 	var yer := hedef + Vector3(cos(_aci), 0.0, sin(_aci)) * lerpf(3.4, uzaklik, _yuksek)
-	yer.y = Mekan.zemin_yuksekligi(global_position) + lerpf(1.35, 5.2, _yuksek) + 0.25 * sin(_salinim * 1.2)
+	yer.y = _zemin() + lerpf(1.35, 5.2, _yuksek) + 0.25 * sin(_salinim * 1.2)
 	_suzul(yer, 3.4, dt, 1.8)
 	_don(hedef, 3.0, dt)
 	_sira -= dt
@@ -120,7 +120,7 @@ func _tohumu_birak() -> void:
 
 
 func _sersemlet_icin(h: Hasar) -> void:
-	if global_position.y > Mekan.zemin_yuksekligi(global_position) + 1.0 and can > 0.0 and govde.takla == Vector3.ZERO and not tohumlu and _yuksek >= 0.0:
+	if global_position.y > _zemin() + 1.0 and can > 0.0 and govde.takla == Vector3.ZERO and not tohumlu and _yuksek >= 0.0:
 		_yuksek = -1.0      # düşüş bir kez olur
 		sersemlet(1.7)
 	else:

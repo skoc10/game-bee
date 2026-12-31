@@ -15,6 +15,8 @@ var fis: Fis
 
 var _b: Dictionary = Veri.al("vadi")
 var _g := FastNoiseLite.new()
+var _orta := PackedVector4Array()     # vadinin ekseni: z, ortası, yarı genişliği, kumunun yüksekliği
+var _yarik := Vector2.ZERO            # yarığın ön ve arka kıyısı
 var _carklar := []                   # her biri: [rüzgâr gülünün çarkı, hız payı, dönüşü]
 var _ucurtmalar := []                # her biri: [düğüm, ilk dönüşü, faz]
 var _zaman := 0.0
@@ -29,24 +31,26 @@ func _init() -> void:
 	_g.seed = 8
 	_g.frequency = 0.11
 	_g.fractal_octaves = 3
+	for a: Array in _b.orta:
+		_orta.append(Vector4(a[0], a[1], a[2], a[3]))
+	_yarik = Vector2(_b.yarik.on, _b.yarik.arka)
 
 
 ## Vadinin z'deki ortası, yarı genişliği ve kumunun yüksekliği (veri/vadi.json).
 func _vadi(z: float) -> Vector3:
-	var l: Array = _b.orta
-	if z >= l[0][0]:
-		return Vector3(l[0][1], l[0][2], l[0][3])
-	for i in l.size() - 1:
-		if z >= l[i + 1][0]:
-			var u: float = (l[i][0] - z) / (l[i][0] - l[i + 1][0])
-			return Vector3(l[i][1], l[i][2], l[i][3]).lerp(Vector3(l[i + 1][1], l[i + 1][2], l[i + 1][3]), u)
-	return Vector3(l[-1][1], l[-1][2], l[-1][3])
+	var a := _orta[0]
+	for b in _orta:
+		if z >= b.x:
+			var u := 0.0 if a == b else (a.x - z) / (a.x - b.x)
+			return Vector3(a.y, a.z, a.w).lerp(Vector3(b.y, b.z, b.w), u)
+		a = b
+	return Vector3(a.y, a.z, a.w)
 
 
 ## Yarığın kıyısına uzaklık; içinde eksidir (blender/vadi.py ile aynı).
 func _kiyi(x: float, z: float) -> float:
 	var oynak := 0.55 * sin(x * 0.37 + 1.0) + 0.40 * sin(x * 0.83 + 2.2)
-	return maxf(z - _b.yarik.on - oynak, _b.yarik.arka - z + oynak)
+	return maxf(z - _yarik.x - oynak, _yarik.y - z + oynak)
 
 
 ## Kumun yüksekliği: duvar diplerine yığılır, arenada düzleşir, yarıkta biter.

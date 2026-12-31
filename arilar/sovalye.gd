@@ -55,7 +55,7 @@ func _yaklas(dt: float, hedef: Vector3) -> void:
 	var ara := 2.1 if kilicli else 3.1
 	var yan := fark.normalized().cross(Vector3.UP) * _taraf * 0.9
 	var yer := hedef + (fark.normalized() * ara + yan).normalized() * ara
-	yer.y = Mekan.zemin_yuksekligi(global_position) + boy
+	yer.y = _zemin() + boy
 	_suzul(yer, 2.6 if not kilicli else 3.2, dt, 3.0)
 	_don(hedef, 1.9, dt)
 	_sira -= dt
@@ -130,7 +130,7 @@ func _toparlan(dt: float, hedef: Vector3) -> void:
 	govde.silah = Vector3(0.0, -0.30, 0.10)
 	govde.silah_don = Vector3(0.30, 0.0, 0.0)
 	govde.egim = 0.30
-	velocity = velocity.lerp(Vector3(0.0, (Mekan.zemin_yuksekligi(global_position) + boy - global_position.y) * 2.0, 0.0), 1.0 - exp(-5.0 * dt))
+	velocity = velocity.lerp(Vector3(0.0, (_zemin() + boy - global_position.y) * 2.0, 0.0), 1.0 - exp(-5.0 * dt))
 	_don(hedef, 0.8, dt)
 	if ani > 1.25:
 		govde.hiz = 14.0

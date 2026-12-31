@@ -52,6 +52,38 @@ static func yeni(model: String, boy: float, yan: Vector3, egim: float, don := 0.
 	return c
 
 
+static var _aciklar := {}
+
+
+## Açmış bitkinin tek parça ağı: çok sayıda çiçeği ucuza çizmek için. Uzaktayken seyrek hâli çizilir.
+static func acik_ag(model: String) -> ArrayMesh:
+	if _aciklar.has(model):
+		return _aciklar[model]
+	var n := Mekan.model_ac(model)
+	var yuzler := {}                           # malzeme -> SurfaceTool
+	for g: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var t := g.transform
+		var ust := g.get_parent() as Node3D
+		while ust and ust != n:
+			t = ust.transform * t
+			ust = ust.get_parent() as Node3D
+		for s in g.mesh.get_surface_count():
+			var m := g.get_active_material(s)
+			if not yuzler.has(m):
+				yuzler[m] = SurfaceTool.new()
+			(yuzler[m] as SurfaceTool).append_from(g.mesh, s, t)
+	var kaba := ImporterMesh.new()
+	for m: Material in yuzler:
+		var st: SurfaceTool = yuzler[m]
+		st.index()
+		kaba.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, m)
+	kaba.generate_lods(60.0, 25.0, [])
+	var ag := kaba.get_mesh()
+	n.free()
+	_aciklar[model] = ag
+	return ag
+
+
 ## Canlıyken alacağı rengi değiştirir.
 func yesert(renk: Color) -> void:
 	for b: Array in _boyalar:

@@ -71,6 +71,8 @@ func _ready() -> void:
 	govde = AriBedeni.new()
 	var model: Node3D = (load("res://model/%s.glb" % bilgi.model) as PackedScene).instantiate()
 	model.scale = Vector3.ONE * bilgi.olcek
+	for eski: String in bilgi.get("boya", {}):
+		Mekan.malzeme_degis(model, eski, bilgi.boya[eski])
 	govde.add_child(model)
 	add_child(govde)
 	for g: GeometryInstance3D in govde.find_children("*", "GeometryInstance3D", true, false):
@@ -182,6 +184,14 @@ func _ayrik() -> Vector3:
 		if fark.length_squared() < ara * ara and fark.length_squared() > 0.001:
 			itme += fark.normalized() * (ara - fark.length()) * 3.0
 	return itme
+
+
+## Altındaki zemin. Bir uçurumun üstündeyse kahramanın bastığı yer sayılır; yoksa arı boşluğa dalardı.
+func _zemin() -> float:
+	var y := Mekan.zemin_yuksekligi(global_position)
+	if uyanik and is_instance_valid(kahraman) and y < kahraman.zemini().y - 2.5 and global_position.distance_to(kahraman.global_position) < 14.0:
+		return kahraman.zemini().y
+	return y
 
 
 func _don(nokta: Vector3, hiz: float, dt: float) -> void:

@@ -52,7 +52,7 @@ func denge() -> Dictionary:
 
 
 func en_cok_can() -> float:
-	return denge().can.taban + denge().can.artis * (seviye - 1) + (25.0 if "can" in gelismeler else 0.0)
+	return denge().can.taban + denge().can.artis * (seviye - 1) + (25.0 if "can" in gelismeler else 0.0) + (40.0 if "can2" in gelismeler else 0.0)
 
 
 ## Verilen silahın bu andaki hasar çarpanı: seviye, kılıç geliştirmesi ve kalıcı gelişmeler.

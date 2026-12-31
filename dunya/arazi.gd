@@ -24,6 +24,11 @@ func kur() -> void:
 	_n = int(yari * 2.0 / ARALIK) + 1
 	_m = int(yari_z * 2.0 / ARALIK) + 1
 	_y.resize(_n * _m)
+	# Önce ana iş parçacığında seyrek bir geçiş: GDScript türü belli olmayan işlemleri ilk çalışmada önbelleğe alır,
+	# bunu iki iş parçacığı aynı anda yaparsa motor çöker.
+	for i in range(0, _m, 12):
+		for j in range(0, _n, 12):
+			bicim.call(orta.x - yari + j * ARALIK, orta.y - yari_z + i * ARALIK)
 	var is_no := WorkerThreadPool.add_group_task(_satir, _m)
 	WorkerThreadPool.wait_for_group_task_completion(is_no)
 	for i in range(0, _m - 1, PARCA):

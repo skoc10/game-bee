@@ -145,6 +145,11 @@ func _seridi_yaz() -> void:
 		_levha = null
 
 
+## yap= içinde kullanılır: arıyı ya da boss'u hemen yener.
+func yen(d: Dusman) -> void:
+	d._yenil(Hasar.yeni(1.0, "kilic", Vector3.FORWARD))
+
+
 func _exit_tree() -> void:
 	_seridi_yaz()
 	get_tree().quit()

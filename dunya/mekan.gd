@@ -204,6 +204,11 @@ func ic_kur(ad: String, yol_olsun := true) -> Node3D:
 	return n
 
 
+## Kodla örülen duvar ve tabanların üçgenleri de kabuktan sayılır (dunya/petek.gd).
+func ucgen_ekle(ag: TriangleMesh, kutu: AABB) -> void:
+	_ucgenler.append([ag, kutu])
+
+
 ## Kabuğun, verilen noktadan bakılınca görünen yeri: {position, normal} ya da boş. Fizik henüz hazır değilken de çalışır.
 func kabuga(bas: Vector3, yon: Vector3) -> Dictionary:
 	var en_iyi := {}

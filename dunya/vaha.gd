@@ -165,18 +165,6 @@ func _bitkileri_dik() -> void:
 func _cimeni_ek() -> void:
 	_cimen = ShaderMaterial.new()
 	_cimen.shader = load("res://golgelendirici/cimen.gdshader")
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 5:      # öne kıvrılan tek yaprak
-		var u := i / 4.0
-		var en := 0.055 * (1.0 - u * u)
-		for s: float in [-1.0, 1.0]:
-			st.set_uv(Vector2(s, 1.0 - u))
-			st.set_normal(Vector3(s * 0.4, 0.3, 1.0).normalized())
-			st.add_vertex(Vector3(s * en, u, 0.34 * u * u))
-	for i in 4:
-		for q: int in [0, 1, 2, 2, 1, 3]:
-			st.add_index(i * 2 + q)
 	var r := RandomNumberGenerator.new()
 	r.seed = 12
 	var yerler: Array[Transform3D] = []
@@ -189,18 +177,7 @@ func _cimeni_ek() -> void:
 			continue
 		var boy := r.randf_range(0.35, 1.0) * clampf(1.9 - uzak / YARICAP * 0.6, 0.3, 1.0)
 		yerler.append(Transform3D(Basis.from_euler(Vector3(r.randf_range(-0.2, 0.3), r.randf() * TAU, 0)).scaled(Vector3(1.0, boy, boy)), Vector3(p.x, y - 0.03, p.y)))
-	var c := MultiMesh.new()
-	c.transform_format = MultiMesh.TRANSFORM_3D
-	c.mesh = st.commit()
-	c.instance_count = yerler.size()
-	for i in yerler.size():
-		c.set_instance_transform(i, yerler[i])
-	var g := MultiMeshInstance3D.new()
-	g.multimesh = c
-	g.material_override = _cimen
-	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	g.visibility_range_end = 70.0
-	add_child(g)
+	Cimen.ek(self, yerler, Cimen.yaprak(1, 0.055), _cimen, 70.0)
 
 
 # --- canlanma ---------------------------------------------------------------

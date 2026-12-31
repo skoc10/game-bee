@@ -6,7 +6,7 @@ const TURLER := {
 	"polen":    {"adet": 700, "omur": 1.3, "boy": 0.26, "renk": ["ffd27a00", "ffd27acc", "f5a94400"], "cekim": 0.35, "sonum": 4.0, "egri": [0.4, 1.0, 1.35], "doku": "bulut"},
 	"zerre":    {"adet": 900, "omur": 1.5, "boy": 0.035, "renk": ["fff0b8", "ffc14d", "ffb03a00"], "cekim": -1.2, "sonum": 2.4, "egri": [1.0, 0.9, 0.2], "doku": "nokta", "parlak": 2.6},
 	"kivilcim": {"adet": 500, "omur": 0.42, "boy": 0.028, "renk": ["ffffff", "ffd27a", "ff7a2a00"], "cekim": -14.0, "sonum": 1.0, "egri": [1.0, 0.8, 0.1], "doku": "nokta", "parlak": 5.0, "uzun": 6.0},
-	"kum":      {"adet": 700, "omur": 0.95, "boy": 0.30, "renk": ["eec4a000", "ecc09aa8", "e2b28c00"], "cekim": -0.25, "sonum": 3.4, "egri": [0.35, 1.0, 1.6], "doku": "bulut", "isikli": true},
+	"kum":      {"adet": 700, "omur": 0.95, "boy": 0.30, "renk": ["ffb98000", "ffb17a90", "ffab7000"], "cekim": -0.25, "sonum": 3.4, "egri": [0.35, 1.0, 1.6], "doku": "bulut", "aydinlik": 1.2},
 	"toz":      {"adet": 500, "omur": 1.1, "boy": 0.34, "renk": ["8a7a9200", "8a7a92a0", "6a5c7800"], "cekim": -0.15, "sonum": 3.2, "egri": [0.35, 1.0, 1.7], "doku": "bulut", "isikli": true},
 	"tane":     {"adet": 700, "omur": 0.7, "boy": 0.022, "renk": ["f6d3b2", "e9bd97", "dcae8800"], "cekim": -9.0, "sonum": 0.6, "egri": [1.0, 1.0, 0.7], "doku": "nokta", "isikli": true},
 	"duman":    {"adet": 400, "omur": 1.8, "boy": 0.55, "renk": ["4a405000", "4a4050a0", "38304000"], "cekim": 0.9, "sonum": 2.2, "egri": [0.4, 1.0, 1.8], "doku": "bulut", "isikli": true},
@@ -33,6 +33,8 @@ var _iz_sirasi := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_dokular = {"nokta": _nokta(), "bulut": _bulut(), "yildiz": _yildiz(), "misir": _misir()}
+	for tur: String in TURLER:       # yeni kurulan parçacık düğümü aynı karede saçamaz: hepsi baştan hazır dursun
+		_sac(tur)
 
 
 func _process(dt: float) -> void:
@@ -112,26 +114,17 @@ func _sac(tur: String) -> GPUParticles3D:
 	if _saclar.has(tur):
 		return _saclar[tur]
 	var b: Dictionary = TURLER[tur]
-	var islem := ParticleProcessMaterial.new()
-	islem.gravity = Vector3.UP * float(b.cekim)
-	islem.damping_min = b.sonum * 0.7
-	islem.damping_max = b.sonum * 1.3
-	islem.angle_min = -180.0
-	islem.angle_max = 180.0
-	islem.lifetime_randomness = 0.45
 	var gecis := Gradient.new()
 	gecis.offsets = PackedFloat32Array([0.0, 0.18 if b.doku == "bulut" else 0.4, 1.0])
 	gecis.colors = PackedColorArray([Color.html(b.renk[0]), Color.html(b.renk[1]), Color.html(b.renk[2])])
 	var renk := GradientTexture1D.new()
 	renk.gradient = gecis
-	islem.color_ramp = renk
-	var egri := Curve.new()
-	egri.max_value = 2.0
-	for i in 3:
-		egri.add_point(Vector2(i * 0.5, b.egri[i]))
-	var boy := CurveTexture.new()
-	boy.curve = egri
-	islem.scale_curve = boy
+	var islem := ShaderMaterial.new()
+	islem.shader = load("res://golgelendirici/parcacik.gdshader")
+	islem.set_shader_parameter("cekim", b.cekim)
+	islem.set_shader_parameter("sonum", b.sonum)
+	islem.set_shader_parameter("egri", Vector3(b.egri[0], b.egri[1], b.egri[2]))
+	islem.set_shader_parameter("renk", renk)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_texture = _dokular[b.doku]
@@ -143,6 +136,8 @@ func _sac(tur: String) -> GPUParticles3D:
 		m.emission = Color.html(b.renk[1]).darkened(0.2)
 		m.emission_energy_multiplier = b.parlak * 0.4
 		m.albedo_color = Color(b.parlak, b.parlak, b.parlak) if b.parlak > 2.0 else Color.WHITE
+	if b.has("aydinlik"):            # güneşteki kum kadar aydınlık toz
+		m.albedo_color = Color(b.aydinlik, b.aydinlik, b.aydinlik)
 	var levha := QuadMesh.new()
 	levha.size = Vector2(b.boy, b.boy * b.get("uzun", 1.0))
 	if b.has("uzun"):

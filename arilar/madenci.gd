@@ -78,7 +78,7 @@ func _hazirlan(dt: float, hedef: Vector3) -> void:
 	matkap_hizi = lerpf(8.0, 46.0, u)
 	var geri := ((global_position - hedef) * Vector3(1, 0, 1)).normalized()
 	var yer := hedef + geri * 6.2
-	yer.y = Mekan.zemin_yuksekligi(global_position) + 0.85
+	yer.y = _zemin() + 0.85
 	_suzul(yer - ileri() * u * 0.6, 4.2, dt)
 	if u < 0.82:
 		_don(hedef, 7.0, dt)

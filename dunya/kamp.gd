@@ -6,6 +6,8 @@ extends Node3D
 const DEMIRCI := Vector2(10.0, 47.0)
 const CICEK := Vector2(-9.4, 46.2)
 
+var demirci_yeri := DEMIRCI
+var cicek_yeri := CICEK
 var demirci: Karakter
 var cicek: CicekAdam
 
@@ -17,19 +19,19 @@ var _vurus := -1
 
 func _ready() -> void:
 	_m = Mekan.simdiki
-	_ors = _m.koy("ors", Vector2(8.5, 47.3), Vector3(0, 80, 0), 0.62, -0.04, "ag", self)
-	_m.koy("tezgah", Vector2(12.4, 48.4), Vector3(0, -104, 0), 0.78, -0.05, "ag", self)
-	_m.koy("cay_mumu", Vector2(11.8, 44.6), Vector3(0, 20, 0), 0.8, -0.06, "ag", self)
+	_ors = _m.koy("ors", demirci_yeri + Vector2(-1.5, 0.3), Vector3(0, 80, 0), 0.62, -0.04, "ag", self)
+	_m.koy("tezgah", demirci_yeri + Vector2(2.4, 1.4), Vector3(0, -104, 0), 0.78, -0.05, "ag", self)
+	_m.koy("cay_mumu", demirci_yeri + Vector2(1.8, -2.4), Vector3(0, 20, 0), 0.8, -0.06, "ag", self)
 	_ocak = Alev.yeni(0.75, 3.4, 9.0)
-	_ocak.position = _m.zemine(Vector2(11.8, 44.6), 0.78)
+	_ocak.position = _m.zemine(demirci_yeri + Vector2(1.8, -2.4), 0.78)
 	add_child(_ocak)
 	demirci = Karakter.yeni("demirci", -90.0, "cekic")
-	demirci.position = _m.zemine(DEMIRCI)
+	demirci.position = _m.zemine(demirci_yeri)
 	add_child(demirci)
 	cicek = CicekAdam.yeni("cicek_adam", 90.0)
-	cicek.position = _m.zemine(CICEK, -0.06)
+	cicek.position = _m.zemine(cicek_yeri, -0.06)
 	add_child(cicek)
-	_m.koy("tabela", Vector2(-10.9, 44.2), Vector3(0, 40, 0), 0.7, -0.1, "yok", self)
+	_m.koy("tabela", cicek_yeri + Vector2(-1.5, -2.0), Vector3(0, 40, 0), 0.7, -0.1, "yok", self)
 	_istem(demirci.position + Vector3(-0.9, 0.7, 0), "Demirci'yle konuş", _demirciyle_konus)
 	_istem(cicek.position + Vector3(0.7, 0.7, 0), "Çiçek Adam'la konuş", _cicekle_konus)
 

@@ -124,7 +124,7 @@ func etkiles(kahraman: Kahraman) -> void:
 		Oyun.isaretle(olay)
 	if altin != "":
 		var g: Dictionary = Veri.al("sandiklar").altin[altin]
-		await Odul.goster("gelisme_" + altin, g.ad, g.aciklama, Tema.BAL, 2.6)
+		await Odul.goster("gelisme_" + altin.rstrip("0123456789"), g.ad, g.aciklama, Tema.BAL, 2.6)
 	else:
 		var esya: Dictionary = Veri.al("esyalar")[bulunan[0][0]]
 		await Odul.goster(bulunan[0][0], "%d %s" % [bulunan[0][1], esya.ad], esya.get("aciklama", "Demirci bununla bir şey yapabilir."), Veri.renk(esya.renk), 1.8)

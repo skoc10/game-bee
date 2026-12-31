@@ -18,6 +18,7 @@ var _yazi: RichTextLabel
 var _gec: Label
 var _atlanabilir := true
 var _konusan: Node3D
+var _cekim := 0                           # son istenen kamera hareketi; yenisi gelince eskisi bırakır
 
 
 func _ready() -> void:
@@ -108,6 +109,7 @@ func bitir(sure := 0.7) -> void:
 	if _derinlik > 0:
 		return
 	_derinlik = 0
+	_cekim += 1
 	sus()
 	if is_instance_valid(_oyun_kamerasi) and _kamera.current and sure > 0.0 and not atla:
 		var bas := _kamera.global_transform
@@ -132,6 +134,8 @@ func bitir(sure := 0.7) -> void:
 
 ## Kamerayı verilen yere taşır. bak bir nokta ya da düğümdür; sure 0 ise kesme olur.
 func kamera(yer: Vector3, bak: Variant, fov := 42.0, sure := 0.0, egri := Tween.TRANS_SINE) -> void:
+	_cekim += 1
+	var benim := _cekim
 	if not _kamera.current:
 		_kamera.make_current()
 	if sure <= 0.0 or atla:
@@ -150,6 +154,8 @@ func kamera(yer: Vector3, bak: Variant, fov := 42.0, sure := 0.0, egri := Tween.
 		_hedef = bas_bak.lerp(_nokta(bak), u)
 		_kamera.fov = lerpf(bas_fov, fov, u)
 		await get_tree().process_frame
+		if benim != _cekim:
+			return
 	_kamera.global_position = yer
 	_kamera.fov = fov
 	_hedef = bak

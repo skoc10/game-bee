@@ -68,7 +68,8 @@ func _process(dt: float) -> void:
 	_kol.rotation.x = egim
 	# dar yerde kamera kahramanın içine girince beden saydamlaşır
 	if kahraman:
-		kahraman.beden.saydamlastir(clampf(inverse_lerp(1.05, 0.55, _kol.get_hit_length()), 0.0, 1.0))
+		# ara sahnede başka bir kamera çeker, bu kamera duvara dayanmış olsa da kahraman görünür kalır
+		kahraman.beden.saydamlastir(0.0 if Sinema.acik else clampf(inverse_lerp(1.05, 0.55, _kol.get_hit_length()), 0.0, 1.0))
 	_kamera.rotation = titrek
 	var hiz := Vector2(hedef.velocity.x, hedef.velocity.z).length() if hedef is CharacterBody3D else 0.0
 	_hiz_payi = lerpf(_hiz_payi, clampf(hiz / 5.4, 0.0, 1.6), 1.0 - exp(-4.0 * dt))

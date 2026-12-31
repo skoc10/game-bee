@@ -66,6 +66,7 @@ func _kur() -> void:
 	isaretle("magara", zemine(Vector2(-34.6, -81.4)))
 	giris("Magara", zemine(Vector2(-32.0, -76.6)), 208.0)
 	giris("Kayma", zemine(Vector2(-1.6, 47.0)), 0.0)
+	giris("Final", zemine(Vector2(0.4, 50.0)), 0.0)
 	isaretle("vaha", zemine(Vector2(-46.5, 25)))
 	YarikKiyisi.uzak_duvar(self)
 	_kampi_kur()
@@ -184,7 +185,7 @@ func _magara_agzi(yer: Vector3, yon: float) -> void:
 
 ## Kayma ve iniş sahneleri yalnızca oradan gelince oynar.
 func _varis_girisi() -> String:
-	return {"Kayma": "Baslangic", "Yusufcuk": "Yarik"}.get(Gecis.giris, super())
+	return {"Kayma": "Baslangic", "Yusufcuk": "Yarik", "Final": "Baslangic"}.get(Gecis.giris, super())
 
 
 func _basla() -> void:
@@ -211,12 +212,17 @@ func _basla() -> void:
 	sandik("kum_cuce", zemine(Vector2(37.0, 45.5)), -150.0)
 	sandik("kum_kova", zemine(Vector2(36.5, -80.5)), -30.0)
 	sandik("kum_gizli", zemine(Vector2(58.0, -44.0)), -70.0, "", {"bopcu": 2, "nektar": 1, "para": 35}, true)
-	bulusma("igneciler", zemine(Vector2(-14, -52)), 11.0, [[["igneci", -3.0, -2.0, 2.6], ["igneci", 3.0, -3.0, 2.2], ["normal", 0.0, 0.0]]])
-	bulusma("gezgin1", zemine(Vector2(30, 26)), 10.0, [[["normal", 0.0, 0.0], ["normal", 3.0, 2.0]]])
-	bulusma("gezgin2", zemine(Vector2(-34, 8)), 10.0, [[["normal", 0.0, 0.0], ["igneci", 2.0, 3.0, 2.4]]])
+	if not Oyun.gecti("kralice"):        # barıştan sonra meydanda kimse saldırmaz
+		bulusma("igneciler", zemine(Vector2(-14, -52)), 11.0, [[["igneci", -3.0, -2.0, 2.6], ["igneci", 3.0, -3.0, 2.2], ["normal", 0.0, 0.0]]])
+		bulusma("gezgin1", zemine(Vector2(30, 26)), 10.0, [[["normal", 0.0, 0.0], ["normal", 3.0, 2.0]]])
+		bulusma("gezgin2", zemine(Vector2(-34, 8)), 10.0, [[["normal", 0.0, 0.0], ["igneci", 2.0, 3.0, 2.4]]])
 	_paralari_kur()
+	var kamp: Kamp
 	if Oyun.oldu("para1"):
-		add_child(Kamp.new())
+		kamp = Kamp.new()
+		add_child(kamp)
+	if Oyun.gecti("kralice"):
+		_bahce_kur(kamp)
 	if Oyun.gecti("foto1"):
 		fotograf("Kamp", zemine(Vector2(-3.0, 55.0)), -62.0, 0.5)
 	add_child(YarikKiyisi.new())
@@ -321,6 +327,19 @@ func _kaymadan_inis() -> void:
 	await Sinema.bitir()
 	Pet.cagir(k)
 	kendiliginden_kaydet("Baslangic")
+
+
+## Barış geldi: meydan yeşildir. İlk gelişte bunu oyunun son sahnesi yapar.
+func _bahce_kur(kamp: Kamp) -> void:
+	var b := Bahce.new()
+	add_child(b)
+	if Oyun.oldu("sahne:final") or menu:
+		b.kampa_yerles()
+		return
+	var s := SonSahne.new()
+	s.bahce = b
+	s.kamp = kamp
+	add_child(s)
 
 
 func _tepe() -> void:

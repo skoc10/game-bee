@@ -5,6 +5,7 @@
 	"para": {"1": 15, "2": 20, "3": 25, "4": 30, "5": 35, "6": 40},
 	"altin": {
 		"can":    {"ad": "Bal Peteği Madalyonu", "aciklama": "En çok can 25 arttı."},
+		"can2":   {"ad": "Kovan Mührü", "aciklama": "En çok can 40 arttı."},
 		"kanat":  {"ad": "İpek Kanat", "aciklama": "Süzülme süresi 1,5 saniye uzadı."},
 		"kibrit": {"ad": "Uzun Kibrit", "aciklama": "Meşale 60 saniye daha uzun yanar."},
 		"guc":    {"ad": "Cam Bilye", "aciklama": "Özel güçler 8 saniye daha çabuk dolar."},

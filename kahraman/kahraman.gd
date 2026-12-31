@@ -312,6 +312,16 @@ func _indi() -> void:
 		Ses.cal("dalis")
 
 
+## Son bastığı sağlam yer.
+func zemini() -> Vector3:
+	return _son_yer
+
+
+## Bastığı yer birazdan düşecekse (kırılgan petek) son sağlam yer olarak akılda tutulmaz.
+func yer_sayma() -> void:
+	_yer_sayaci = 0.0
+
+
 ## Boş bir çukura düşen kahraman canının birazını yitirip son bastığı yere döner.
 func dustu() -> void:
 	global_position = _son_yer + Vector3.UP * 0.4

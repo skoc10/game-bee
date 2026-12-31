@@ -63,6 +63,7 @@ func _tek_basina() -> void:
 		var mekan: String = arg.get("mekan", Oyun.hedef().mekan)
 		Gecis.giris = arg.get("giris", "Baslangic")
 		Oyun.mekan = mekan
+		Oyun.giris = Gecis.giris
 		var sahne: PackedScene = load(Veri.al("mekanlar")[mekan].sahne)
 		var d := sahne.instantiate()
 		kok.add_child(d)

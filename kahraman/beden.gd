@@ -447,7 +447,7 @@ func _yuzu_kur(dt: float) -> void:
 			if not kas.has_meta("yer"):
 				kas.set_meta("yer", kas.position)
 			kas.position = kas.get_meta("yer") + Vector3(0, _yuz.x, 0)
-			kas.rotation.z = -s * _yuz.y
+			kas.rotation.z = s * _yuz.y
 
 
 func _bak_noktasi() -> Vector3:

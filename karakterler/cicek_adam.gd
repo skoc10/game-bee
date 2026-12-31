@@ -127,4 +127,4 @@ func _yuzu_kur(dt: float) -> void:
 			if not kas.has_meta("yer"):
 				kas.set_meta("yer", kas.position)
 			kas.position = kas.get_meta("yer") + Vector3(0, _yuz.x, 0)
-			kas.rotation.z = -(1.0 if yan == "sol" else -1.0) * _yuz.y
+			kas.rotation.z = (1.0 if yan == "sol" else -1.0) * _yuz.y
