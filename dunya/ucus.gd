@@ -1,6 +1,7 @@
 class_name Ucus
 extends Surus
 ## Yusufçuğun sırtında Yarık'ın içinden uçuş: dört yöne kaçılır, takla atılır, akıncılarla dövüşülür.
+## Otomatik pilot açılınca Rüzgâr yolu kendi uçar, paraları toplar, engellerden kaçar; oyuncu ok atar.
 ## Binek üç kez vurulursa öndeki sütuna iner; dövüş orada kumda sürer, bitince yeniden kalkılır.
 
 enum Hal { UCAR, INER, SUTUNDA, KALKAR }
@@ -10,19 +11,30 @@ const EN_ALCAK := -4.2
 const EN_YUKSEK := 5.2
 const TAKLA := 0.62                  ## taklanın süresi
 const AG_S := 266.5                  ## örümcek ağının yoldaki yeri
+const DALGA := 11.0                  ## akıncılar peşimizde en çok bu kadar kalır
+const VARIS := 0.3                   ## pilot, bu kadar sonra varacağı noktaya yönelir
+
+static var pilot := false            ## otomatik pilot; bir sonraki uçuş, son bırakıldığı gibi başlar
 
 var hal := Hal.UCAR
 var arilar: Array[Dusman] = []
 
 var _saldirilar: Array[Dictionary] = []   # {s, sayi, kuyruk}
 var _dalga_ani := 0.0
+var _dalga_var := false
 var _takla := 0.0
 var _takla_yon := 1.0
+var _takla_itisi := 11.0
+var _takla_bekle := 0.0                   # pilot art arda takla atmaz
+var _elle := 0.0                          # oyuncu yön tuşuna basınca dümen bu kadar süre onda kalır
+var _duraklar: Array[Dictionary] = []     # pilotun izlediği noktalar: {s, yer: yola göre (x, y), kapi: oradaki engeller}
+var _durak := 0
+var _yayi_aldi := false
 var _yatis := 0.0
 var _burun := 0.0
 var _eski_yon := 0.0
 var _zaman := 0.0
-var _sallanan: Array[Dictionary] = []     # {dugum, faz, genlik, engel, x}
+var _sallanan: Array[Dictionary] = []     # engellerden ipe asılı olanlar: {dugum, faz, asili, x …}
 var _cizgiler: Array[MeshInstance3D] = []
 var _ag_delik := Vector2.ZERO             # ağın yırtığı, yola göre (x, y)
 var _ag_gecildi := false
@@ -51,9 +63,10 @@ func kur() -> void:
 	_saldirilar = [
 		{"s": randf_range(108.0, 138.0), "sayi": 2, "kuyruk": false},
 		{"s": randf_range(292.0, 326.0), "sayi": 3, "kuyruk": true},
-		{"s": randf_range(488.0, 512.0), "sayi": 2, "kuyruk": randf() < 0.4},
+		{"s": randf_range(488.0, 512.0), "sayi": 2, "kuyruk": false},
 	]
 	_engelleri_kur()
+	_duraklari_koy()
 	_cizgileri_kur()
 
 
@@ -144,9 +157,14 @@ func _can(ps: float, asili: Array) -> void:
 		tel.material_override = ip.material_override
 		tel.position.y = -2.6
 		kanca.add_child(tel)
-		var e := {"s": ps, "x": float(a[1]), "y": ust - 5.0 - k.size.z * a[2], "r": 0.7, "gx": k.size.x * a[2] * 0.42, "h": 40.0, "dugum": kanca, "tur": "metal"}
+		var e := {"s": ps, "x": float(a[1]), "y": ust - 5.0 - k.size.z * a[2], "r": 0.7, "gx": k.size.x * a[2] * 0.42, "h": 40.0, "dugum": kanca, "tur": "metal", "faz": _r.randf() * TAU, "asili": float(a[1])}
 		engeller.append(e)
-		_sallanan.append({"dugum": kanca, "faz": _r.randf() * TAU, "genlik": 0.075, "engel": e, "x": float(a[1])})
+		_sallanan.append(e)
+
+
+## Sallanan eşyanın verilen andaki açısı.
+static func _salinim(e: Dictionary, an: float) -> float:
+	return 0.075 * sin(an * 1.15 + float(e.faz))
 
 
 ## İlk kemeri kapatan ağ. Yırtığı, blender/mekan.py'deki ORUMCEK_DELIK ile aynı yerdedir.
@@ -208,12 +226,34 @@ func basla(k: Kahraman, b: Node3D) -> void:
 	(b as Yusufcuk).yere_indi.connect(_yoruldu)
 	b.scale = Vector3.ONE
 	_eski_yon = _yonu(rota.ileri(s))
+	bitti.connect(_yayi_birak)
 	super(k, b)
+	_yayi_al()
 	hiz = 9.0
 	k.kamera.egim = -0.16
 	k.kamera.binek_uzakligi = 8.2
 	_ses = Ses.dongu(b, "kanat_buyuk", -6.0, 9.0)
 	Ekran.gostergeler.binek_can = 3
+
+
+func _exit_tree() -> void:
+	Ekran.gostergeler.binek_can = -1
+	Ekran.gostergeler.pilot = -1
+	Ekran.gostergeler.hedef = null
+	Ekran.gostergeler.nisan = false
+
+
+## Havada yay ele alınır, yere inince önceki silaha dönülür.
+func _yayi_al() -> void:
+	if "yay" in Oyun.silahlar and Oyun.silah != "yay":
+		_yayi_aldi = true
+		Oyun.silah_sec("yay")
+
+
+func _yayi_birak() -> void:
+	if _yayi_aldi and Oyun.silah == "yay":
+		Oyun.silah_sec(Oyun.yakin_silah)
+	_yayi_aldi = false
 
 
 static func _yonu(v: Vector3) -> float:
@@ -225,6 +265,7 @@ func _physics_process(dt: float) -> void:
 		return
 	_zaman += dt
 	Ekran.gostergeler.binek_can = (binek as Yusufcuk).can if kahraman.durum == Kahraman.Durum.BINEK else -1
+	Ekran.gostergeler.pilot = int(pilot) if kahraman.durum == Kahraman.Durum.BINEK else -1
 	arilar = arilar.filter(func(d: Dusman) -> bool: return is_instance_valid(d) and d.durum != Dusman.Durum.YENILDI)
 	match hal:
 		Hal.UCAR:
@@ -241,24 +282,31 @@ func _physics_process(dt: float) -> void:
 
 func ilerle(dt: float, yana: float) -> void:
 	var dikey := Input.get_axis("geri", "ileri") if kahraman.girdi_acik() else 0.0
+	if kahraman._tuket("etkiles"):
+		pilotu_cevir()
+	_elle = 0.5 if absf(yana) + absf(dikey) > 0.1 else maxf(0.0, _elle - dt)
+	_takla_bekle = maxf(0.0, _takla_bekle - dt)
+	var kendi := pilot and _elle <= 0.0      # dümen pilotta
+	if kendi:
+		var p := _pilotun_yonu()
+		yana = p.x
+		dikey = p.y
+		_pilot_kacsin()
 	var agir := arilar.any(func(d: Dusman) -> bool: return d is Akinci and (d as Akinci).kuyrukta)
 	hiz = move_toward(hiz, HIZ * (1.3 if not _inecek.is_empty() else 1.0), (7.0 if hiz < HIZ else 12.0) * dt)
-	if agir:      # kuyruğa konan akıncı dümeni bozar
-		yana = yana * 0.55 + 0.75 * sin(_zaman * 1.9)
-		dikey = dikey * 0.55 - 0.35 + 0.4 * sin(_zaman * 1.3)
-	if kahraman._tuket("siyril") and _takla <= 0.0:
-		_takla = TAKLA
-		_takla_yon = signf(yana) if absf(yana) > 0.1 else (1.0 if x < 0.0 else -1.0)
-		kahraman._dokunulmaz = maxf(kahraman._dokunulmaz, TAKLA * 0.8)
-		Ses.cal("siyril", Vector3.INF, -3.0)
-		Efekt.sac("toz", binek.global_position, 10, -rota.ileri(s), 5.0, 0.7, 1.0, 0.8)
+	if agir and not kendi:      # kuyruğa konan akıncı dümeni biraz bozar; pilot bununla baş eder
+		yana = yana * 0.85 + 0.3 * sin(_zaman * 1.9)
+		dikey = dikey * 0.85 - 0.1 + 0.2 * sin(_zaman * 1.3)
+	if kahraman._tuket("siyril"):
+		_takla_at(signf(yana) if absf(yana) > 0.1 else (1.0 if x < 0.0 else -1.0), 0.0 if kendi else 11.0)
 	_takla = maxf(0.0, _takla - dt)
-	var istenen := yana * 10.0 + (_takla_yon * 11.0 if _takla > 0.0 else 0.0)
+	var istenen := yana * 10.0 + (_takla_yon * _takla_itisi if _takla > 0.0 else 0.0)
 	hiz_x = lerpf(hiz_x, istenen, 1.0 - exp(-(9.0 if _takla > 0.0 else 5.5) * dt))
 	hiz_y = lerpf(hiz_y, dikey * 7.5, 1.0 - exp(-5.0 * dt))
 	y += hiz_y * dt
-	if y < EN_ALCAK or y > EN_YUKSEK:
-		y = clampf(y, EN_ALCAK, EN_YUKSEK)
+	var en_alcak := maxf(EN_ALCAK, _kumun_ustu())
+	if y < en_alcak or y > EN_YUKSEK:
+		y = clampf(y, en_alcak, maxf(en_alcak, EN_YUKSEK))
 		hiz_y = 0.0
 	if _ses:
 		_ses.pitch_scale = 0.9 + hiz * 0.012 + absf(hiz_x) * 0.01
@@ -266,8 +314,37 @@ func ilerle(dt: float, yana: float) -> void:
 		Efekt.sac("zerre", binek.global_position - rota.ileri(s) * 1.6, 1, -rota.ileri(s), 2.0, 0.5, 0.8, 0.5)
 
 
+## Takla bineği döndürür, bir an vurulmaz kılar, kuyruğa konanı silkeler. itis: yana ne kadar savrulduğu.
+func _takla_at(taraf: float, itis: float) -> void:
+	if _takla > 0.0:
+		return
+	_takla = TAKLA
+	_takla_yon = taraf
+	_takla_itisi = itis
+	kahraman._dokunulmaz = maxf(kahraman._dokunulmaz, TAKLA * 0.8)
+	Ses.cal("siyril", Vector3.INF, -3.0)
+	Efekt.sac("toz", binek.global_position, 10, -rota.ileri(s), 5.0, 0.7, 1.0, 0.8)
+	for d in arilar:
+		(d as Akinci).silkelen(-rota.yan(s) * taraf)
+
+
+## Uçuş yolu, kumulun sırtından Yarık'a inerken kumun altında kalır; orada yol bu kadar yükselir, sonra uçurumdan dalınır.
+static func _sirt(ps: float) -> float:
+	return 9.6 * smoothstep(24.0, 54.0, ps) * (1.0 - smoothstep(55.0, 78.0, ps))
+
+
+## Kumulun üstünde inilebilecek en alçak yer, yola göre.
+func _kumun_ustu() -> float:
+	if s > 60.0:
+		return -INF
+	var yer := rota.nokta(s, x, _sirt(s))
+	var c := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(yer + Vector3.UP * 8.0, yer + Vector3.DOWN * 8.0, 1))
+	return c.position.y + 1.2 - yer.y if not c.is_empty() else -INF
+
+
 func yerlestir(dt: float) -> void:
-	var on := rota.ileri(s)
+	var gidis := rota.ileri(s) + Vector3.UP * (_sirt(s + 0.8) - _sirt(s - 0.8)) / 1.6
+	var on := gidis.normalized()
 	var yon := _yonu(on)
 	var donus := wrapf(yon - _eski_yon, -PI, PI) / maxf(dt, 0.001)
 	_eski_yon = yon
@@ -275,18 +352,16 @@ func yerlestir(dt: float) -> void:
 	_burun = lerpf(_burun, asin(clampf(on.y, -0.9, 0.9)) * 0.8 + hiz_y * 0.045, 1.0 - exp(-8.0 * dt))
 	var takla := -_takla_yon * TAU * smoothstep(0.0, 1.0, 1.0 - _takla / TAKLA) if _takla > 0.0 else 0.0
 	var titrek := 0.05 * sin(_zaman * 2.1)
-	(binek as Yusufcuk).kondur(kahraman, rota.nokta(s, x, y + 0.2 * sin(_zaman * 1.7)), yon - hiz_x * 0.012, _burun, _yatis + takla + titrek)
-	kahraman.velocity = on * hiz + rota.yan(s) * hiz_x + Vector3.UP * hiz_y
+	(binek as Yusufcuk).kondur(kahraman, rota.nokta(s, x, y + _sirt(s) + 0.2 * sin(_zaman * 1.7)), yon - hiz_x * 0.012, _burun, _yatis + takla + titrek)
+	kahraman.velocity = gidis * hiz + rota.yan(s) * hiz_x + Vector3.UP * hiz_y
 	_kamerayi_cevir(on, dt)
 
 
-## Sağ tık basılıyken kamera serbesttir, yayla nişan alınır.
+## Arılar varken ve pilot açıkken kamera, bakınan oyuncuyu daha geç yola döndürür.
 func _kamerayi_cevir(on: Vector3, dt: float) -> void:
 	var kam := kahraman.kamera
-	if kahraman.nisanda:
-		return
-	kam.yon = lerp_angle(kam.yon, atan2(-on.x, -on.z), 1.0 - exp(-3.4 * dt))
-	kam.egim = lerpf(kam.egim, -0.15 + asin(clampf(on.y, -0.9, 0.9)) * 0.55, 1.0 - exp(-2.2 * dt))
+	var pay := kamerayi_cevir(on, 3.4, 3.0 if pilot or not arilar.is_empty() else 1.0, dt)
+	kam.egim = lerpf(kam.egim, -0.15 + asin(clampf(on.y, -0.9, 0.9)) * 0.55, 1.0 - exp(-2.2 * pay * dt))
 
 
 func _process(dt: float) -> void:
@@ -295,11 +370,10 @@ func _process(dt: float) -> void:
 		if float(g.get_meta("s")) < s - 9.0:
 			_cizgiyi_koy(g, randf_range(34.0, 50.0))
 		g.visible = hal == Hal.UCAR and suruyor
-	for a in _sallanan:
-		var aci: float = a.genlik * sin(_zaman * 1.15 + a.faz)
-		var d: Node3D = a.dugum
-		d.rotation.z = aci
-		a.engel.x = a.x + sin(aci) * 11.0
+	for e in _sallanan:
+		var aci := _salinim(e, _zaman)
+		(e.dugum as Node3D).rotation.z = aci
+		e.x = float(e.asili) + sin(aci) * 11.0
 
 
 func _degenler() -> void:
@@ -346,41 +420,66 @@ func _saldirilari_yurut(dt: float) -> void:
 	if not _saldirilar.is_empty() and s >= float(_saldirilar[0].s) and arilar.is_empty() and _inecek.is_empty():
 		_saldir(_saldirilar.pop_front())
 	if arilar.is_empty():
+		if _dalga_var and _inecek.is_empty():
+			_dalga_bitti()
 		return
 	_dalga_ani += dt
-	if _dalga_ani > 16.0 and _inecek.is_empty():
-		for d in arilar:
-			if not (d is Akinci and (d as Akinci).kuyrukta):
-				_vazgecir(d)
+	if not _inecek.is_empty():
+		return
+	for d: Akinci in arilar.duplicate():
+		if d.bikti() or _dalga_ani > DALGA and not d.kuyrukta and d.durum != Dusman.Durum.SALDIRIR:
+			_vazgecir(d)
+
+
+## Akıncılar düşünce ya da vazgeçince Rüzgâr biraz toparlanır.
+func _dalga_bitti() -> void:
+	_dalga_var = false
+	var y_ := binek as Yusufcuk
+	if y_.can < 3:
+		y_.can += 1
+		Ses.cal("pet", Vector3.INF, -4.0)
+		Efekt.sac("yildiz", binek.global_position + Vector3.UP * 0.6, 12, Vector3.UP, 2.4, 0.9)
+		Ekran.bildir("Rüzgâr toparlandı", Tema.YESIL)
 
 
 func _saldir(dalga: Dictionary) -> void:
 	_dalga_ani = 0.0
+	_dalga_var = true
 	Ses.cal("uyari", Vector3.INF, 0.0, 0.8)
 	Ekran.bildir("Akıncılar geliyor!", Tema.KIRMIZI)
+	var satir := [["vurus", "Basılı tut, ok at" if Oyun.silah == "yay" else "Yaklaşınca vur"], ["siyril", "Takla at, kurtul"]]
+	if not pilot:
+		satir.append(["etkiles", "Otomatik pilot"])
+	Ekran.ogret(satir, 6.0)
 	for i: int in dalga.sayi:
 		var yan := -1.0 if i % 2 == 0 else 1.0
 		var d := _ari_koy(rota.nokta(s - 12.0 - i * 3.0, yan * 10.0, y + 6.0 + i), 0)
 		(d as Akinci)._taraf = -yan
 		(d as Akinci)._sira = 1.3 + i * 0.9
 		if dalga.kuyruk and i == dalga.sayi - 1:
-			get_tree().create_timer(2.6).timeout.connect(func() -> void:
-				if is_instance_valid(d) and hal == Hal.UCAR and d.vurulabilir() and _inecek.is_empty():
-					(d as Akinci).kuyruga_kon()
-					Ses.cal("pet_yara", Vector3.INF, -2.0)
-					Ekran.bildir("Biri kuyruğa kondu! Vur, düşsün.", Tema.KIRMIZI))
+			var t := d.create_tween()
+			t.tween_interval(2.6)
+			t.tween_callback(_kuyruga_kondur.bind(d))
+
+
+func _kuyruga_kondur(d: Akinci) -> void:
+	if hal == Hal.UCAR and d.vurulabilir() and _inecek.is_empty():
+		d.kuyruga_kon()
+		Ses.cal("pet_yara", Vector3.INF, -2.0)
+		Ekran.bildir("Biri kuyruğa kondu! %s ile silkele." % Ayarlar.tus_adi("siyril"), Tema.KIRMIZI)
 
 
 func _ari_koy(yer: Vector3, maske: int) -> Dusman:
 	var d := Dusman.uret("akinci")
 	Mekan.ekle(d, yer)
+	(d as Akinci).havalan()
 	d.collision_mask = maske
 	d.uyandir()
 	arilar.append(d)
 	return d
 
 
-## Yetişemeyen akıncı geride kalır.
+## Bıkan ya da yetişemeyen akıncı geride kalır.
 func _vazgecir(d: Dusman) -> void:
 	d.gec(Dusman.Durum.SAHNE)
 	Dovus.ayril(d)
@@ -404,6 +503,8 @@ func _yoruldu() -> void:
 func _gecise_basla(yeni: Hal, son: Vector3) -> void:
 	hal = yeni
 	suruyor = false
+	_takla = 0.0
+	_kam_yolu = NAN
 	_gecis_ani = 0.0
 	_gecis_bas = binek.global_position
 	_gecis_son = son
@@ -443,6 +544,8 @@ func _gecis(dt: float) -> void:
 
 func _kon() -> void:
 	hal = Hal.SUTUNDA
+	_dalga_var = false
+	_yayi_birak()
 	var orta: Vector3 = _inecek.yer
 	var r: float = _inecek.r
 	var yer := Mekan.simdiki.zemine(orta + Vector3.UP * 2.0)
@@ -460,7 +563,7 @@ func _kon() -> void:
 		if d is Akinci:
 			(d as Akinci).kuyrukta = false
 		d.collision_mask = 1
-	for i in maxi(0, 3 - arilar.size()):
+	for i in maxi(0, 2 - arilar.size()):
 		_ari_koy(yer + Vector3(cos(i * 2.1) * 7.0, 6.0 + i, sin(i * 2.1) * 7.0), 1)
 	Dovus.arena_merkezi = yer
 	Dovus.arena_yaricapi = r - 0.9
@@ -503,6 +606,7 @@ func _kalk() -> void:
 	_istem = null
 	binek.set_physics_process(true)
 	(binek as Yusufcuk).bindir(kahraman)
+	_yayi_al()
 	s = float(_inecek.s) + 16.0
 	_inecek = {}
 	if _ses:
@@ -512,9 +616,131 @@ func _kalk() -> void:
 	_gecise_basla(Hal.KALKAR, rota.nokta(s, 0.0, 0.0))
 
 
+# --- otomatik pilot --------------------------------------------------------
+
+func pilotu_cevir() -> void:
+	pilot = not pilot
+	_elle = 0.0
+	Ses.cal("pet", Vector3.INF, -3.0, 1.15 if pilot else 0.9)
+	Ekran.bildir("Rüzgâr uçuruyor, sen ok at!" if pilot else "Dümen sende", Tema.YESIL if pilot else Tema.BAL)
+
+
+## Pilotun izleyeceği yol: bütün paralar, ağın yırtığı ve engellerin arası. Aynı yerdeki engeller tek bir kapıdır;
+## kapının girişinde, ortasında ve çıkışında aynı boşlukta durulur.
+func _duraklari_koy() -> void:
+	var liste: Array[Dictionary] = [{"s": 0.0, "yer": Vector2.ZERO}, {"s": AG_S, "yer": _ag_delik - Vector2(0, 0.6)}, {"s": rota.uzunluk + 20.0, "yer": Vector2.ZERO}]
+	for p in paralar:
+		liste.append({"s": p.s, "yer": Vector2(p.x, float(p.y) - 0.6)})
+	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s < b.s)
+	var kapilar := {}
+	for e in engeller:
+		if not kapilar.has(e.s):
+			var i := liste.find_custom(func(d: Dictionary) -> bool: return d.s > e.s)
+			var pay := inverse_lerp(float(liste[i - 1].s), float(liste[i].s), float(e.s))
+			kapilar[e.s] = {"s": e.s, "yari": float(e.r) + 0.6, "yer": (liste[i - 1].yer as Vector2).lerp(liste[i].yer, pay), "engeller": []}
+		kapilar[e.s].engeller.append(e)
+	for k: Dictionary in kapilar.values():
+		for uzak: float in [-1.0, 0.0, 1.0]:
+			liste.append({"s": float(k.s) + uzak * float(k.yari), "yer": k.yer})
+	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s < b.s)
+	for d in liste:
+		for k: Dictionary in kapilar.values():
+			if absf(float(k.s) - float(d.s)) <= float(k.yari) + 0.01:
+				d.kapi = k
+	_duraklar = liste
+
+
+## Pilotun basacağı yön: (yana, dikey), her biri -1 ile 1 arasında. Az ilerideki noktaya tam vaktinde varacak hızı ister.
+## Paraların çizgisi bir engelde kesiliyorsa önce boşluktan geçer, ötesine sonra bakar.
+func _pilotun_yonu() -> Vector2:
+	while _durak < _duraklar.size() - 2 and float(_duraklar[_durak + 1].s) <= s:
+		_durak += 1
+	var ileride := s + maxf(hiz * VARIS, 2.0)
+	var i := _durak
+	while i < _duraklar.size() - 2 and float(_duraklar[i + 1].s) < ileride:
+		i += 1
+		if _duraklar[i].has("kapi") and _kapinin_boslugu(_duraklar[i].kapi) != Vector2.INF:
+			ileride = float(_duraklar[i].s)
+	var a := _duraklar[i]
+	var b := _duraklar[i + 1]
+	var yer := _duragin_yeri(a).lerp(_duragin_yeri(b), clampf(inverse_lerp(float(a.s), float(b.s), ileride), 0.0, 1.0))
+	var istek := (yer - Vector2(x, y)) / maxf((ileride - s) / maxf(hiz, 4.0), 0.12) / Vector2(10.0, 7.5)
+	return istek.clamp(-Vector2.ONE, Vector2.ONE)
+
+
+func _duragin_yeri(d: Dictionary) -> Vector2:
+	var bosluk := _kapinin_boslugu(d.kapi) if d.has("kapi") else Vector2.INF
+	return bosluk if bosluk != Vector2.INF else d.yer as Vector2
+
+
+## Paraların çizgisi kapıdan geçemiyorsa ona en yakın boşluk; geçebiliyorsa Vector2.INF. Sallanan engelin, varılacağı
+## andaki yeri hesaba katılır. Dümeni oyuncudan yeni alan pilot, yetişebileceği boşluğu seçer.
+func _kapinin_boslugu(k: Dictionary) -> Vector2:
+	var kare := Engine.get_physics_frames()
+	var ara := float(k.s) - s
+	if k.has("bosluk") and (ara < 0.0 or kare - int(k.bakildi) < 5):
+		return k.bosluk
+	k.bakildi = kare
+	var sure := maxf(0.0, ara / maxf(hiz, 4.0))
+	var yol := Vector2(9.0, 6.5) * maxf(0.0, sure - 0.15)
+	var istenen := (k.yer as Vector2).clamp(Vector2(x, y) - yol, Vector2(x, y) + yol)
+	k.bosluk = Vector2.INF
+	for pay: float in [0.45, 0.25, 0.08]:      # önce rahat geçilen, yoksa dar bir boşluk
+		if not _kapali(k, istenen, sure, pay):
+			if istenen.distance_to(k.yer) > 0.3 or pay < 0.4:
+				k.bosluk = istenen
+			return k.bosluk
+		var en_yakin := INF
+		for i in 100:
+			var p := Vector2(lerpf(-genis + 0.1, genis - 0.1, i / 69.0), istenen.y) if i < 70 else Vector2(istenen.x, lerpf(EN_ALCAK, EN_YUKSEK, (i - 70) / 29.0))
+			var uzak := p.distance_squared_to(istenen)
+			if uzak < en_yakin and not _kapali(k, p, sure, pay):
+				en_yakin = uzak
+				k.bosluk = p
+		if en_yakin < INF:
+			break
+	return k.bosluk
+
+
+## Bu kadar süre sonra kapıdan geçen binek engellerden birine çarpar mı?
+func _kapali(k: Dictionary, p: Vector2, sure: float, pay: float) -> bool:
+	for e: Dictionary in k.engeller:
+		var ex: float = float(e.asili) + sin(_salinim(e, _zaman + sure)) * 11.0 if e.has("asili") else float(e.x)
+		if absf(ex - p.x) < float(e.get("gx", e.r)) + 0.45 + pay and p.y < float(e.y) + float(e.h) + pay and p.y + 1.3 + pay > float(e.y):
+			return true
+	return false
+
+
+## Pilot, dalan akıncıdan ve kuyruğa konandan olduğu yerde takla atarak kurtulur; ama her dalışa yetişemez.
+func _pilot_kacsin() -> void:
+	if _takla_bekle > 0.0:
+		return
+	for d: Akinci in arilar:
+		if d.kuyrukta and d.ani > 1.2 or d.durum == Dusman.Durum.SALDIRIR and d.ani < 0.2:
+			_takla_bekle = 4.0
+			_takla_at(1.0 if x < 0.0 else -1.0, 0.0)
+			return
+
+
 # --- bot -------------------------------------------------------------------
 
+## Komut satırında pilot=1 varsa dümeni otomatik pilota bırakır, bos=1 varsa hiç dövüşmez.
 func bot(b: Bot) -> void:
+	if b.arg.has("pilot"):
+		if not pilot:
+			b._bas_an("etkiles", 20)
+	else:
+		_bot_ucur(b)
+	if b.arg.has("bos"):
+		return
+	for d in arilar:
+		if d.vurulabilir() and d.global_position.distance_to(kahraman.global_position) < 4.0 or Oyun.silah == "yay":
+			b._bas_an("vurus", 45 if b._acemi else 12)
+		if d.durum == Dusman.Durum.SALDIRIR and d.ani < 0.1 and b._rastgele.randf() < (0.04 if b._acemi else 0.3):
+			b._bas("siyril")
+
+
+func _bot_ucur(b: Bot) -> void:
 	var en_iyi := Vector2(x, y)
 	var puan := -INF
 	for i in 11:
@@ -534,8 +760,3 @@ func bot(b: Bot) -> void:
 		b._bas("saga" if en_iyi.x > x else "sola")
 	if absf(en_iyi.y - y) > 0.4:
 		b._bas("ileri" if en_iyi.y > y else "geri")
-	for d in arilar:
-		if d.vurulabilir() and d.global_position.distance_to(kahraman.global_position) < 4.0 or Oyun.silah == "yay":
-			b._bas_an("vurus", 12)
-		if d.durum == Dusman.Durum.SALDIRIR and d.ani < 0.1 and b._rastgele.randf() < 0.3:
-			b._bas("siyril")

@@ -21,6 +21,7 @@ var engeller: Array[Dictionary] = [] ## {s, x, y, r, h, dugum, tur}; h engelin b
 var paralar: Array[Dictionary] = []  ## {s, x, y, dugum}
 
 var _carpma := 0.0                   # çarptıktan sonra kısa süre yeniden çarpmaz
+var _kam_yolu := NAN                 # kameranın en son uyduğu yol yönü
 
 
 func basla(k: Kahraman, b: Node3D) -> void:
@@ -70,8 +71,19 @@ func yerlestir(dt: float) -> void:
 	kahraman.beden.rotation.x = -asin(clampf(ileri.y, -0.9, 0.9)) * 0.7
 	kahraman.beden.rotation.z = -yatis
 	kahraman.velocity = ileri * hiz
+	kamerayi_cevir(rota.ileri(s + 6.0), 3.5, 0.8, dt)
+
+
+## Kamera yola döner. Oyuncu bir arıya nişan alırken ya da fareyle bakınırken serbesttir, yalnızca yolun kıvrımına uyar;
+## fare durduktan bekle saniye sonra yeniden yola döner. Yola ne kadar döndüğünü (0-1) verir.
+func kamerayi_cevir(on: Vector3, cabukluk: float, bekle: float, dt: float) -> float:
 	var kam := kahraman.kamera
-	kam.yon = lerp_angle(kam.yon, atan2(-rota.ileri(s + 6.0).x, -rota.ileri(s + 6.0).z), 1.0 - exp(-3.5 * dt))
+	var yol := atan2(-on.x, -on.z)
+	var kivrim := 0.0 if is_nan(_kam_yolu) else wrapf(yol - _kam_yolu, -PI, PI)
+	_kam_yolu = yol
+	var pay := 0.0 if kahraman.nisanda and is_instance_valid(kahraman._hedef) else smoothstep(bekle, bekle + 0.8, kam.fareden_beri)
+	kam.yon = lerp_angle(wrapf(kam.yon + kivrim * (1.0 - pay), -PI, PI), yol, 1.0 - exp(-cabukluk * pay * dt))
+	return pay
 
 
 ## Yolun ortasına göre zeminin yüksekliği.

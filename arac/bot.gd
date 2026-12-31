@@ -8,7 +8,10 @@ extends Node
 ## bas, bit    veri/gorevler.json'daki görev adları;  sinir  bu kadar oyun saniyesi içinde bitmezse başarısız olur
 ## iz=3        her 3 saniyede bir kahramanın yerini yazar;  yara=1  alınan her yarayı ve boss'un o anki işini yazar
 ## izle=1      ara sahneleri atlamaz;  film=yol  oyunu küçük karelerle levhalara çeker (arac/film.gd)
-## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  seviye  başlangıç seviyesi;  kolay=1  kolay mod;  sessiz=1  yalnızca sonucu yazar
+## gorev_siniri  tek bir görevde en çok bu kadar oyun saniyesi;  kolay=1  kolay mod;  sessiz=1  yalnızca sonucu yazar
+## seviye, artis, nektar, bopcu  başlangıçtaki seviye, kılıç geliştirmesi ve eşya sayısı;  giris  başlanan giriş (Dip gibi)
+## oldu=a,b    baştan olmuş sayılan olaylar (geride bırakılmış arı öbekleri gibi: magara_d)
+## pilot=1     uçarken otomatik pilotu açar;  bos=1  uçarken hiç vurmaz
 ## acemi=1     ilk kez oynayan biri gibi oynar: çoğu saldırıdan kaçamaz, duraksar, tuşa seyrek basar, kalkana vurur
 
 const Tezgah := preload("res://arayuz/demirci.gd")
@@ -75,6 +78,13 @@ func _tek_basina() -> void:
 	hazirla(Oyun, String(arg.get("bas", "tepe")))
 	if arg.has("seviye"):
 		Oyun.seviye = int(arg.seviye)
+	if arg.has("artis"):
+		Oyun.kilic_artisi = int(arg.artis)
+	for ad: String in ["nektar", "bopcu"]:
+		if arg.has(ad):
+			Oyun.canta[ad] = int(arg[ad])
+	for ad in String(arg.get("oldu", "")).split(",", false):
+		Oyun.isaretle(ad)
 	Ayarlar.kolay = arg.has("kolay")
 	_acemi = arg.has("acemi")
 	Oyun.can = Oyun.en_cok_can()
@@ -230,7 +240,8 @@ func _oyna(dt: float) -> void:
 		if _bekle <= 0.0:
 			olum += 1
 			_bekle = 4.0
-			_yaz("%7.1f sn  yenildi (%s, %s)" % [sure, Mekan.simdiki.kimlik, Oyun.hedef().kimlik])
+			var b: Variant = Ekran.gostergeler.boss
+			_yaz("%7.1f sn  yenildi (%s, %s)%s" % [sure, Mekan.simdiki.kimlik, Oyun.hedef().kimlik, "  boss'un kalan canı %d/%d" % [b.can, b.en_cok_can] if is_instance_valid(b) else ""])
 		return
 	if Mekan.simdiki.has_method("bot_yap") and Mekan.simdiki.call("bot_yap", self, k, dt):
 		return
@@ -442,6 +453,8 @@ func _dovus(k: Kahraman, dt: float) -> void:
 	else:
 		k.kamera.yon = atan2(-fark.x, -fark.z)
 		if k.is_on_floor():
+			if "ayak_bicagi" in Oyun.silahlar and k._tekme_bekle <= 0.0:
+				_bas_an("tekme", 200 if _acemi else 9)      # acemi arada bir aklına gelince, usta dolar dolmaz
 			_bas_an("vurus", 24 if _acemi else 9)
 		else:
 			_bas("zipla")

@@ -17,7 +17,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for tus: String in ["vurus", "etkiles"]:
+	for tus: String in ["vurus", "etkiles", "tekme"]:
 		Input.action_release(tus)
 	Dovus.temizle()
 	sahne.free()
@@ -77,6 +77,22 @@ func test_tekme_kalkani_acar_bopcu_dusurur() -> void:
 	Bopcu.patlat(diger.global_position, 3.0, 1.0, 5.0)
 	assert_true(diger.kalkansiz)
 	assert_eq(_vurus(diger), Dusman.VURDU)
+
+
+## Tekme, kombonun en ağır vuruşundan da güçlüdür; bu yüzden soluklanması vardır.
+func test_tekme_en_guclu_vurustur() -> void:
+	var v: Dictionary = Veri.al("vuruslar")
+	for darbe: Dictionary in v.kilic + v.mizrak:
+		assert_gt(float(v.tekme.hasar), float(darbe.hasar) * 1.5)
+	Oyun.silah_ver("ayak_bicagi")
+	var d := _ari("tombul")
+	await _bas("tekme")
+	await wait_physics_frames(20)
+	assert_almost_eq(d.en_cok_can - d.can, float(v.tekme.hasar) * Oyun.hasar_carpani(""), 0.5)
+	var can := d.can
+	await _bas("tekme")
+	await wait_physics_frames(20)
+	assert_eq(d.can, can, "hemen ardından yeniden atılamaz")
 
 
 func test_ayni_anda_en_cok_iki_ari_saldirir() -> void:

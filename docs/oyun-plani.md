@@ -4,7 +4,7 @@
 
 Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün altındaki çölde savaşır. Prenses olan ablası, sol tarafta yükselen dev kovanda tutulur. Oyuncu altı bölüm boyunca silah, pet ve özel güç toplar; son bölümde kovana girip ablasını kurtarır.
 
-**Durum (31 Aralık 2026): sekiz aşamanın hepsi uygulandı, oyun baştan sona oynanıyor.** Şimdiye dek onu testler ve kendi kendine oynayan bir bot bitirdi; gerçek bir oyuncu henüz denemedi. Uygularken plandan ayrılan yerler:
+**Durum (31 Aralık 2026): sekiz aşamanın hepsi uygulandı, oyun baştan sona oynanıyor.** Şimdiye dek onu testler ve kendi kendine oynayan bir bot bitirdi. İlk gerçek oyuncu Karakol uçuşuna kadar geldi; Kömür Arısı, tekme ve uçuş onun sözleriyle değişti. Plandan ayrılan yerler:
 
 | Planda | Oyunda |
 |---|---|
@@ -12,6 +12,9 @@ Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün alt�
 | Görüntü FSR 2 ile ölçeklenir | Mac'te MetalFX, öteki bilgisayarlarda FSR 2 |
 | Ayak Bıçağı 8 iğne, 8 balmumu | 6 iğne, 6 balmumu; Bölüm 1'de toplanan malzeme yetsin diye |
 | Para Arısı ilk dövüşte 3000 can, 20 hasar | 2500 can, 17 hasar; ilk boss yeni oyuncuya fazla sertti |
+| Kömür Arısı 1600 can, 25 hasar | 1250 can, 20 hasar; ilk oyuncuya çok güçlü geldi |
+| Tekme yalnızca kalkanı açar | Bopçudan sonraki en sert vuruş: 30 hasar, iki saniyede bir |
+| Uçarken dümen hep oyuncuda, akıncı kuyruğa yapışır | E otomatik pilotu açar, oyuncuya ok atmak kalır. Akıncılar havada daha zayıf ve çabuk bırakır |
 | Demir Arı 3200 can, 38 hasar | 3900 can, 33 hasar; dövüş daha uzun, her vuruşu daha hafif |
 | Kraliçe Arı 7500 can, 48 hasar | 7000 can, 45 hasar |
 | Boss'lar her denemede aynı | Her yenilgiden sonra biraz zayıflar |
@@ -139,7 +142,7 @@ Yeni bir mekân eklemek için altı şey yeter: pusulada aranacak adı, öne ç�
 
 1. **Para Arısı'nın doğuşu:** Kuma gömülü dev paralar titrer, yuvarlanır, üst üste dizilir ve arı olur.
 2. **Son kibrit:** Kömür Arısı ışığı söndürür. Karanlıkta yalnızca korları görünür; kahraman kömür yokuşundan kayarak kaçar.
-3. **Yarık üstünde hava savaşı:** Kahraman uçan petin sırtındadır. Bir akıncı kuyruğa konar ve dövüş petin üstünde sürer.
+3. **Yarık üstünde hava savaşı:** Kahraman uçan petin sırtından akıncılara ok atar. Biri kuyruğa konunca pet takla atıp onu silkeler.
 4. **Vagon kovalamacası:** Oyuncak tren vagonu raylarda hızlanır, şövalyeler yan raydan saldırır.
 5. **Fişi çek:** Fırtınayı unutulmuş bir vantilatör estirir. Kum Arısı o rüzgârdan güç alır; kahraman fişi çekince boss dağılır.
 6. **Kovan kapısı savaşı:** Kameraman adamlar flaşlarıyla, çiçek halkı dikenleriyle gelir. İnsanlar ve arılar kovanın önünde karşı karşıya kalır.
@@ -173,8 +176,8 @@ E istek listesinden geldi. Hepsi ayarlardan değiştirilebilir.
 | Sol tık | Vuruş | G | Bopçu |
 | Sağ tık | Nişan | F | Ayak bıçağıyla tekme |
 | Boşluk | Zıplama; havada kanat | T | Meşale |
-| Shift | Sıyrılma | R | Pet çağırma, değiştirme |
-| E | Toplama, açma, konuşma, binme | P | Pusula |
+| Shift | Sıyrılma; uçarken takla | R | Pet çağırma, değiştirme |
+| E | Toplama, açma, konuşma, binme; uçarken otomatik pilot | P | Pusula |
 | 1-4 | Silah seçme | Tab | Çanta ve lisans |
 | H | Nektar içme | Esc | Duraklatma, ayarlar, "Takıldım" |
 
@@ -183,9 +186,9 @@ E istek listesinden geldi. Hepsi ayarlardan değiştirilebilir.
 | Silah | Neyden yapılmış | Nereden | Savaştaki işi | Hasar/sn |
 |---|---|---|---|---|
 | **İkiz Kılıç** | Makasın iki yarısı | Başlangıçta | Üç vuruşluk kombo; +5'te birleşip dev makas olur | 25 |
-| **Ayak Bıçağı** | Kalemtıraş bıçağı | Demirci | Kalkanı 2 saniye açar, her silahla birlikte kullanılır | +5 |
+| **Ayak Bıçağı** | Kalemtıraş bıçağı | Demirci | Çok sert vurur, kalkanı 2 saniye açar; iki saniyede bir, her silahla birlikte | +10 |
 | **Mızrak** | Yorgan iğnesi | Demirci | Uzun menzil, uçarken de kullanılır | 24 |
-| **Yay ve ok** | Saç tokası, ip, toplu iğne | Çiçek Adam | Uzaktan ve havada dövüş | 18 |
+| **Yay ve ok** | Saç tokası, ip, toplu iğne | Çiçek Adam | Uzaktan ve havada dövüş; uçarken ok harcanmaz | 18 |
 | **Kor Kılıcı** *(öneri)* | Köz tutmuş jilet | Demirci | Vurduğunu 3 saniye yakar | 29 |
 | **Altın Kılıç** *(öneri)* | Bilenmiş madeni para | Demirci | Yenilen arı iki kat para bırakır | 20 |
 | **Demir Kılıç** *(öneri)* | Yassı dövülmüş çivi | Demirci | Yavaş ve ağır, kalkan kırar | 24 |
@@ -236,7 +239,7 @@ Bu üçü birbirinin yerine geçmemeli, yoksa biri gereksiz kalır.
 | İğneci Arı *(öneri)* | 22 | 9 | Uzaktan iğne atar | Kum Meydanı |
 | Şövalye, mızraklı | 70 | 20 | Kalkan önden gelen vuruşu keser, mızrak uzağa yetişir | Kum Meydanı |
 | Tombul Arı *(öneri)* | 90 | 18 | Yere çakılıp sersemletir | Mağara |
-| Akıncı Arı | 25 | 10 | Uçan petin üstündeki oyuncuya saldırır | Yarık |
+| Akıncı Arı | 25, havada 14 | 10, havada 6 | Uçan petin üstündeki oyuncuya en çok iki kez dalar, sonra bırakır | Yarık |
 | Şövalye, kılıçlı | 80 | 16 | Aynı kalkan, yakından hızlı vuruş | Karakol |
 | Madenci Arı *(öneri)* | 55 | 14 | Matkabıyla dümdüz dalar; yana çekilince duvara saplanır | Maden |
 | Paraşütçü Arı *(öneri)* | 36 | 11 | Karahindiba tohumuyla süzülür, yukarıdan pıtrak bırakır | Fırtına Vadisi |
@@ -257,7 +260,9 @@ Can ve hasar her bölümde, buradaki değerin yüzde 25'i kadar artar.
 
 **Karakol** üç odadır: nöbetçiler, sandıklı depo ve boss odası. Bal duvarlar yarı saydamdır; boss'un gölgesi içeri girmeden görünür. Boss savaşları burada düzenli sürer: her bölüm bitince nöbet değişir, odalar dolar ve yeni bir boss gelir. Sıra Para Arısı, Bal Arısı ve ardından güçlenmiş eski boss'lardır.
 
-**Yolda:** Karakol'a her uçuşta, rastgele aralıklarla iki ya da üç akıncı saldırısı olur. Pet üç kez vurulursa yere iner ve dövüş kumda sürer.
+**Yolda:** Karakol'a her uçuşta akıncılar üç kez saldırır; her seferinde iki ya da üç arı gelir, yerleri her uçuşta biraz değişir. İki dalıştan ya da on bir saniyeden sonra peşinizi bırakırlar. Pet üç kez vurulursa yere iner ve dövüş kumda sürer.
+
+**Otomatik pilot:** Uçarken E'ye basınca pet yolu kendi uçar, paraları toplar, engellerden kaçar; oyuncu bakınır ve ok atar. Yön tuşuna basan oyuncu dümeni hemen geri alır, bırakınca pilot sürdürür. E ile kapanır.
 
 ## 9. Sandık, ödül, pusula ve kayıt
 
@@ -340,7 +345,7 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 | 2. Karakterler ve görüntü | Kahraman ve arıların son hâli, animasyonlar, efektler | Pusu son görüntüsüyle saniyede 60 kare çalışır | Tamam. Görüntü onayı sizde |
 | 3. İlk parçanın tamamı | Açılış, Kameraman ve lisans, sandık, bopçu, seviye, Para Arısı, ses | 6. kısımdaki akış oynanır, oyun kapatılıp açılınca kaldığı yerden sürer | Tamam |
 | 4. Mağara ve kamp | Meşale, Kömür Arısı, Demirci, Çiçek Adam, yeni silahlar, ilk güç, iki pet | Bir test, her tarifin malzemesinin o bölümde bulunduğunu doğrular | Tamam |
-| 5. Gökyüzü ve Karakol | Uçan pet, akıncılar, pusula, bal odaları, nöbet değişimi | Pusulaya "karakol" yazan oyuncu uçarak varır, yolda saldırıya uğrar | Tamam |
+| 5. Gökyüzü ve Karakol | Uçan pet, akıncılar, otomatik pilot, pusula, bal odaları, nöbet değişimi | Pusulaya "karakol" yazan oyuncu uçarak varır, yolda saldırıya uğrar | Tamam |
 | 6. Genişleyen dünya | Maden, Fırtına Vadisi, Kuru Vaha, üç boss, kalan kılıçlar ve güçler | Son mekân, var olan dövüş ve pusula koduna dokunmadan eklenir | Tamam |
 | 7. Final | Kovan kapısı savaşı, Dev Kovan, Kraliçe Arı, prenses, kapanış | Oyun baştan sona bitirilir | Tamam, botla |
 | 8. Cila ve yayın | Denge, kolay mod, tuş değiştirme, Mac ve Windows paketi | İlk kez oynayan biri yardımsız 2. bölüme ulaşır | Ölçüyü acemi gibi oynayan bot geçti; insanla denenmedi |

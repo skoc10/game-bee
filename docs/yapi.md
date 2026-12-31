@@ -58,6 +58,8 @@ Oyunun ne olduğu [oyun planında](oyun-plani.md), nasıl çalıştırıldığı
 - Ağzı açık bir eşyanın içine girilebiliyorsa adını `Mekan.AGZI_ACIK` listesine ekleyin; çarpışması dolu bir kabuk olur.
 - Kameranın kolu, başladığı noktada değdiği cismi görmez. Bu yüzden kahraman bir eşyaya yaslanınca kol önce yana kaydırılır (`KameraKolu._yana`). Ara sahne kamerası için boş yer `Sinema.acik_yer` ile aranır.
 - Küresel ışığı (SDFGI) açmayın: kahraman yürüdükçe ışık hacmi yeniden hesaplanır, kareler 37 milisaniyeye uzar. Yerden yansıyan ışık `golgelendirici/gok.gdshader` içindeki `yer` rengidir; zemini kum olmayan bir açık mekânda onu değiştirin. İçi loş görünmesi gereken bir kap için `golgelendirici/pas.gdshader`'ın `kap` ayarı var (mangal onu kullanır).
+- Otomatik pilotun yolu elle çizilmez; `Ucus._duraklari_koy` onu paralardan ve engellerden çıkarır. Yarık'a para ya da engel ekleyince `test/test_ucus.gd` pilotun paraları topladığını ve çarpmadığını denetler.
+- Binekten atılan ok bineğin hızını taşır (`Ok.tasiyan`) ve hedefine kıvrılır (`Ok.hedef`); bunlar olmadan ok, yan yana uçan arının arkasından geçer.
 - Özel gölgelendiricide `ALPHA = …` değil `ALPHA *= …` yazın; yoksa kameraya yaklaşan arı silikleşmez.
 - Uçurumu olan bir mekânda arılar `Dusman._karada` ile kahramanın yetişebileceği yerde tutulur.
 - Godot `IŞIK` sözcüğünü küçültünce `işik` yapıyor. Pusuladaki arama kendi Türkçe harf eşlemesini kullanır (`dunya/pusula_izi.gd`, `sade`).

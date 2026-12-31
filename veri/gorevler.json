@@ -14,7 +14,7 @@
 		{"kimlik": "kamp2", "bolum": 2, "deneyim": 75, "mekan": "kum_meydani", "metin": "Kampa dön, Çiçek Adam'la konuş", "isaret": "cicek_adam", "ipucu": "Çiçek Adam'ın yayı güzelmiş diyorlar."},
 		{"kimlik": "yusufcuk", "bolum": 3, "deneyim": 130, "mekan": "kum_meydani", "metin": "Yarık'ın kıyısındaki yusufçuğu kurtar", "isaret": "yusufcuk", "ipucu": "Yarık'ın kıyısında ağa takılmış bir yusufçuk var."},
 		{"kimlik": "pusula", "bolum": 3, "deneyim": 60, "mekan": "kum_meydani", "metin": "Pusulayı aç ve \"karakol\" yaz", "isaret": "yusufcuk", "ipucu": "Pusulaya aradığın yerin adını yaz, polen sana yolu gösterir."},
-		{"kimlik": "ucus1", "bolum": 3, "deneyim": 160, "mekan": "kum_meydani", "metin": "Yusufçuğa bin, Karakol'a uç", "isaret": "yusufcuk", "ipucu": "Uçarken akıncılar gelir. Mızrak ya da yay kullan."},
+		{"kimlik": "ucus1", "bolum": 3, "deneyim": 160, "mekan": "kum_meydani", "metin": "Yusufçuğa bin, Karakol'a uç", "isaret": "yusufcuk", "ipucu": "Uçarken otomatik pilotu aç: Rüzgâr paraları toplar, sen ok atarsın."},
 		{"kimlik": "karakol1", "bolum": 3, "deneyim": 180, "mekan": "karakol", "metin": "Karakol'daki Para Arısı'nı yen", "isaret": "boss", "ipucu": "Bal duvarların arkasında kocaman bir gölge gördük. Paradan yapılmış gibiydi!"},
 		{"kimlik": "maden", "bolum": 4, "deneyim": 100, "mekan": "maden", "metin": "Maden'e gir, tünelin sonunu bul", "isaret": "vagon", "ipucu": "Maden'de çok sandık var. Çatlak duvarlara bopçu at."},
 		{"kimlik": "vagon", "bolum": 4, "deneyim": 120, "mekan": "maden", "metin": "Vagonla hurdalığa in", "isaret": "vagon", "ipucu": "Vagon hızlanınca şövalyeler yan raydan saldırır."},

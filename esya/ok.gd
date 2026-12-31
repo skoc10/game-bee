@@ -2,6 +2,9 @@ class_name Ok
 extends Node3D
 ## Uçan ok ya da iğne. Arıya ya da dünyaya saplanınca durur.
 
+var tasiyan := Vector3.ZERO          ## binekten atılan ok bineğin hızını da taşır; yoksa birlikte giden arının gerisinde kalırdı
+var hedef: Dusman                    ## doluysa ok ona doğru kıvrılır
+
 var _hiz := Vector3.ZERO
 var _hasar := 10.0
 var _yas := 0.0
@@ -41,9 +44,13 @@ func _physics_process(dt: float) -> void:
 			queue_free()
 		return
 	var once := global_position
-	if not _dusman_mi:
+	if is_instance_valid(hedef) and hedef.vurulabilir():
+		var fark := hedef.global_position - global_position
+		if fark.dot(_hiz) > 0.0:
+			_hiz = _hiz.slerp(fark.normalized() * _hiz.length(), 1.0 - exp(-14.0 * dt))
+	elif not _dusman_mi:
 		_hiz.y -= 5.0 * dt
-	global_position += _hiz * dt
+	global_position += (_hiz + tasiyan) * dt
 	_uzaklik += _hiz.length() * dt
 	_yonel()
 	if Engine.get_physics_frames() % 2 == 0:
@@ -55,9 +62,10 @@ func _physics_process(dt: float) -> void:
 			queue_free()
 			return
 	else:
+		var pay := 0.1 if tasiyan == Vector3.ZERO else 0.45      # uçarken ok atmak zor, arı daha geniş sayılır
 		for d in Dovus.dusmanlar:
 			var yakin := Geometry3D.get_closest_point_to_segment(d.global_position, once, global_position)
-			if d.vurulabilir() and yakin.distance_to(d.global_position) < d.yaricap + 0.1:
+			if d.vurulabilir() and yakin.distance_to(d.global_position) < d.yaricap + pay:
 				var h := Hasar.yeni(_hasar, "ok", _hiz, 3.0, yakin)
 				if d.hasar_al(h) == Dusman.VURDU:
 					Ses.cal("saplan", yakin)

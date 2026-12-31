@@ -196,7 +196,7 @@ func _dov(ad: String) -> void:
 		await Odul.goster(ad, s.ad, s.get("aciklama", Veri.al("silahlar").get(ad, {}).get("aciklama", "")), Veri.renk(Veri.al("silahlar").get(ad, {}).get("renk", "ffce6b")), 2.5)
 	await Sinema.bitir(0.4)
 	if ad == "ayak_bicagi":
-		Ekran.ogret([["tekme", "Tekme: kalkanı açar"]], 8.0)
+		Ekran.ogret([["tekme", "Tekme: çok sert vurur, kalkanı açar"]], 8.0)
 	elif ad == "mizrak":
 		Ekran.ogret([["silah_3", "Mızrak"], ["silah_1", "İkiz Kılıç"]], 8.0)
 	elif ad != "artis":

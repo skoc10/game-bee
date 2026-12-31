@@ -28,7 +28,7 @@ func _basla() -> void:
 	_ucus.kur()
 	_ucus.bitti.connect(_vardik)
 	_ucus.basla(kahraman, Pet.yaninda)
-	Ekran.ogret([["sola", "Sol"], ["saga", "Sağ"], ["ileri", "Yukarı"], ["geri", "Aşağı"], ["siyril", "Takla"], ["vurus", "Vur"]], 9.0)
+	Ekran.ogret([["%s %s" % [Ayarlar.tus_adi("sola"), Ayarlar.tus_adi("saga")], "Yana"], ["%s %s" % [Ayarlar.tus_adi("ileri"), Ayarlar.tus_adi("geri")], "Yukarı, aşağı"], ["siyril", "Takla"], ["vurus", "Vur"], ["etkiles", "Otomatik pilot"]], 9.0)
 
 
 func _vardik() -> void:

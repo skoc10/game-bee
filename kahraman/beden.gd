@@ -30,6 +30,7 @@ var mizrakli := false          ## sağ elde uzun silah var
 var mesaleli := false          ## sol elde meşale var
 var yon_kilidi := NAN          ## doluysa beden hareket yönü yerine buraya döner
 var bak: Variant = null        ## başın döneceği nokta ya da düğüm
+var burgu := 0.0               ## belden yukarısının dönüşü (radyan): binekteki okçu, oturduğu yerde hedefine döner
 var duygu := "sakin"
 var konusuyor := false          ## ağzı oynar
 var titreme := 0.0             ## soğuk ya da korkuda
@@ -261,7 +262,7 @@ func _govdeyi_kur(adim_boyu: float, dt: float) -> void:
 	hedef += Vector3(_dayanma.x * (0.42 + 0.05 * sin(_zaman * 9.0)), 0.0, _dayanma.y * 0.26)
 	ek = _oku("govde")
 	_govde = _yaklas3(_govde, ek[0] if not ek.is_empty() else hedef, 60.0 if not ek.is_empty() else 22.0, dt)
-	(_p["govde"] as Node3D).basis = Basis.from_euler(_govde)
+	(_p["govde"] as Node3D).basis = Basis(Vector3.UP, burgu) * Basis.from_euler(_govde)
 	# baş ileri bakmayı sürdürür; dururken çevreye göz gezdirir ya da verilen noktaya döner
 	var bosta := (1.0 - kos) * (1.0 - _havada) * (1.0 - _hazir)
 	var bas_hedefi := Vector3(-_govde.x * 0.80 - 0.04 - 0.55 * _suzul + 0.05 * bosta * sin(_zaman * 0.53), -_govde.y - 0.10 * bosta + 0.30 * bosta * sin(_zaman * 0.37) * sin(_zaman * 0.81), -_govde.z * 0.8)

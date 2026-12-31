@@ -614,14 +614,18 @@ func _hizli_ok(istenen: Vector3) -> void:
 	_is_ani = 0.31
 
 
-func ok_at(nokta: Vector3, guc: float) -> void:
-	if not Oyun.harca("ok"):
+## hedef verilirse ok ona doğru kıvrılır. Binekteyken ok harcanmaz: heybede yedeği vardır.
+func ok_at(nokta: Vector3, guc: float, hedef: Dusman = null) -> void:
+	if durum != Durum.BINEK and not Oyun.harca("ok"):
 		Ekran.bildir("Ok kalmadı, yakın silaha geçtin", Tema.KIRMIZI)
 		Ses.cal("bos", Vector3.INF, -8.0)
 		Oyun.silah_sec(Oyun.yakin_silah)
 		return
 	var cikis := beden.silah_yeri("sol").origin
 	var ok: Ok = Mekan.ekle(Ok.new(), cikis)
+	ok.hedef = hedef
+	if durum == Durum.BINEK:
+		ok.tasiyan = velocity
 	ok.at((nokta - cikis).normalized(), Veri.al("vuruslar").yay.hasar * Oyun.hasar_carpani("yay") * guc)
 	Ses.cal("yay", Vector3.INF, -4.0)
 
@@ -784,6 +788,9 @@ func bin(b: Node3D) -> void:
 func in_() -> void:
 	binek = null
 	binek_durusu = "otur"
+	beden.burgu = 0.0
+	_hedef = null
+	Ekran.gostergeler.hedef = null
 	kamera.hiz_acisi = 5.0
 	$Sekil.set_deferred("disabled", false)
 	beden.birak()
@@ -792,21 +799,23 @@ func in_() -> void:
 
 
 ## Binekte yalnızca kollar dövüşür: mızrak ve kılıç çevreye, yay uzağa yetişir.
+## Yay hedefini kendi bulur: bakılan yere en yakın arı, görünürde yoksa en yakındaki. Sol tık basılı kaldıkça ok atılır;
+## sağ tıkta bakış o arıya döner, fare oynatılınca başka bir arı seçilir.
 func _binekte(dt: float) -> void:
-	if _tuket("vurus") and _kombo_bekle <= 0.0:
+	var yayli := Oyun.silah == "yay"
+	var ek := "binekte_" if binek_durusu == "otur" else ""
+	_binekte_nisan(dt, yayli)
+	if _kombo_bekle <= 0.0 and (_tuket("vurus") or yayli and girdi_acik() and Input.is_action_pressed("vurus")):
 		_kombo_bekle = 0.42
-		var yakin := not Dovus.alandakiler(global_position + Vector3.UP * 0.6, 2.8).is_empty()
-		_hedef = Dovus.hedef_sec(global_position, yon, 30.0 if Oyun.silah == "yay" else 5.0)
-		if Oyun.silah == "yay" and not yakin:      # dibine girene yayın gövdesiyle vurur
-			var hedef := _hedef
-			beden.oynat("yay", 1.5)
-			ok_at(hedef.global_position if is_instance_valid(hedef) else kamera.nisan_noktasi(40.0), 1.0)
+		if yayli and Dovus.alandakiler(global_position + Vector3.UP * 0.6, 2.8).is_empty():      # dibine girene yayın gövdesiyle vurur
+			beden.oynat(ek + "yay", 1.5)
+			ok_at(_hedef.global_position if _hedef else kamera.nisan_noktasi(60.0 if nisanda else 40.0), 1.0, _hedef)
 		else:
 			var mizrakli: bool = Veri.al("silahlar")[Oyun.silah].takim == "mizrak"
 			_vurus = (Veri.al("vuruslar").mizrak if mizrakli else Veri.al("vuruslar").kilic)[0]
 			_vurus_turu = "mizrak" if mizrakli else "kilic"
 			_vurulanlar.clear()
-			beden.oynat(_vurus.hareket)
+			beden.oynat(ek + String(_vurus.hareket))
 			Ses.cal("savur", Vector3.INF, -5.0)
 			_is_ani = 0.14
 			_sonraki_is = func() -> void:
@@ -817,10 +826,37 @@ func _binekte(dt: float) -> void:
 						Efekt.dondur(0.05)
 						Efekt.sars(0.2)
 						Ses.cal("vurus", h.yer)
-	if not beden.oynuyor() and binek_durusu != "":
-		beden.oynat(binek_durusu)
+	# yay, atılacak bir arı varken gergin bekler
+	var gergin := yayli and girdi_acik() and (nisanda or _hedef != null)
+	if gergin and (not beden.oynuyor() or beden.oynuyor(binek_durusu)):
+		beden.oynat(ek + "yay_nisan")
+	elif not gergin and (not beden.oynuyor() or beden.oynuyor(ek + "yay_nisan")):
+		if binek_durusu != "":
+			beden.oynat(binek_durusu)
+		else:
+			beden.birak()
 	beden.savasta = binek_durusu == ""
 	beden.guncelle(dt, Vector3.ZERO, true)
+
+
+## Yayın hedefini seçer, ekrandaki halkayı ve nişanı günceller; okçu belden yukarısıyla hedefine döner.
+func _binekte_nisan(dt: float, yayli: bool) -> void:
+	var g := Ekran.gostergeler
+	_hedef = kamera.bakilan(45.0, 36.0 if nisanda else 50.0, _hedef if is_instance_valid(_hedef) else null) if yayli else null
+	if _hedef == null and not nisanda:
+		_hedef = Dovus.hedef_sec(global_position, yon, 30.0 if yayli else 5.0)
+	if yayli and nisanda and _hedef and kamera.fareden_beri > 0.35:
+		kamera.don(_hedef.global_position, 4.5, dt)
+	g.hedef = _hedef if yayli and girdi_acik() else null
+	g.nisan = nisanda
+	g.nisan_dolu = 1.0 - clampf(_kombo_bekle / 0.42, 0.0, 1.0) if yayli else 1.0
+	var bakis := beden.rotation.y
+	if yayli and _hedef:
+		var fark := _hedef.global_position - global_position
+		bakis = atan2(fark.x, fark.z)
+	elif yayli and nisanda:
+		bakis = kamera.yon + PI
+	beden.burgu = lerpf(beden.burgu, clampf(wrapf(bakis - beden.rotation.y, -PI, PI), -1.9, 1.9), 1.0 - exp(-12.0 * dt))
 
 
 # --- etkileşim, silah ve görünüş -------------------------------------------

@@ -12,6 +12,8 @@ var pusula_yonu := NAN          ## hedefin kameraya göre yönü; NAN ise gizli
 var pusula_yazisi := ""
 var mesale := -1.0              ## kibritin kalan payı; -1 ise elde yok
 var binek_can := -1             ## uçarken yusufçuğun kaç vuruşa daha dayanacağı; -1 ise gizli
+var hedef: Dusman               ## binekte atılacak okun gideceği arı; çevresinde halka döner
+var pilot := -1                 ## otomatik pilot: 1 açık, 0 kapalı, -1 ise gizli
 var ogretilen := []             ## [[tuş adı, ne yaptığı], ...]: ekranın altında bir süre görünür
 
 var _can := 1.0
@@ -105,6 +107,8 @@ func _draw() -> void:
 		_ogreti(Vector2(w * 0.5, h * lerpf(0.86, 0.79, boss_acilis)))
 	if boss_acilis > 0.0:
 		_bossu(Vector2(w * 0.5, h - 84))
+	if is_instance_valid(hedef) and hedef.vurulabilir():
+		_hedefi()
 	if nisan:
 		_nisani(Vector2(w, h) * 0.5)
 	if kanat < 0.999:
@@ -115,6 +119,8 @@ func _draw() -> void:
 		_kibrit(Vector2(48, h - 196))
 	if binek_can >= 0:
 		_binegi(Vector2(48, h - 216))
+	if pilot >= 0:
+		_pilotu(Vector2(48, h - 262))
 
 
 func _canlar(p: Vector2) -> void:
@@ -132,12 +138,14 @@ func _canlar(p: Vector2) -> void:
 		draw_style_box(Tema.kutu(Color(1, 1, 1, 0.28), 6), Rect2(c.position + Vector2(9, 6), Vector2(maxf(12.0, genis * _can - 18.0), 8)))
 	_yaz(c.position + Vector2(genis * 0.5, 27), "%d / %d" % [ceili(Oyun.can), Oyun.en_cok_can()], 23, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	var x := p.x + 108.0
+	var binekte := is_instance_valid(Dovus.kahraman) and Dovus.kahraman.durum == Kahraman.Durum.BINEK      # orada ok harcanmaz
 	for ad: String in ["bopcu", "nektar", "ok"]:
-		if Oyun.adet(ad) > 0 and (ad != "ok" or "yay" in Oyun.silahlar):
+		if (Oyun.adet(ad) > 0 or binekte and ad == "ok") and (ad != "ok" or "yay" in Oyun.silahlar):
+			var kac := "∞" if binekte and ad == "ok" else str(Oyun.adet(ad))
 			var resim := Tema.ikon(ad)
 			if resim:
 				draw_texture_rect(resim, Rect2(x, p.y + 80, 42, 42), false)
-			_yaz(Vector2(x + (48.0 if resim else 0.0), p.y + 112), ("%d" if resim else Veri.al("esyalar")[ad].ad + " %d") % Oyun.adet(ad), 27, Tema.KREM)
+			_yaz(Vector2(x + (48.0 if resim else 0.0), p.y + 112), kac if resim else Veri.al("esyalar")[ad].ad + " " + kac, 27, Tema.KREM)
 			x += 104.0 if resim else 150.0
 
 
@@ -169,6 +177,16 @@ func _silahlar(p: Vector2) -> void:
 			draw_texture_rect(resim, Rect2(x - r, p.y - r, r * 2.0, r * 2.0), false, Color(1, 1, 1, 1.0 if secili else 0.7))
 		_tus(Vector2(x, p.y + (47 if secili else 39)), str(yuva), 18)
 		x -= 86.0
+	var k := Dovus.kahraman
+	if "ayak_bicagi" in Oyun.silahlar and is_instance_valid(k) and k.durum != Kahraman.Durum.BINEK:
+		var dolu := 1.0 - k._tekme_bekle / float(Veri.al("vuruslar").tekme.bekleme)
+		_altigen(Vector2(x, p.y), 34.0, Color(Tema.MOR, 0.65), Color(Tema.BAL, 0.9 if dolu >= 1.0 else 0.25), 2.5)
+		var resim := Tema.ikon("ayak_bicagi")
+		if resim:
+			draw_texture_rect(resim, Rect2(x - 26, p.y - 26, 52, 52), false, Color(1, 1, 1, 0.95 if dolu >= 1.0 else 0.35))
+		if dolu < 1.0:
+			_halka(Vector2(x, p.y), 27.0, dolu, Tema.BAL, 6.0)
+		_tus(Vector2(x, p.y + 39), Ayarlar.tus_adi("tekme"), 18)
 
 
 func _para(p: Vector2) -> void:
@@ -259,6 +277,21 @@ func _nisani(p: Vector2) -> void:
 		draw_line(p + y * r, p + y * (r + 13.0), Tema.BAL if nisan_dolu >= 1.0 else Tema.KREM, 4.0, true)
 
 
+## Okun gideceği arının çevresinde dönen halka; arı dalmaya hazırlanınca kızarır.
+func _hedefi() -> void:
+	var k := get_viewport().get_camera_3d()
+	var yer := hedef.get_global_transform_interpolated().origin
+	if k == null or k.is_position_behind(yer):
+		return
+	var p := k.unproject_position(yer)
+	var r := clampf(p.distance_to(k.unproject_position(yer + k.global_basis.y * hedef.yaricap * 1.7)), 26.0, 110.0)
+	var renk := Tema.KIRMIZI if hedef.durum in [Dusman.Durum.HAZIRLANIR, Dusman.Durum.SALDIRIR] else Tema.BAL
+	for i in 4:
+		var a := _zaman * 1.5 + i * PI * 0.5
+		draw_arc(p, r, a, a + 0.95, 12, Color(Tema.MOR, 0.75), 11.0, true)
+		draw_arc(p, r, a + 0.03, a + 0.92, 12, renk, 6.0, true)
+
+
 func _pusula(p: Vector2) -> void:
 	draw_set_transform(p, pusula_yonu)
 	draw_colored_polygon(PackedVector2Array([Vector2(0, -34), Vector2(20, 18), Vector2(0, 7), Vector2(-20, 18)]), Tema.BAL)
@@ -276,6 +309,15 @@ func _binegi(p: Vector2) -> void:
 		_altigen(r.get_center(), 27.0, Color(Tema.MOR, 0.78 if dolu else 0.4), Tema.YESIL if dolu else Color(Tema.KREM, 0.25), 3.0)
 		if resim:
 			draw_texture_rect(resim, r.grow(-6.0), false, Color.WHITE if dolu else Color(0.2, 0.15, 0.25, 0.7))
+
+
+## Otomatik pilotun tuşu ve durumu.
+func _pilotu(p: Vector2) -> void:
+	var metin := "Otomatik pilot açık" if pilot == 1 else "Otomatik pilot"
+	var en := _yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+	draw_style_box(Tema.kutu(Color(Tema.YESIL.darkened(0.62) if pilot == 1 else Tema.MOR, 0.82), 23, Color(Tema.YESIL if pilot == 1 else Tema.BAL, 0.75), 2), Rect2(p.x, p.y - 23, en + 78, 46))
+	_tus(p + Vector2(30, 0), Ayarlar.tus_adi("etkiles"), 24)
+	_yaz(p + Vector2(56, 9), metin, 25, Tema.KREM)
 
 
 func _kibrit(p: Vector2) -> void:

@@ -10,7 +10,7 @@
 		{"hareket": "mizrak_2", "sure": 0.70, "an": 0.22, "bit": 0.42, "iptal": 0.54, "hasar": 17, "menzil": 3.3, "aci": 360, "guc": 7.0, "atilim": 2.0, "agir": true}
 	],
 	"dalis":  {"hareket": "dalis", "sure": 0.50, "an": 0.0, "bit": 0.12, "iptal": 0.34, "hasar": 18, "menzil": 2.6, "aci": 360, "guc": 6.5, "atilim": 0.0, "agir": true},
-	"tekme":  {"hareket": "tekme", "sure": 0.52, "an": 0.17, "bit": 0.28, "iptal": 0.40, "hasar": 5, "menzil": 2.2, "aci": 120, "guc": 5.0, "atilim": 6.0, "bekleme": 2.5},
+	"tekme":  {"hareket": "tekme", "sure": 0.52, "an": 0.17, "bit": 0.28, "iptal": 0.40, "hasar": 30, "menzil": 2.3, "aci": 130, "guc": 8.0, "atilim": 7.0, "bekleme": 2.0, "agir": true},
 	"yay":    {"hareket": "yay", "sure": 0.60, "an": 0.42, "hasar": 11, "hiz": 34.0},
 	"bopcu":  {"hareket": "firlat", "sure": 0.52, "an": 0.22, "hasar": 80, "yaricap": 3.0, "guc": 9.0}
 }

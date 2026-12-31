@@ -41,10 +41,10 @@ Oyun bir M3 Pro'da 1080p'de, en ağır mekânda bile saniyede ortalama 80 kareni
 |---|---|---|---|
 | W A S D, fare | Yürüme, kamera | Q | Özel güç (basılı tut: seç) |
 | Sol tık | Vuruş | G | Bopçu at |
-| Sağ tık | Nişan | F | Ayak bıçağıyla tekme |
+| Sağ tık | Nişan | F | Ayak bıçağıyla tekme: çok sert vurur, kalkanı açar |
 | Boşluk | Zıplama; havada basılı tut: süzül | T | Meşale |
-| Shift | Sıyrılma | R | Pet çağır, değiştir |
-| E | Topla, aç, konuş, bin | H | Nektar iç |
+| Shift | Sıyrılma; uçarken takla | R | Pet çağır, değiştir |
+| E | Topla, aç, konuş, bin; uçarken otomatik pilot | H | Nektar iç |
 | 1-4 | Silah seç | P | Pusula: gideceğin yeri yaz |
 | Tab | Çanta ve lisans | Esc | Duraklat |
 
@@ -54,6 +54,8 @@ Bütün tuşlar Ayarlar'dan değiştirilebilir. Oyun, eski fotoğraf makinelerin
 
 - **Kolay mod** (Ayarlar): yarı hasar alır, daha çok verirsiniz. İstediğiniz an açıp kapatın.
 - Aynı boss'a her yenilişinizde boss biraz zayıflar.
+- Uçarken **E**'ye basın: otomatik pilot yolu uçar, paraları toplar, engellerden kaçar. Size arılara ok atmak kalır.
+- Ayak bıçağınız varsa tekmeyi (**F**) sık kullanın; iki saniyede bir, kılıçtan çok daha sert vurur.
 - Bir yere sıkışırsanız duraklatıp **Takıldım**'ı seçin.
 - Dövüşte parlayan dev düğmeye vurun, arıların üstüne yuvarlansın. Dev kibritin başına vurun, tutuşsun.
 

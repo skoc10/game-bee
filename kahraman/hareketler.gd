@@ -157,6 +157,9 @@ static func _static_init() -> void:
 		"sag": [[0.0, V(-0.06, -0.20, 0.30), V(-0.9, -0.3, -0.2), V(0.3, 0.8, 0.5)], [0.26, V(-0.04, 0.36, 0.10), V(-1.0, 0.1, 0.0), V(0.0, 1.0, 0.0)], [0.38, V(0.0, -0.28, 0.30), V(-1.0, 0.0, 0.0), V(0.1, -0.9, 0.4)], [0.75, V(-0.14, -0.28, 0.16), V(-0.7, -0.1, -1.0), V(-0.3, -0.4, 0.8)]],
 		"govde": [[0.0, V(0.1, 0, 0)], [0.26, V(-0.25, 0, 0)], [0.38, V(0.62, 0, 0)], [0.75, V(0, 0, 0)]], "kalca": [[0.0, V(0, -0.06, 0)], [0.26, V(0, 0.08, 0)], [0.38, V(0, -0.24, 0)], [0.75, V(0, -0.03, 0)]]}
 	liste["guc"]["sol"] = _ayna_kol(liste["guc"]["sag"])
+	# binekte bacaklar eyerde kalır, yalnızca kollar ve gövde dövüşür
+	for ad: String in ["yay", "yay_nisan", "vurus_1", "mizrak_1"]:
+		liste["binekte_" + ad] = (liste[ad] as Dictionary).merged({"kok": "kalca", "kalca": liste["otur"].kalca, "ayak_sag": liste["otur"].ayak_sag, "ayak_sol": liste["otur"].ayak_sol}, true)
 
 
 ## Bütün hareketin aynadaki eşi: sağ kolun yaptığını sol kol yapar.
