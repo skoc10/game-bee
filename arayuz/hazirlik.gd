@@ -1,17 +1,16 @@
 extends Node3D
 ## Oyunun açıldığı yer. Oyun bu bilgisayarda ilk kez açılıyorsa ekran kartının çizim programlarını, ilerlemeyi göstererek
 ## derletir: bütün malzemeler ve modeller perdenin arkasında birer kare görünür. Bu yapılmazsa ilk açılış bir dakika
-## siyah ekranda kalır, ilk dövüş de takılır. Sonraki açılışlarda doğrudan ana menüye geçer. Yeni malzeme ve modelleri
-## klasörlerinden kendi bulur.
+## siyah ekranda kalır, ilk dövüş de takılır. Sonraki açılışlarda yalnızca başlığı gösterip ana menüye geçer. Yeni
+## malzeme ve modelleri klasörlerinden kendi bulur.
 
 const MENU := "res://arayuz/acilis.tscn"
 const DOSYA := "user://hazir.txt"
 const GOZ := 20                      ## ilerlemeyi gösteren petek gözü sayısı
 const GRUP := 12                     ## aynı karede gösterilen dosya sayısı; birer birer gösterince bir buçuk kat uzun sürüyor
-const YARIM := "yarım kaldı"         ## hazırlık bitmeden kapatılan oyunun dosyasında yazan
 
 var _oran := 0.0
-var _gozler := Control.new()
+var _gozler: Control
 
 
 func _ready() -> void:
@@ -21,14 +20,13 @@ func _ready() -> void:
 			return
 	if get_window().mode == Window.MODE_MAXIMIZED:      # komut satırından pencereli açılana dokunulmaz
 		Ayarlar.ekrani_ayarla()
-	var eski := FileAccess.get_file_as_string(DOSYA) if FileAccess.file_exists(DOSYA) else ""
-	if DisplayServer.get_name() != "headless" and eski != _kimlik():
-		_perdeyi_kur()
-		_yaz(YARIM)
-		var basi := Time.get_ticks_msec()
-		await _hazirla(eski != YARIM)
-		print("Hazırlık %.1f saniye sürdü." % ((Time.get_ticks_msec() - basi) / 1000.0))
-		_yaz(_kimlik())
+	if DisplayServer.get_name() != "headless":
+		var hazir := FileAccess.file_exists(DOSYA) and FileAccess.get_file_as_string(DOSYA) == _kimlik()
+		_perdeyi_kur(hazir)
+		for i in 3:                     # yazılar ekrana gelsin; menü yüklenirken son görüntü olarak kalırlar
+			await get_tree().process_frame
+		if not hazir:
+			await _hazirla()
 	_gec(MENU)
 
 
@@ -36,26 +34,18 @@ func _gec(yol: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(yol)
 
 
-func _yaz(metin: String) -> void:
-	var d := FileAccess.open(DOSYA, FileAccess.WRITE)
-	if d:
-		d.store_string(metin)
-
-
-## Derlenenler oyunun, motorun ve işletim sisteminin sürümüyle ekran kartına bağlıdır; biri değişince hazırlık yeniden
-## yapılır. Godot'yla açılan oyunla paket de derlediklerini ayrı yerde saklar.
+## Derlenenler oyunun, motorun ve işletim sisteminin sürümüyle ekran kartına bağlıdır; Mac'te uygulama başka klasöre
+## taşınınca da bir bölümü yeniden derlenebiliyor. Bunlardan biri değişince hazırlık yeniden yapılır.
 func _kimlik() -> String:
 	return " | ".join([ProjectSettings.get_setting("application/config/version", "1"), Engine.get_version_info().string,
-		"paket" if OS.has_feature("template") else "godot", OS.get_version(), RenderingServer.get_video_adapter_name()])
+		OS.get_version(), RenderingServer.get_video_adapter_name(), OS.get_executable_path()])
 
 
 # --- hazırlık --------------------------------------------------------------
 
-## atla: ilk grup çabucak biterse her şey daha önce derlenmiştir, gerisine bakılmaz.
-func _hazirla(atla: bool) -> void:
+## Yarıda kapatılırsa dosya yazılmaz: sonraki açılış baştan başlar, derlenmiş olanları hızla geçer.
+func _hazirla() -> void:
 	Ses.ozel_muzik("menu")
-	for i in 3:                         # yazılar ekrana gelsin; ilk iş birkaç saniye sürer
-		await get_tree().process_frame
 	_isiklari_kur()
 	var isler := _isler()
 	var basi := Time.get_ticks_msec()
@@ -67,8 +57,10 @@ func _hazirla(atla: bool) -> void:
 				n.queue_free()
 		_oran = minf(1.0, float(i + GRUP) / isler.size())
 		_gozler.queue_redraw()
-		if atla and i == 0 and Time.get_ticks_msec() - basi < 2500:
-			return
+	print("Hazırlık %.1f saniye sürdü." % ((Time.get_ticks_msec() - basi) / 1000.0))
+	var d := FileAccess.open(DOSYA, FileAccess.WRITE)
+	if d:
+		d.store_string(_kimlik())
 
 
 ## Çizdirilecek dosyalar. Malzemelerle modeller iç içe sıralanır, çubuk düzgün ilerlesin.
@@ -136,7 +128,7 @@ func _goster(yol: String) -> Node3D:
 
 # --- görünen ekran ---------------------------------------------------------
 
-func _perdeyi_kur() -> void:
+func _perdeyi_kur(hazir: bool) -> void:
 	var kat := CanvasLayer.new()
 	add_child(kat)
 	var gecis := Gradient.new()
@@ -160,11 +152,15 @@ func _perdeyi_kur() -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
 	_yazi(v, "ARI OYUNU", 118, Tema.BAL)
-	_yazi(v, "İlk açılışa özel hazırlık", 44, Tema.KREM)
-	_yazi(v, "Görüntüler bu bilgisayara göre hazırlanıyor. Birkaç dakika sürebilir, sonraki açılışlarda beklemezsin.", 28, Tema.SOLUK)
-	_gozler.custom_minimum_size = Vector2(860, 110)
-	_gozler.draw.connect(_gozleri_ciz)
-	v.add_child(_gozler)
+	if hazir:
+		_yazi(v, "Yükleniyor…", 44, Tema.KREM)
+	else:
+		_yazi(v, "İlk açılışa özel hazırlık", 44, Tema.KREM)
+		_yazi(v, "Görüntüler bu bilgisayara göre hazırlanıyor. Birkaç dakika sürebilir, sonraki açılışlarda beklemezsin.", 28, Tema.SOLUK)
+		_gozler = Control.new()
+		_gozler.custom_minimum_size = Vector2(860, 110)
+		_gozler.draw.connect(_gozleri_ciz)
+		v.add_child(_gozler)
 	var resim := TextureRect.new()
 	resim.texture = load("res://arayuz/ikon/uygulama.png")
 	resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -40,7 +40,6 @@ func test_ilk_acilis_hazirligi_hicbir_dosyayi_atlamaz() -> void:
 		for dosya in DirAccess.get_files_at(k[0]):
 			if dosya.get_extension() == k[1]:
 				assert_eq(isler.count("%s/%s" % [k[0], dosya]), 1, "%s bir kez hazırlanmalı" % dosya)
-	hazirlik._gozler.free()
 	hazirlik.free()
 
 

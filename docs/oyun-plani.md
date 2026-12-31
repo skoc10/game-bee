@@ -353,7 +353,7 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 | Oyun fazla büyür | Kesilen bir şey olmadı; öneri diye işaretlenen boss, kılıç ve mekânlar da yapıldı |
 | Karakol'un odalarında kamera duvara girer | Odalar içeriden 18 metre. Kahramanla kamera arasındaki bal duvar saydamlaşır |
 | Animasyon ve yapay zekâ kareyi düşürür | Uzak arıların tüyü azaltılır. Son ölçüm 2. kısımda |
-| İlk açılış uzun sürer (planda yoktu, paketi denerken çıktı) | Ekran kartının çizim programları ilk açılışta derlenir. Bir hazırlık ekranı ilerlemeyi gösterir: M3 Pro'da bir dakika. Sonraki açılışlar 4 saniyenin altında |
+| İlk açılış uzun sürer (planda yoktu, paketi denerken çıktı) | Ekran kartının çizim programları ilk açılışta derlenir. Bir hazırlık ekranı ilerlemeyi gösterir: M3 Pro'da bir buçuk dakika. Sonraki açılışlar 4 saniyenin altında |
 | Başka bir oyuna fazla benzer | It Takes Two yalnızca kalite örneğidir. Kafası kamera olan karakter de yapılmadı: o tip Skibidi Toilet'ten bilinir ve [hak sahibi şirket haklarını mahkemede savunuyor](https://www.cartoonbrew.com/law/skibidi-toilet-ip-battle-invisible-narratives-dafuqboom-263954.html) |
 
 ## 14. Sayılar ve denemeler
