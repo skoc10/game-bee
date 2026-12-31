@@ -30,7 +30,7 @@ Oyunun ne olduğu [oyun planında](oyun-plani.md), nasıl çalıştırıldığı
 - **Zorluk kendini ayarlar.** `Oyun.yenilgi` hangi boss'a kaç kez yenildiğinizi tutar; `veri/denge.json` içindeki `yenildikce` boss'un canını ve hasarını buna göre düşürür.
 - **Ara sahne `await` ile yazılır.** `Sinema.basla()`, `Sinema.kamera(...)`, `await Sinema.konus(...)`, `await Sinema.bitir()`. E basılı tutulunca beklemeler anında biter; bu yüzden sahnenin sonucu hiçbir zaman beklemenin içine konmaz.
 
-- **Oyun `arayuz/hazirlik.tscn` ile açılır.** İlk açılışta bütün malzemeleri ve modelleri perdenin arkasında birer kez çizdirir, çünkü ekran kartının çizim programları ilk çizimde derlenir. Bitince `user://hazir.txt` yazar; sonraki açılışlarda doğrudan ana menüye geçer. Oyunun, Godot'nun ya da işletim sisteminin sürümü değişince ve uygulama başka klasöre taşınınca yeniden yapılır; Mac'te o zaman da bir bölümü yeniden derlenebiliyor. Her şey hazırken bütün hazırlık iki saniyeden kısa sürer.
+- **Oyun `arayuz/hazirlik.tscn` ile açılır.** İlk açılışta bütün malzemeleri ve modelleri perdenin arkasında birer kez çizdirir, çünkü ekran kartının çizim programları ilk çizimde derlenir. Bitince `user://hazir.txt` yazar; sonraki açılışlarda doğrudan ana menüye geçer. Yeni bir paket açılınca, Godot'nun ya da işletim sisteminin sürümü değişince ve uygulama başka klasöre taşınınca yeniden yapılır; Mac'te o zaman da bir bölümü yeniden derlenebiliyor. Her şey hazırken bütün hazırlık iki saniyeden kısa sürer.
 
 ## Yeni bir şey eklemek
 

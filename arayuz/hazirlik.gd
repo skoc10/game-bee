@@ -35,10 +35,12 @@ func _gec(yol: String) -> void:
 
 
 ## Derlenenler oyunun, motorun ve işletim sisteminin sürümüyle ekran kartına bağlıdır; Mac'te uygulama başka klasöre
-## taşınınca da bir bölümü yeniden derlenebiliyor. Bunlardan biri değişince hazırlık yeniden yapılır.
+## taşınınca da bir bölümü yeniden derlenebiliyor. Bunlardan biri değişince hazırlık yeniden yapılır. Uygulamanın tarihi,
+## sürüm numarası artırılmadan çıkarılan yeni paketi de ayırır.
 func _kimlik() -> String:
+	var uygulama := OS.get_executable_path()
 	return " | ".join([ProjectSettings.get_setting("application/config/version", "1"), Engine.get_version_info().string,
-		OS.get_version(), RenderingServer.get_video_adapter_name(), OS.get_executable_path()])
+		OS.get_version(), RenderingServer.get_video_adapter_name(), uygulama, str(FileAccess.get_modified_time(uygulama))])
 
 
 # --- hazırlık --------------------------------------------------------------

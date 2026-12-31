@@ -363,18 +363,19 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 
 ## 14. Sayılar ve denemeler
 
-Sayılar, oyunu kendi kendine oynayan bir botla ayarlandı. **Usta** bot saldırıların çoğundan kaçar. **Acemi** bot ilk kez oynayan birini taklit eder: çoğu saldırıya yakalanır, duraksar, kalkana vurur. Tabloda normal kipte dokuz usta ve yedi acemi oyununun ortalaması var; on altısı da baştan sona bitti.
+Sayılar, oyunu kendi kendine oynayan bir botla ayarlandı. **Usta** bot saldırıların çoğundan kaçar. **Acemi** bot ilk kez oynayan birini taklit eder: çoğu saldırıya yakalanır, duraksar, kalkana vurur. Tabloda normal kipte altı usta ve dört acemi oyununun ortalaması var; hepsi baştan sona bitti.
 
 | Bölüm | Seviye | Boss: can / hasar | Ustanın süresi | Aceminin süresi | Aceminin yenilgisi | Sonda kalan para |
 |---|---|---|---|---|---|---|
-| 1 | 1 → 4 | Para Arısı: 2500 / 17 | 3 dk | 6 dk | 3 | 100-140 |
-| 2 | 4 → 8 | Kömür Arısı: 1600 / 25 | 5 dk | 8 dk | 1 | 45 |
-| 3 | 8 → 11 | Para Arısı: 2400 / 32 | 4 dk | 6 dk | 2 | 170-190 |
-| 4 | 11 → 15 | Demir Arı: 3900 / 33, Bal Arısı: 2800 / 34 | 9 dk | 21 dk | 9 | 690-760 |
-| 5 | 15 → 18 | Kum Arısı: 4200 / 42 | 8 dk | 14 dk | 4 | 210-290 |
-| 6 | 18 → 20 | Kraliçe Arı: 7000 / 45 | 9 dk | 16 dk | 6 | 860-880 |
+| 1 | 1 → 4 | Para Arısı: 2500 / 17 | 2 dk | 6 dk | 3-4 | 100-140 |
+| 2 | 4 → 8 | Kömür Arısı: 1250 / 20 | 5 dk | 7 dk | 1 | 30-50 |
+| 3 | 8 → 11 | Para Arısı: 2400 / 32 | 4 dk | 7 dk | 3 | 150-190 |
+| 4 | 11 → 15 | Demir Arı: 3900 / 33, Bal Arısı: 2800 / 34 | 9 dk | 20 dk | 7-8 | 630-740 |
+| 5 | 15 → 18 | Kum Arısı: 4200 / 42 | 7 dk | 12 dk | 3 | 280 |
+| 6 | 18 → 20 | Kraliçe Arı: 7000 / 45 | 9 dk | 14 dk | 5 | 850-860 |
 
-- **Bütün oyun:** Usta 38 dakikada bitirir ve en çok bir kez yenilir. Acemi 71 dakikada bitirir, 20-29 kez yenilir. Kolay kipte acemi 40 dakikada bitirir, en çok bir kez yenilir (dört oyun).
+- **Bütün oyun:** Usta 36 dakikada bitirir, bu altı oyunda hiç yenilmedi. Acemi 65 dakikada bitirir, 22-25 kez yenilir. Kolay kipte acemi 40 dakikada bitirir, en çok bir kez yenilir (dört oyun, Kömür Arısı ve tekme değişmeden önce).
+- Kömür Arısı zayıflayınca acemi onu sekiz oyunun altısında ilk denemede yendi. Öteki boss'lar daha sert: Karakol'daki Para Arısı'nı ve Demir Arı'yı ilk denemede hiç yenemedi (16 ve 6 deneme).
 - Bot metinleri okumaz, etrafa bakınmaz ve yolu bilir. Gerçek bir oyuncunun süresi bunlardan uzun olur.
 - Para Arısı ilk dövüşte canının yarısı gidince kaçar.
 - Aynı boss'a her yenilişte boss'un canı yüzde 10, hasarı yüzde 12 azalır; altı yenilgiden sonra daha fazla azalmaz.

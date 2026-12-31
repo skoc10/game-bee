@@ -31,7 +31,7 @@ godot --path .
 
 **Paketle.** Mac ve Windows paketleri depoda durmaz, [tek komutla](#paket-almak) üretilir. Sonra Mac'te `cikti/mac/Arı Oyunu.app`, Windows'ta `cikti/windows/Ari Oyunu.exe` çift tıklanarak açılır. Mac'te macOS 14 ya da üstü gerekir.
 
-İlk açılışta oyun, görüntüleri o bilgisayara göre hazırlar ve ilerlemeyi gösterir. M3 Pro'da paketle bir buçuk dakika sürüyor; Godot'yla ya da daha yavaş bir bilgisayarda birkaç dakikayı bulabilir. Sonraki açılışlar birkaç saniyedir. Mac'te uygulamayı başka klasöre taşırsanız hazırlık bir kez daha çalışır; bu yüzden önce yerine koyup sonra açın.
+İlk açılışta oyun, görüntüleri o bilgisayara göre hazırlar ve ilerlemeyi gösterir. M3 Pro'da paketle bir buçuk dakika sürüyor; Godot'yla ya da daha yavaş bir bilgisayarda birkaç dakikayı bulabilir. Sonraki açılışlar birkaç saniyedir. Mac'te uygulamayı başka klasöre taşırsanız ya da yeniden paketlerseniz hazırlık bir kez daha çalışır; bu yüzden önce yerine koyup sonra açın.
 
 Oyun bir M3 Pro'da 1080p'de, en ağır mekânda bile saniyede ortalama 80 karenin üstünde çalışıyor. Daha yavaş bir bilgisayarda Ayarlar'dan görüntü kalitesini düşürün.
 
