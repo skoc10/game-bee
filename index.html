@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arı Oyunu</title>
+<meta name="description" content="Minik bir insan, dev bir kovan. Tarayıcıda oynanan üç boyutlu macera oyunu.">
+<meta name="theme-color" content="#1c0e29">
+<link rel="icon" href="simge.webp" type="image/webp">
+<link rel="preload" href="arka.webp" as="image">
+<style>
+@font-face { font-family: Baloo; src: url(Baloo2.ttf); font-weight: 400 800; font-display: swap; }
+:root {
+	--bal: #ffb734; --krem: #fff4dc; --mor: #1c0e29; --soluk: #bfa9c9;
+	--b: min(100vw / 1920, 100vh / 1080);            /* oyunun arayüzüyle aynı ölçek: 1920x1080'de 1 piksel */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--mor); color: var(--krem); font-family: Baloo, ui-rounded, system-ui, sans-serif; }
+#tuval { display: block; outline: none; touch-action: none; }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+
+#perde { position: fixed; inset: 0; z-index: 2; transition: opacity .9s ease; }
+#perde.acik { opacity: 0; pointer-events: none; }
+#arka { position: absolute; inset: 0; background: url(arka.webp) center / cover, linear-gradient(#1a0c27, #3a1f55 62%, #1f5a52); }
+#orta { position: absolute; left: calc(130 * var(--b)); top: 0; bottom: calc(60 * var(--b)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+h1, #alt { position: relative; margin: 0; z-index: 0; }
+h1 { font-size: max(44px, calc(118 * var(--b))); line-height: 1.25; font-weight: 700; color: var(--bal); }
+#alt { font-size: max(16px, calc(32 * var(--b))); font-weight: 600; }
+h1::before, #alt::before { content: attr(data-yazi); position: absolute; inset: 0; z-index: -1; color: transparent; -webkit-text-stroke: max(6px, calc(16 * var(--b))) rgb(28 14 41 / .9); stroke-linejoin: round; }
+#alt::before { -webkit-text-stroke-width: max(4px, calc(8 * var(--b))); }
+
+#kutu { margin-top: max(14px, calc(34 * var(--b))); padding: max(14px, calc(24 * var(--b))) max(18px, calc(30 * var(--b))); min-width: max(300px, calc(640 * var(--b))); background: rgb(28 14 41 / .88); border: 2px solid rgb(255 183 52 / .4); border-radius: max(14px, calc(24 * var(--b))); }
+#petekler { --g: max(24.5px, calc(54 * var(--b))); display: grid; grid-template-columns: repeat(21, calc(var(--g) / 2)); padding-bottom: calc(var(--g) * .29); }
+.goz { grid-column: span 2; width: var(--g); height: calc(var(--g) * 1.15); margin-bottom: calc(var(--g) * -.27); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgb(255 183 52 / .5); padding: max(2px, calc(3.4 * var(--b))); transform: scale(.94); }
+.goz:nth-child(11) { grid-column: 2 / span 2; }
+.goz span { display: block; height: 100%; overflow: hidden; clip-path: inherit; background: #2a1739; }
+.goz i { display: block; height: 100%; background: linear-gradient(#ffd36b, #ffb734 45%, #e8860f); transform: translateY(101%); transition: transform .35s ease-out; }
+#perde.hazirlik .goz { animation: nabiz 1.5s ease-in-out infinite; animation-delay: calc(var(--s) * 70ms); }
+@keyframes nabiz { 50% { transform: scale(.82); } }
+#yazi { display: flex; justify-content: space-between; gap: 2em; margin: max(8px, calc(14 * var(--b))) 0 0; font-size: max(15px, calc(26 * var(--b))); font-weight: 600; font-variant-numeric: tabular-nums; }
+#sayac { color: var(--soluk); }
+#not { margin: max(8px, calc(14 * var(--b))) 0 0; max-width: max(300px, calc(640 * var(--b))); font-size: max(13px, calc(21 * var(--b))); line-height: 1.45; color: var(--soluk); }
+#not:empty { display: none; }
+.dugme { padding: .28em 1.5em .22em; font-size: max(20px, calc(44 * var(--b))); font-weight: 700; color: var(--mor); background: var(--bal); border: 0; border-radius: max(12px, calc(18 * var(--b))); box-shadow: 0 max(3px, calc(7 * var(--b))) 0 #b86d10; transition: transform .12s, box-shadow .12s, background .12s; }
+.dugme:hover { background: #ffc857; }
+.dugme:focus-visible { outline: 3px solid var(--krem); outline-offset: 4px; }
+.dugme:active { transform: translateY(max(2px, calc(5 * var(--b)))); box-shadow: 0 max(1px, calc(2 * var(--b))) 0 #b86d10; }
+#oyna { margin-top: max(18px, calc(40 * var(--b))); animation: gel .5s ease-out; }
+@keyframes gel { from { opacity: 0; transform: translateY(14px); } }
+#tuslar { position: absolute; left: 0; right: 0; bottom: max(14px, calc(38 * var(--b))); display: flex; flex-wrap: wrap; justify-content: center; gap: .5em 1.5em; padding: 0 1em; font-size: max(13px, calc(25 * var(--b))); font-weight: 600; text-shadow: 0 0 .3em rgb(28 14 41 / .9), 0 1px 2px rgb(28 14 41 / .9); }
+kbd { display: inline-block; margin-right: .35em; padding: 0 .5em; font: inherit; line-height: 1.45; color: var(--mor); background: var(--krem); border-radius: .3em; text-shadow: none; }
+
+#kaynak { position: absolute; right: max(12px, calc(28 * var(--b))); top: max(10px, calc(22 * var(--b))); font-size: max(12px, calc(19 * var(--b))); color: var(--krem); text-shadow: 0 0 .3em rgb(28 14 41 / .9), 0 1px 2px rgb(28 14 41 / .9); text-underline-offset: .2em; }
+
+#gecis { position: fixed; right: max(16px, calc(52 * var(--b))); bottom: max(14px, calc(44 * var(--b))); z-index: 3; display: flex; align-items: center; gap: .7em; font-size: max(15px, calc(28 * var(--b))); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s; }
+#gecis.acik { opacity: 1; transition: opacity .4s .5s; }
+#gecis i { width: 1.5em; height: 1.72em; background: var(--bal); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); animation: don 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+#tikla { position: fixed; left: 50%; top: 62%; z-index: 3; padding: .3em 1.1em; transform: translate(-50%, -50%); font-size: max(17px, calc(32 * var(--b))); font-weight: 600; background: rgb(28 14 41 / .88); border: 2px solid rgb(255 183 52 / .55); border-radius: 999px; pointer-events: none; animation: gel2 .3s ease-out; }
+@keyframes gel2 { from { opacity: 0; } }
+#sorun { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgb(12 5 18 / .72); }
+#sorun > div { max-width: 560px; padding: 28px 32px 30px; background: #24132f; border: 2px solid rgb(255 183 52 / .55); border-radius: 24px; }
+#sorun h2 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; color: var(--bal); }
+#sorun p { margin: 0 0 22px; font-size: 18px; line-height: 1.5; }
+#sorun .dugme { font-size: 24px; }
+@media (prefers-reduced-motion: reduce) { .goz, #oyna, #tikla { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="tuval" tabindex="0"></canvas>
+
+<div id="perde">
+	<div id="arka"></div>
+	<div id="orta">
+		<h1 data-yazi="ARI OYUNU">ARI OYUNU</h1>
+		<p id="alt" data-yazi="Minik bir insan, dev bir kovan.">Minik bir insan, dev bir kovan.</p>
+		<div id="kutu">
+			<div id="petekler" role="progressbar" aria-label="Yükleme" aria-valuemin="0" aria-valuemax="100"></div>
+			<p id="yazi"><span id="ne">Başlıyor</span><span id="sayac"></span></p>
+			<p id="not"></p>
+		</div>
+		<button id="oyna" class="dugme" hidden>Oyna</button>
+	</div>
+	<div id="tuslar">
+		<span><kbd>W A S D</kbd>Yürü</span><span><kbd>Fare</kbd>Bak</span><span><kbd>Sol tık</kbd>Vur</span><span><kbd>F</kbd>Tekme</span>
+		<span><kbd>Boşluk</kbd>Zıpla</span><span><kbd>Shift</kbd>Sıyrıl</span><span><kbd>E</kbd>Al, konuş</span><span><kbd>Esc</kbd>Duraklat</span>
+	</div>
+	<a id="kaynak" href="lisanslar.txt" target="_blank">Kaynaklar ve lisanslar</a>
+</div>
+
+<div id="gecis" aria-hidden="true"><i></i>Yükleniyor</div>
+<div id="tikla" hidden>Oynamak için tıkla</div>
+<div id="sorun" role="alertdialog" aria-labelledby="sorunBasi" hidden><div><h2 id="sorunBasi"></h2><p id="sorunYazi"></p><button id="sorunTamam" class="dugme"></button></div></div>
+<noscript><style>#kutu, #tuslar { display: none; }</style><p style="position:fixed;left:24px;bottom:24px;z-index:5">Oyunun çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+
+<script>
+const BILDIRIM = {"blok":16777216,"oyun":{"boy":243845924,"parcalar":[["94c186c2b606.bin",15930288],["a06319564743.bin",13607866],["d8c17cbbf2a6.bin",11086720],["aebd024c5642.bin",10512513],["2cc9577cd991.bin",8753906],["6be09c2e90cf.bin",11432360],["af6d4870e12b.bin",10749444],["e8854cf68acf.bin",13085764],["f31b9b6103dd.bin",16603079],["ebfdb26e565d.bin",16681189],["2d94b4c37fe7.bin",16576411],["38c5d37418dd.bin",16632140],["764d2459b632.bin",16635403],["7a093f1682ab.bin",16651391],["fbfc092bc719.bin",8734382]]},"motor":{"cok":{"yol":"motor/cok-67bb17f2dcc4/motor","parcalar":[["94cfbc8b8cb5.bin",4437955],["79d73800411e.bin",3703813],["956377835719.bin",1941298]]},"tek":{"yol":"motor/tek-bf7ab32d4250/motor","parcalar":[["1cbc4cca745e.bin",4401918],["54b763c37dcd.bin",3545005],["567ffdfeb62c.bin",2097847]]}}};
+// Motorun WebGL çağrılarına üç küçük düzeltme. Sayfa, motoru başlatmadan önce çalıştırır.
+//
+// 1. Motor 3B görüntüyü kanal başına 10 bitlik bir dokuya çizer: 1'den çok parlak yerler (ateş, kıvılcım, güneş) sığmaz,
+//    ışıma da çizgi çizgi görünür. Yerine yarım duyarlıklı kayan noktalı doku verilir; tarayıcı buna çizemiyorsa
+//    arac/web/yama.py'nin eklediği GENIS bölümleri kapatılır.
+// 2. Işımanın küçültülmüş basamakları birbirinin üstüne yazılıyor, yalnızca en kabası kalıyordu; masaüstündeki gibi toplanır.
+// 3. Motor her karede ekran kartına, cevabını bildiği üç şey soruyor; her soru, biriken bütün çizimlerin bitmesini bekletip
+//    kare hızını yarıya indiriyordu. Bunlar sorulmadan yanıtlanır.
+(() => {
+	const gl = WebGL2RenderingContext.prototype;
+	const DAR = gl.RGB10_A2, GENIS = gl.RGBA16F;
+	const doku = gl.texImage2D, katli = gl.renderbufferStorageMultisample, duz = gl.renderbufferStorage;
+	const kaynak = gl.shaderSource, bagla = gl.attachShader, kullan = gl.useProgram;
+	let genis = null;
+	const genisMi = (g) => genis ??= !/[?&]dar\b/.test(location.search) && !!(g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"));
+
+	gl.texImage2D = function (...a) {
+		if (a[2] === DAR && a.length >= 9 && genisMi(this)) {
+			a[2] = GENIS;
+			a[7] = gl.HALF_FLOAT;
+		}
+		return doku.apply(this, a);
+	};
+	gl.renderbufferStorageMultisample = function (hedef, ornek, bicim, en, boy) {
+		katli.call(this, hedef, ornek, bicim === DAR && genisMi(this) ? GENIS : bicim, en, boy);
+	};
+	gl.renderbufferStorage = function (hedef, bicim, en, boy) {
+		duz.call(this, hedef, bicim === DAR && genisMi(this) ? GENIS : bicim, en, boy);
+	};
+
+	let buyuten = null, parcasi = null, topluyor = false;
+	gl.shaderSource = function (golgelendirici, metin) {
+		if (metin.includes("#define MODE_UPSAMPLE")) parcasi = golgelendirici;
+		kaynak.call(this, golgelendirici, genisMi(this) ? metin : metin.replace("#define GENIS\n", ""));
+	};
+	gl.attachShader = function (program, golgelendirici) {
+		if (golgelendirici === parcasi) buyuten = program;
+		bagla.call(this, program, golgelendirici);
+	};
+	gl.useProgram = function (program) {
+		const topla = program === buyuten && program !== null;
+		if (topla !== topluyor) {
+			topluyor = topla;
+			if (topla) {
+				this.enable(gl.BLEND);
+				this.blendFunc(gl.ONE, gl.ONE);
+			} else {
+				this.disable(gl.BLEND);
+			}
+		}
+		kullan.call(this, program);
+	};
+
+	const sor = gl.getParameter, hedefle = gl.bindFramebuffer, denetle = gl.checkFramebufferStatus, ac = gl.enable, kapa = gl.disable;
+	const tamam = new WeakSet();
+	let cizilen = null, okunan = null, makas = false;
+	gl.bindFramebuffer = function (hedef, yer) {
+		if (hedef !== gl.READ_FRAMEBUFFER) cizilen = yer;
+		if (hedef !== gl.DRAW_FRAMEBUFFER) okunan = yer;
+		hedefle.call(this, hedef, yer);
+	};
+	gl.enable = function (ne) {
+		if (ne === gl.SCISSOR_TEST) makas = true;
+		ac.call(this, ne);
+	};
+	gl.disable = function (ne) {
+		if (ne === gl.SCISSOR_TEST) makas = false;
+		kapa.call(this, ne);
+	};
+	gl.getParameter = function (ne) {
+		return ne === gl.DRAW_FRAMEBUFFER_BINDING ? cizilen : ne === gl.READ_FRAMEBUFFER_BINDING ? okunan : ne === gl.SCISSOR_TEST ? makas : sor.call(this, ne);
+	};
+	gl.checkFramebufferStatus = function (hedef) {
+		const yer = hedef === gl.READ_FRAMEBUFFER ? okunan : cizilen;
+		if (yer && tamam.has(yer)) return gl.FRAMEBUFFER_COMPLETE;
+		const durum = denetle.call(this, hedef);
+		if (yer && durum === gl.FRAMEBUFFER_COMPLETE) tamam.add(yer);
+		return durum;
+	};
+})();
+
+// Ekran kartında zaten öyle duran durumu yeniden göndermez. Sayfa, tampon.js ile programlar.js arasında çalıştırır.
+//
+// Tarayıcıda her WebGL çağrısı denetlenip başka bir sürece taşınır. Motor ise her parça için köşe düzenini, tamponları ve
+// ortak dokuları baştan bağlar, çizimden sonra da çözer: bir karede on binden çok çağrı, çoğu hiçbir şey değiştirmeden.
+// Burada bağlamalar yalnızca not edilir; çizim anında ekran kartındakinden farklı olanlar gönderilir.
+//
+// Aynı ağı paylaşan çoklu çizimler (kürk, çakıl, çimen) tek köşe düzenini sırayla kullanır ve her çizimde yeniden kurdururdu;
+// bu, çizimin kendisinden pahalıdır. Her kopya dizisine kendi düzeni verilir, bir kez kurulur.
+(() => {
+	const gl = WebGL2RenderingContext.prototype;
+	const KOSE = gl.ARRAY_BUFFER, SIRA = gl.ELEMENT_ARRAY_BUFFER, BLOK = gl.UNIFORM_BUFFER;
+	const asil = {};
+	for (const ad of ["bindBuffer", "bindBufferBase", "bindVertexArray", "enableVertexAttribArray", "disableVertexAttribArray", "vertexAttribPointer",
+		"vertexAttribIPointer", "vertexAttribDivisor", "vertexAttrib4f", "vertexAttribI4ui", "activeTexture", "bindTexture"]) asil[ad] = gl[ad];
+
+	const KOPYA = 12;                  // motorun, kopyaların yerlerini verdiği sıra
+
+	// Köşe düzeni. Motorun istediği hâli Duzen'de, ekran kartındaki hâli Kurulu'dadır.
+	const siralar = () => Array.from({ length: 16 }, () => ({ tampon: undefined, boy: 0, tur: 0, norm: false, adim: 0, yer: 0, tam: false, bolen: 0 }));
+	class Kurulu {
+		constructor(dizi) {
+			this.dizi = dizi;
+			this.sira = null;
+			this.acik = 0;
+			this.siralar = siralar();
+		}
+	}
+	class Duzen {
+		constructor(dizi) {
+			this.ana = this.son = new Kurulu(dizi);
+			this.kopyalar = new Map();
+			this.sira = null;
+			this.acik = 0;
+			this.degisti = true;
+			this.siralar = siralar();
+		}
+	}
+	const bos = new Duzen(null);
+	let duzen = bos, bagli = bos.ana;
+	let kose = null, gercekKose = null, blok = null, gercekBlok = null;
+	const bloklar = [];
+
+	function bagla(g, k) {
+		if (bagli !== k) asil.bindVertexArray.call(g, (bagli = k).dizi);
+	}
+	function sirala(g, k, t) {
+		if (k.sira !== t) asil.bindBuffer.call(g, SIRA, k.sira = t);
+	}
+	function koseyi(g, t) {
+		if (gercekKose !== t) asil.bindBuffer.call(g, KOSE, gercekKose = t);
+	}
+	function blogu(g, t) {
+		if (gercekBlok !== t) asil.bindBuffer.call(g, BLOK, gercekBlok = t);
+	}
+	function tamponu(g, hedef) {
+		if (hedef === KOSE) koseyi(g, kose);
+		else if (hedef === BLOK) blogu(g, blok);
+		else if (hedef === SIRA) {
+			bagla(g, duzen.ana);
+			sirala(g, duzen.ana, duzen.sira);
+		}
+	}
+
+	function kopyasi(g, d, t) {
+		let k = d.kopyalar.get(t);
+		if (k === undefined) {
+			d.kopyalar.set(t, k = new Kurulu(g.createVertexArray()));
+			(t.duzenler ??= []).push(d);
+		}
+		return k;
+	}
+
+	function esitle(g) {
+		const d = duzen, t = d.acik & 1 << KOPYA ? d.siralar[KOPYA].tampon : null, k = t ? kopyasi(g, d, t) : d.ana;
+		bagla(g, k);
+		sirala(g, k, d.sira);
+		if (!d.degisti && d.son === k) return;
+		d.degisti = false;
+		d.son = k;
+		let kalan = d.acik | k.acik;
+		while (kalan !== 0) {
+			const i = 31 - Math.clz32(kalan), bit = 1 << i;
+			kalan ^= bit;
+			if ((d.acik ^ k.acik) & bit) {
+				k.acik ^= bit;
+				(d.acik & bit ? asil.enableVertexAttribArray : asil.disableVertexAttribArray).call(g, i);
+			}
+			if (!(d.acik & bit)) continue;
+			const x = d.siralar[i], y = k.siralar[i];
+			if (x.tampon !== y.tampon || x.yer !== y.yer || x.adim !== y.adim || x.boy !== y.boy || x.tur !== y.tur || x.norm !== y.norm || x.tam !== y.tam) {
+				koseyi(g, x.tampon);
+				if (x.tam) asil.vertexAttribIPointer.call(g, i, x.boy, x.tur, x.adim, x.yer);
+				else asil.vertexAttribPointer.call(g, i, x.boy, x.tur, x.norm, x.adim, x.yer);
+				y.tampon = x.tampon;
+				y.yer = x.yer;
+				y.adim = x.adim;
+				y.boy = x.boy;
+				y.tur = x.tur;
+				y.norm = x.norm;
+				y.tam = x.tam;
+			}
+			if (x.bolen !== y.bolen) asil.vertexAttribDivisor.call(g, i, y.bolen = x.bolen);
+		}
+	}
+
+	gl.bindVertexArray = function (dizi) {
+		duzen = dizi === null ? bos : dizi.duzen ??= new Duzen(dizi);
+	};
+	gl.enableVertexAttribArray = function (i) {
+		duzen.acik |= 1 << i;
+		duzen.degisti = true;
+	};
+	gl.disableVertexAttribArray = function (i) {
+		duzen.acik &= ~(1 << i);
+		duzen.degisti = true;
+	};
+	const not = (i, boy, tur, norm, adim, yer, tam) => {
+		const x = duzen.siralar[i];
+		x.tampon = kose;
+		x.boy = boy;
+		x.tur = tur;
+		x.norm = norm;
+		x.adim = adim;
+		x.yer = yer;
+		x.tam = tam;
+		duzen.degisti = true;
+	};
+	gl.vertexAttribPointer = function (i, boy, tur, norm, adim, yer) {
+		not(i, boy, tur, norm, adim, yer, false);
+	};
+	gl.vertexAttribIPointer = function (i, boy, tur, adim, yer) {
+		not(i, boy, tur, false, adim, yer, true);
+	};
+	gl.vertexAttribDivisor = function (i, n) {
+		duzen.siralar[i].bolen = n;
+		duzen.degisti = true;
+	};
+	for (const ad of ["vertexAttrib4f", "vertexAttribI4ui"]) {
+		const son = [], oteki = ad === "vertexAttrib4f" ? "vertexAttribI4ui" : "vertexAttrib4f";
+		asil[ad + " son"] = son;
+		gl[ad] = function (i, x, y, z, w) {
+			const s = son[i];
+			if (s && s[0] === x && s[1] === y && s[2] === z && s[3] === w) return;
+			son[i] = [x, y, z, w];
+			asil[oteki + " son"][i] = undefined;
+			asil[ad].call(this, i, x, y, z, w);
+		};
+	}
+
+	gl.bindBuffer = function (hedef, t) {
+		if (hedef === KOSE) {
+			kose = t;
+		} else if (hedef === BLOK) {
+			blok = t;
+		} else if (hedef === SIRA) {
+			duzen.sira = t;
+		} else {
+			if (hedef === gl.TRANSFORM_FEEDBACK_BUFFER) coz(this);
+			asil.bindBuffer.call(this, hedef, t);
+		}
+	};
+	gl.bindBufferBase = function (hedef, i, t) {
+		if (hedef === BLOK) {
+			blok = t;
+			if (bloklar[i] === t) return;
+			bloklar[i] = gercekBlok = t;
+		} else {
+			coz(this);
+		}
+		asil.bindBufferBase.call(this, hedef, i, t);
+	};
+	const aralik = gl.bindBufferRange;
+	gl.bindBufferRange = function (hedef, i, t, bas, boy) {
+		if (hedef === BLOK) {
+			blok = gercekBlok = t;
+			bloklar[i] = undefined;
+		} else {
+			coz(this);
+		}
+		aralik.call(this, hedef, i, t, bas, boy);
+	};
+	// Çizimin yazacağı tampon, başka bir yere bağlı kalamaz.
+	function coz(g) {
+		koseyi(g, kose);
+		blogu(g, blok);
+	}
+	for (const ad of ["bufferData", "bufferSubData", "getBufferSubData", "getBufferParameter"]) {
+		const yap = gl[ad];
+		gl[ad] = function (hedef, ...a) {
+			tamponu(this, hedef);
+			return yap.call(this, hedef, ...a);
+		};
+	}
+	const kopyala = gl.copyBufferSubData;
+	gl.copyBufferSubData = function (oku, yaz, ...a) {
+		tamponu(this, oku);
+		tamponu(this, yaz);
+		kopyala.call(this, oku, yaz, ...a);
+	};
+	const tamponSil = gl.deleteBuffer, diziSil = gl.deleteVertexArray, dokuSil = gl.deleteTexture;
+	gl.deleteBuffer = function (t) {
+		if (t) {
+			if (kose === t) kose = null;
+			if (gercekKose === t) gercekKose = null;
+			if (blok === t) blok = null;
+			if (gercekBlok === t) gercekBlok = null;
+			if (bagli.sira === t) bagli.sira = null;
+			for (let i = 0; i < bloklar.length; i++) if (bloklar[i] === t) bloklar[i] = null;
+			for (const y of bagli.siralar) if (y.tampon === t) y.tampon = undefined;
+			for (const d of t.duzenler ?? []) {
+				kaldir(this, d.kopyalar.get(t));
+				d.kopyalar.delete(t);
+			}
+		}
+		tamponSil.call(this, t);
+	};
+	gl.deleteVertexArray = function (dizi) {
+		if (!dizi) return;
+		const d = dizi.duzen;
+		if (!d) return diziSil.call(this, dizi);
+		if (duzen === d) duzen = bos;
+		kaldir(this, d.ana);
+		for (const k of d.kopyalar.values()) kaldir(this, k);
+		d.kopyalar.clear();
+	};
+	function kaldir(g, k) {
+		if (!k) return;
+		if (bagli === k) bagli = bos.ana;
+		diziSil.call(g, k.dizi);
+	}
+
+	// Açık duran özellikler, karıştırma, derinlik
+	const acik = [];
+	for (const [ad, deger] of [["enable", true], ["disable", false]]) {
+		const yap = gl[ad];
+		gl[ad] = function (ne) {
+			if (acik[ne] === deger) return;
+			acik[ne] = deger;
+			yap.call(this, ne);
+		};
+	}
+	for (const [ad, ayri] of [["blendFunc", "blendFuncSeparate"], ["blendEquation", "blendEquationSeparate"], ["depthMask"], ["depthFunc"], ["cullFace"], ["frontFace"]]) {
+		const yap = gl[ad], ayriYap = gl[ayri];
+		let w, x, y, z;
+		gl[ad] = function (a, b) {
+			if (w === a && x === b && y === a && z === b) return;
+			[w, x, y, z] = [a, b, a, b];
+			yap.call(this, a, b);
+		};
+		if (ayri) gl[ayri] = function (a, b, c, d) {
+			if (ayri === "blendEquationSeparate") [a, b, c, d] = [a, undefined, b, undefined];
+			if (w === a && x === b && y === c && z === d) return;
+			[w, x, y, z] = [a, b, c, d];
+			if (b === undefined) ayriYap.call(this, a, c);
+			else ayriYap.call(this, a, b, c, d);
+		};
+	}
+
+	// Dokular
+	const TUR = { [gl.TEXTURE_2D]: 0, [gl.TEXTURE_CUBE_MAP]: 1, [gl.TEXTURE_2D_ARRAY]: 2, [gl.TEXTURE_3D]: 3 };
+	const dokular = new Array(128).fill(null);
+	let birim = 0, gercekBirim = 0;
+	const birimi = (g) => {
+		if (gercekBirim !== birim) asil.activeTexture.call(g, gl.TEXTURE0 + (gercekBirim = birim));
+	};
+	gl.activeTexture = function (n) {
+		birim = n - gl.TEXTURE0;
+	};
+	gl.bindTexture = function (hedef, t) {
+		const i = birim * 4 + TUR[hedef];
+		if (dokular[i] === t) return;
+		dokular[i] = t;
+		birimi(this);
+		asil.bindTexture.call(this, hedef, t);
+	};
+	gl.deleteTexture = function (t) {
+		if (t) for (let i = 0; i < 128; i++) if (dokular[i] === t) dokular[i] = null;
+		dokuSil.call(this, t);
+	};
+	for (const ad of ["texImage2D", "texImage3D", "texSubImage2D", "texSubImage3D", "compressedTexImage2D", "compressedTexImage3D", "compressedTexSubImage2D",
+		"compressedTexSubImage3D", "copyTexImage2D", "copyTexSubImage2D", "copyTexSubImage3D", "generateMipmap", "texParameteri", "texParameterf", "texStorage2D",
+		"texStorage3D", "getTexParameter"]) {
+		const yap = gl[ad];
+		gl[ad] = function (...a) {
+			birimi(this);
+			return yap.apply(this, a);
+		};
+	}
+
+	for (const ad of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+		const ciz = gl[ad];
+		gl[ad] = function (a, b, c, d, e) {
+			esitle(this);
+			ciz.call(this, a, b, c, d, e);
+		};
+	}
+})();
+
+// Çizim programlarını oyunu durdurmadan derler. Sayfa, tampon.js'ten sonra, motoru başlatmadan önce çalıştırır.
+//
+// Motor her malzemeyi, üstüne düşen ışık türlerine göre ayrı programlara böler ve her birinin derlenmesini bekler. Bir mekânda
+// birkaç yüz program birikir: ilk açılışta sayfa 20-30 saniye donar, oyunda da her yeni malzemede takılırdı. Burada:
+//
+// 1. Yalnızca ışık türleriyle ayrılan programlar tek programda birleşir; olmayan ışığın sayısı sıfır verilir.
+// 2. Program ilk kez çizileceği anda sıraya girer, arka planda birkaçı birden derlenir. O bitene kadar aynı malzemenin hazır
+//    olan sade hâli çizilir; o da yoksa cisim o karede atlanır. Yükleme perdesi, atlanan çizim kalmayınca (programlar.kalan)
+//    açılır. Derinlik ve gölge programları küçüktür, beklenir: duran lambanın gölgesi yalnızca bir kez çizilir.
+// 3. Programda zaten duran değer yeniden gönderilmez; tarayıcıda her gönderme ayrı bir iş olduğundan kare hızı artar.
+//
+// Programların azlığı hız için de gerekir: Mac'te tarayıcı, bir karede 96'dan çok ayrı hazırlık (program, köşe düzeni ve
+// karıştırma birlikte) görürse hepsini her karede baştan kurar ve kare süresi iki katına çıkar. Güneşsiz mekânlarda gölgeli
+// küresel, gölgeli konik ve gölgesiz lambalar bu yüzden tek programdadır; hangisinin yanacağını ek_isik söyler.
+window.programlar = (() => {
+	const gl = WebGL2RenderingContext.prototype;
+	const BITTI_MI = 0x91b1;           // COMPLETION_STATUS_KHR
+	const asil = {};
+	for (const ad of ["createShader", "shaderSource", "compileShader", "getShaderParameter", "getShaderInfoLog", "createProgram", "attachShader", "detachShader",
+		"linkProgram", "getProgramParameter", "getProgramInfoLog", "useProgram", "getActiveUniform", "getUniformLocation", "getUniformBlockIndex",
+		"uniformBlockBinding", "uniform1i", "uniform1iv", "uniform1ui", "uniform3f"]) asil[ad] = gl[ad];
+
+	const SECENEK = /^(DISABLE_(LIGHTMAP|LIGHT_\w+|REFLECTION_PROBE|FOG)|USE_(RADIANCE_MAP|SUN_SCATTER|DEPTH_FOG|LIGHTMAP\w*|SH_LIGHTMAP|MULTIVIEW|ADDITIVE_LIGHTING)|ADDITIVE_\w+|SHADOW_MODE_\w+|LIGHT_USE_\w+|BASE_PASS|RENDER_\w+|SECOND_REFLECTION_PROBE|LIGHTMAP_\w+|APPLY_TONEMAPPING)$/;
+	const GOLGELI = /^(USE_ADDITIVE_LIGHTING|ADDITIVE_|SHADOW_MODE_|LIGHT_USE_)/;
+	const ISIKSIZ = /^(USE_ADDITIVE_LIGHTING|ADDITIVE_|SHADOW_MODE_|LIGHT_USE_|DISABLE_(LIGHT|REFLECTION)|USE_RADIANCE_MAP|SECOND_REFLECTION_PROBE)/;
+	const YUVARLAK = 1, KONIK = 2, SONDA = 4;      // programda olup çizimde kullanılmayanlar
+	const LAMBALI = "LAMBALI", LAMBA = { ADDITIVE_OMNI: 1, ADDITIVE_SPOT: 2 };
+	const DUZ_GOLGE = 30, KUP_GOLGE = 31;          // lambalı programların gölge dokuları: motorun kullanmadığı iki birim
+	const GOLGE_YERI = { spot_shadow_texture: DUZ_GOLGE, omni_shadow_texture: KUP_GOLGE };
+	const KOLTUK = Math.min(16, Math.max(4, navigator.hardwareConcurrency || 4));      // aynı anda derlenen en çok program
+
+	const aileler = new Map(), sira = [], derlenen = [];
+	let baglam = null, paralel = false, kare = 0, toplam = 0, bozuk = 0;
+	let istenen = null, bagli = null, gercek = null;       // motorun seçtiği, yerine bağlanan, ekran kartındaki
+	let atlanan = 0, yedekli = 0, kupte = 0, durum = [0, 0, 0, 0];
+	let birim = 0, golgeBirimi = -1, bosGolge = null;      // motorun seçtiği doku birimi; lamba gölgelerini bağladığı birim
+	const golge = { [gl.TEXTURE_2D]: null, [gl.TEXTURE_CUBE_MAP]: null };
+
+	// Programdaki bir değişkenin yeri ve orada en son duran değer.
+	class Yer {
+		constructor(cesit, ad) {
+			this.cesit = cesit;
+			this.ad = ad;
+			this.yer = null;
+			this.sayi = NaN;
+			this.dizi = null;
+			this.birim = cesit.lambali ? GOLGE_YERI[ad] : undefined;
+		}
+	}
+
+	// Bir malzemenin bütün çeşitlerinde ortak olanlar: kaynağın seçenek dışındaki bölümü, doku sıraları, veri blokları.
+	class Aile {
+		constructor(metinler) {
+			this.metinler = metinler;
+			this.cesitler = new Map();
+			this.sabit = new Map();
+			this.bloklar = new Map();
+			this.blokAdlari = [];
+			const sayilar = {}, gorulen = new Set();
+			this.degiskenler = [];
+			for (const m of metinler) {
+				for (const [, ad, n] of m.matchAll(/^#define (\w+) (\d+)u?$/gm)) sayilar[ad] = +n;
+				for (const [, ad, n] of m.matchAll(/^\s*uniform\s+(?:(?:lowp|mediump|highp)\s+)?\w+\s+(\w+)\s*(?:\[\s*(\w+)\s*\])?\s*;/gm)) {
+					if (gorulen.has(ad)) continue;
+					gorulen.add(ad);
+					this.degiskenler.push({ name: n ? ad + "[0]" : ad, size: n ? sayilar[n] || parseInt(n) || 1 : 1, type: gl.FLOAT });
+				}
+			}
+		}
+
+		cesit(secenekler) {
+			const ad = [...secenekler].sort().join(" ");
+			let c = this.cesitler.get(ad);
+			if (!c) this.cesitler.set(ad, c = new Cesit(this, secenekler));
+			return c;
+		}
+	}
+
+	class Cesit {
+		constructor(aile, secenekler) {
+			this.aile = aile;
+			this.secenekler = secenekler;
+			this.program = null;
+			this.derinlik = false;
+			this.sirada = false;
+			this.hazir = false;
+			this.yerler = new Map();
+			// gölgeli lambası henüz derlenmemiş cisim, lambasız hâliyle çizilebilir
+			this.lambali = secenekler.has(LAMBALI);
+			const golgeli = !this.lambali && secenekler.has("BASE_PASS") && (secenekler.has("ADDITIVE_OMNI") || secenekler.has("ADDITIVE_SPOT"));
+			this.sade = golgeli ? aile.cesit(new Set([...secenekler].filter((s) => !GOLGELI.test(s)))) : null;
+		}
+
+		iste() {
+			if (this.sirada) return;
+			if (this.sade) this.sade.iste();
+			this.sirada = true;
+			sira.push(this);
+		}
+
+		derle() {
+			const g = baglam, bas = "#version 300 es\n" + [...this.secenekler].map((s) => "#define " + s + "\n").join("");
+			this.program = asil.createProgram.call(g);
+			this.parcalar = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((tur, i) => {
+				const p = asil.createShader.call(g, tur);
+				asil.shaderSource.call(g, p, bas + duzlestir(i && this.lambali ? lambala(this.aile.metinler[i]) : this.aile.metinler[i]));
+				asil.compileShader.call(g, p);
+				asil.attachShader.call(g, this.program, p);
+				return p;
+			});
+			asil.linkProgram.call(g, this.program);
+			derlenen.push(this);
+			toplam++;
+		}
+
+		// Derlenmişse kullanıma açar. Bitip bitmediği sorulurken, istenmedikçe beklenmez.
+		ac(bekle = false) {
+			const g = baglam;
+			if (paralel && !bekle && !asil.getProgramParameter.call(g, this.program, BITTI_MI)) return false;
+			if (!asil.getProgramParameter.call(g, this.program, gl.LINK_STATUS)) {
+				if (g.isContextLost()) return false;
+				bozuk++;
+				console.error("Program derlenemedi: " + [asil.getProgramInfoLog.call(g, this.program), ...this.parcalar.map((p) => asil.getShaderInfoLog.call(g, p))].join(" ").slice(0, 600));
+				return true;
+			}
+			this.hazir = true;
+			asil.useProgram.call(g, this.program);
+			for (const y of this.yerler.values()) y.yer = asil.getUniformLocation.call(g, this.program, y.ad);
+			for (const [ad, n] of this.aile.sabit) this.sabitle(ad, n);
+			for (const [ad, n] of this.aile.bloklar) this.blokla(ad, n);
+			asil.useProgram.call(g, gercek);
+			for (const p of this.parcalar) g.deleteShader(p);
+			this.parcalar = null;
+			return true;
+		}
+
+		yer(ad) {
+			let y = this.yerler.get(ad);
+			if (!y) {
+				this.yerler.set(ad, y = new Yer(this, ad));
+				if (this.hazir) y.yer = asil.getUniformLocation.call(baglam, this.program, ad);
+			}
+			return y;
+		}
+
+		sabitle(ad, n) {
+			const y = this.yer(ad);
+			if (ad in GOLGE_YERI) golgeBirimi = n;
+			if (y.birim !== undefined) n = y.birim;
+			if (y.yer === null) return;
+			if (typeof n === "number") {
+				if (y.sayi !== n) asil.uniform1i.call(baglam, y.yer, n);
+				y.sayi = n;
+			} else {
+				asil.uniform1iv.call(baglam, y.yer, n);
+			}
+		}
+
+		blokla(ad, n) {
+			const i = asil.getUniformBlockIndex.call(baglam, this.program, ad);
+			if (i !== gl.INVALID_INDEX) asil.uniformBlockBinding.call(baglam, this.program, i, n);
+		}
+
+		kapat(eksik) {
+			if (eksik & YUVARLAK) this.sifirla("omni_light_count");
+			if (eksik & KONIK) this.sifirla("spot_light_count");
+			if (eksik & SONDA) {                                     // kutusu olmayan sondanın içinde hiçbir nokta kalmaz
+				const y = this.yer("refprobe1_box_extents");
+				if (y.yer !== null && (y.dizi === null || y.dizi[0] !== -1)) {
+					(y.dizi ??= new Float64Array(16)).fill(-1, 0, 3);
+					asil.uniform3f.call(baglam, y.yer, -1, -1, -1);
+				}
+			}
+		}
+
+		sifirla(ad) {
+			this.say(ad, 0);
+		}
+
+		say(ad, n) {
+			const y = this.yer(ad);
+			if (y.yer === null || y.sayi === n) return;
+			y.sayi = n;
+			asil.uniform1ui.call(baglam, y.yer, n);
+		}
+	}
+
+	// Lambalı programın metni: iki ek ışık bölümü de içindedir, yalnızca ek_isik'in gösterdiği çalışır.
+	function lambala(metin) {
+		const degis = (eski, yeni) => {
+			if (metin.split(eski).length !== 2) throw new Error("Gölgelendirici beklenenden farklı: " + eski);
+			metin = metin.replace(eski, () => yeni);
+		};
+		degis("uniform lowp uint positional_shadow_index;", "uniform lowp uint positional_shadow_index;\nuniform lowp uint ek_isik;");
+		degis("#if !defined(ADDITIVE_OMNI)\nfloat sample_shadow(", "#if 1\nfloat sample_shadow(");
+		degis("	float omni_shadow = 1.0f;", "	if (ek_isik == 1u) {\n	float omni_shadow = 1.0f;");
+		degis("#endif\n#ifdef ADDITIVE_SPOT\n	float spot_shadow = 1.0f;", "	}\n#endif\n#ifdef ADDITIVE_SPOT\n	if (ek_isik == 2u) {\n	float spot_shadow = 1.0f;");
+		degis("#endif\n	diffuse_light *= albedo;\n	diffuse_light *= 1.0 - metallic;\n	vec3 additive_light_color", "	}\n#endif\n	diffuse_light *= albedo;\n	diffuse_light *= 1.0 - metallic;\n	vec3 additive_light_color");
+		degis("shadow_atlas_pixel_size, shadow_coord);\n	spot_shadow", "shadow_atlas_pixel_size, positional_shadows[positional_shadow_index].shadow_matrix * vec4(shadow_coord.xyz, 1.0));\n	spot_shadow");
+		return metin;
+	}
+
+	// Motor lambaları 128 gözlü yapı tablolarında tutar; program bağlanırken her gözün her alanı ayrı ayrı kaydedilir, binlerce
+	// ad eder. Tablolar düz sayı dizisine çevrilir, göz okunacağı yerde yapıya dönüşür: programlar daha çabuk hazır olur.
+	const TABLO = {
+		LightData: ["position = A.xyz", "inv_radius = A.w", "direction = B.xyz", "size = B.w", "color = C.xyz", "attenuation = C.w", "cone_attenuation = D.x",
+			"cone_angle = D.y", "specular_amount = D.z", "shadow_opacity = D.w", "pad = vec3(0.0)", "bake_mode = floatBitsToUint(E.w)", "area_width = F", "area_height = G"],
+		PositionalShadowData: ["shadow_matrix = mat4(A, B, C, D)", "light_position = E.xyz", "shadow_normal_bias = E.w", "pad = vec3(0.0)", "shadow_atlas_pixel_size = F.w"],
+	};
+	const GOZ = { LightData: 7, PositionalShadowData: 6 };
+	function duzlestir(metin) {
+		const adlar = [];
+		metin = metin.replace(/(LightData|PositionalShadowData) (\w+)\[MAX_LIGHT_DATA_STRUCTS\];\s*\};/g, (_, tur, ad) => {
+			adlar.push(ad);
+			const alanlar = TABLO[tur].map((a) => "	l." + a.replace(/\b[A-G]\b/g, (h) => `${ad}_duz[i + ${h.charCodeAt(0) - 65}u]`) + ";\n").join("");
+			return `highp vec4 ${ad}_duz[MAX_LIGHT_DATA_STRUCTS * ${GOZ[tur]}];\n};\n${tur} ${ad}_al(highp uint i) {\n	${tur} l;\n	i *= ${GOZ[tur]}u;\n${alanlar}	return l;\n}`;
+		});
+		for (const ad of adlar) {
+			for (let i = 0; (i = metin.indexOf(ad + "[", i)) >= 0;) {
+				let j = i + ad.length + 1;
+				for (let ic = 1; ic; j++) ic += metin[j] === "[" ? 1 : metin[j] === "]" ? -1 : 0;
+				metin = metin.slice(0, i) + ad + "_al(" + metin.slice(i + ad.length + 1, j - 1) + ")" + metin.slice(j);
+				i += ad.length;
+			}
+		}
+		return metin;
+	}
+
+	// Lambalı program iki gölge dokusunu da ister. Lambası olmayan yerde birine boş bir gölge dokusu konur.
+	function golgeleriBagla(g) {
+		let sonra = false;
+		for (const [hedef, yeri] of [[gl.TEXTURE_2D, DUZ_GOLGE], [gl.TEXTURE_CUBE_MAP, KUP_GOLGE]]) {
+			const t = golge[hedef] ?? (bosGolge ??= bosGolgeler(g))[hedef];
+			if (bagliGolge[hedef] === t) continue;
+			bagliGolge[hedef] = t;
+			etkinlestir.call(g, gl.TEXTURE0 + yeri);
+			dokuBagla.call(g, hedef, t);
+			sonra = true;
+		}
+		if (sonra) etkinlestir.call(g, gl.TEXTURE0 + birim);
+	}
+
+	function bosGolgeler(g) {
+		const hepsi = {};
+		etkinlestir.call(g, gl.TEXTURE0 + DUZ_GOLGE);
+		for (const hedef of [gl.TEXTURE_2D, gl.TEXTURE_CUBE_MAP]) {
+			dokuBagla.call(g, hedef, hepsi[hedef] = g.createTexture());
+			g.texStorage2D(hedef, 1, gl.DEPTH_COMPONENT16, 1, 1);
+			g.texParameteri(hedef, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+			dokuBagla.call(g, hedef, null);
+		}
+		etkinlestir.call(g, gl.TEXTURE0 + birim);
+		return hepsi;
+	}
+
+	function ayir(metin) {
+		const son = metin.indexOf("\n\n"), secenekler = new Set();
+		let kalan = "";
+		for (const s of metin.slice(0, son).split("\n").slice(1)) {
+			const ad = s.slice(8);
+			if (SECENEK.test(ad)) secenekler.add(ad);
+			else kalan += s + "\n";
+		}
+		return [secenekler, kalan + metin.slice(son)];
+	}
+
+	// Motorun istediği seçenekleri, aynı görüntüyü veren en az sayıda çeşide indirir.
+	function sadelestir(secenekler, metin) {
+		if (/^#define MODE_RENDER_DEPTH\s*$/m.test(metin)) return [new Set([...secenekler].filter((s) => s.startsWith("RENDER_"))), 0];
+		if (/^#define MODE_UNSHADED\s*$/m.test(metin)) return [new Set([...secenekler].filter((s) => !ISIKSIZ.test(s))), 0];
+		const s = new Set(secenekler);
+		let eksik = 0;
+		s.delete("DISABLE_FOG");
+		if (s.has("BASE_PASS")) {
+			if (s.delete("DISABLE_LIGHT_OMNI")) eksik |= YUVARLAK;
+			if (s.delete("DISABLE_LIGHT_SPOT")) eksik |= KONIK;
+			if (s.delete("DISABLE_REFLECTION_PROBE")) eksik |= SONDA;
+			s.add("USE_RADIANCE_MAP");
+		} else {
+			for (const ad of ["DISABLE_LIGHT_OMNI", "DISABLE_LIGHT_SPOT", "DISABLE_REFLECTION_PROBE"]) s.add(ad);
+			s.delete("USE_RADIANCE_MAP");
+			s.delete("SECOND_REFLECTION_PROBE");
+		}
+		const ek = [...s].reduce((n, ad) => n || LAMBA[ad] || 0, 0);
+		if (s.has("BASE_PASS") && s.has("DISABLE_LIGHT_DIRECTIONAL") && (ek !== 0 || !s.has("USE_ADDITIVE_LIGHTING"))) {      // gölgeli güneş de ek ışıktır
+			s.delete("SHADOW_MODE_PCF_5");
+			for (const ad of ["USE_ADDITIVE_LIGHTING", "ADDITIVE_OMNI", "ADDITIVE_SPOT", "SHADOW_MODE_PCF_13", LAMBALI]) s.add(ad);
+			return [s, eksik, ek];
+		}
+		return [s, eksik, 0];
+	}
+
+	gl.createShader = function (tur) {
+		const p = asil.createShader.call(this, tur);
+		p.parca = tur === gl.FRAGMENT_SHADER ? 1 : 0;
+		return p;
+	};
+	gl.shaderSource = function (p, metin) {
+		if (metin.includes("scene_data_block")) {
+			if (baglam !== this) {
+				baglam = this;
+				paralel = !!this.getExtension("KHR_parallel_shader_compile");
+			}
+			p.metin = metin;
+		} else {
+			asil.shaderSource.call(this, p, metin);
+		}
+	};
+	gl.compileShader = function (p) {
+		if (!p.metin) asil.compileShader.call(this, p);
+	};
+	gl.getShaderParameter = function (p, ne) {
+		return p.metin ? true : asil.getShaderParameter.call(this, p, ne);
+	};
+	gl.attachShader = function (program, p) {
+		if (p.metin) (program.metinler ??= [])[p.parca] = p.metin;
+		else asil.attachShader.call(this, program, p);
+	};
+	gl.detachShader = function (program, p) {
+		if (!p.metin) asil.detachShader.call(this, program, p);
+	};
+	gl.linkProgram = function (program) {
+		if (!program.metinler) return asil.linkProgram.call(this, program);
+		const [[kose, a], [parca, b]] = program.metinler.map(ayir);
+		const ad = a + "\0" + b;
+		let aile = aileler.get(ad);
+		if (!aile) aileler.set(ad, aile = new Aile([a, b]));
+		const [secenekler, eksik, ek] = sadelestir(new Set([...kose, ...parca]), a);
+		program.cesit = aile.cesit(secenekler);
+		program.cesit.derinlik = /^#define MODE_RENDER_DEPTH\s*$/m.test(a);
+		program.eksik = eksik;
+		program.ek = ek;
+		program.yeni = true;
+		program.metinler = null;
+	};
+	gl.getProgramParameter = function (program, ne) {
+		if (!program.cesit) return asil.getProgramParameter.call(this, program, ne);
+		return ne === gl.ACTIVE_UNIFORMS ? program.cesit.aile.degiskenler.length : true;
+	};
+	gl.getActiveUniform = function (program, i) {
+		return program.cesit ? program.cesit.aile.degiskenler[i] : asil.getActiveUniform.call(this, program, i);
+	};
+	gl.getUniformLocation = function (program, ad) {
+		return program.cesit ? program.cesit.yer(ad) : asil.getUniformLocation.call(this, program, ad);
+	};
+	gl.getUniformBlockIndex = function (program, ad) {
+		if (!program.cesit) return asil.getUniformBlockIndex.call(this, program, ad);
+		const adlar = program.cesit.aile.blokAdlari;
+		return adlar.includes(ad) ? adlar.indexOf(ad) : adlar.push(ad) - 1;
+	};
+	gl.uniformBlockBinding = function (program, i, n) {
+		if (!program.cesit) return asil.uniformBlockBinding.call(this, program, i, n);
+		const { aile } = program.cesit, ad = aile.blokAdlari[i];
+		if (aile.bloklar.get(ad) === n) return;
+		aile.bloklar.set(ad, n);
+		for (const c of aile.cesitler.values()) if (c.hazir) c.blokla(ad, n);
+	};
+
+	gl.useProgram = function (program) {
+		const c = program === null ? undefined : program.cesit;
+		if (c === undefined) {
+			istenen = bagli = null;
+			gercek = program;
+			asil.useProgram.call(this, program);
+			return;
+		}
+		if (c.derinlik && !c.hazir && !program.yeni) {
+			c.sirada = true;
+			c.derle();
+			derlenen.pop();
+			c.ac(true);
+		}
+		program.yeni = false;              // ilk bağlanış, motorun yerleri öğrenmesi içindir
+		istenen = c;
+		bagli = c.hazir ? c : c.sade !== null && c.sade.hazir ? c.sade : null;
+		if (bagli === null) return;
+		if (gercek !== bagli.program) asil.useProgram.call(this, gercek = bagli.program);
+		if (program.eksik !== 0) bagli.kapat(program.eksik);
+		if (bagli.lambali) bagli.say("ek_isik", program.ek);
+	};
+
+	const etkinlestir = gl.activeTexture, dokuBagla = gl.bindTexture, dokuSil = gl.deleteTexture, dokuAyari = gl.texParameteri;
+	const sonDoku = {}, bagliGolge = {};
+	gl.activeTexture = function (n) {
+		birim = n - gl.TEXTURE0;
+		etkinlestir.call(this, n);
+	};
+	gl.bindTexture = function (hedef, t) {
+		sonDoku[hedef] = t;
+		if (birim === golgeBirimi && hedef in golge) golge[hedef] = t?.golge ? t : null;
+		dokuBagla.call(this, hedef, t);
+	};
+	gl.texParameteri = function (hedef, ne, deger) {
+		if (ne === gl.TEXTURE_COMPARE_MODE && sonDoku[hedef]) sonDoku[hedef].golge = deger === gl.COMPARE_REF_TO_TEXTURE;
+		dokuAyari.call(this, hedef, ne, deger);
+	};
+	gl.deleteTexture = function (t) {
+		for (const hedef in golge) {
+			if (golge[hedef] === t) golge[hedef] = null;
+			if (bagliGolge[hedef] === t) bagliGolge[hedef] = null;
+		}
+		dokuSil.call(this, t);
+	};
+
+	const coz = (y) => y.cesit === bagli ? y : bagli === null ? null : bagli.yer(y.ad);
+	for (const ad of ["uniform1i", "uniform1ui", "uniform1f"]) {
+		const ver = gl[ad], sabit = ad === "uniform1i";
+		gl[ad] = function (y, n) {
+			if (!y) return;
+			if (y.cesit === undefined) return ver.call(this, y, n);
+			if (sabit && y.cesit !== bagli) y.cesit.aile.sabit.set(y.ad, n);
+			y = coz(y);
+			if (y === null || y.yer === null) return;
+			if (y.birim !== undefined) n = y.birim;
+			if (y.sayi === n) return;
+			y.sayi = n;
+			ver.call(this, y.yer, n);
+		};
+	}
+	for (const ad of ["uniform2f", "uniform3f", "uniform4f", "uniform2i", "uniform3i", "uniform4i", "uniform2ui", "uniform3ui", "uniform4ui"]) {
+		const ver = gl[ad];
+		gl[ad] = function (y, ...n) {
+			if (!y) return;
+			if (y.cesit === undefined) return ver.call(this, y, ...n);
+			y = coz(y);
+			if (y === null || y.yer === null) return;
+			if (y.dizi) y.dizi[0] = NaN;
+			ver.call(this, y.yer, ...n);
+		};
+	}
+	for (const tur of ["1f", "2f", "3f", "4f", "1i", "2i", "3i", "4i", "1ui", "2ui", "3ui", "4ui"]) {
+		const ad = "uniform" + tur + "v", ver = gl[ad], sabit = tur === "1i";
+		gl[ad] = function (y, d, bas = 0, n = d.length - bas) {
+			if (!y) return;
+			if (y.cesit === undefined) return ver.call(this, y, d, bas, n);
+			if (sabit && y.cesit !== bagli) y.cesit.aile.sabit.set(y.ad, d.slice(bas, bas + n));
+			y = coz(y);
+			if (y === null || y.yer === null || ayni(y, d, bas, n)) return;
+			ver.call(this, y.yer, d, bas, n);
+		};
+	}
+	for (const tur of ["2", "3", "4", "2x3", "3x2", "2x4", "4x2", "3x4", "4x3"]) {
+		const ad = "uniformMatrix" + tur + "fv", ver = gl[ad];
+		gl[ad] = function (y, ters, d, bas = 0, n = d.length - bas) {
+			if (!y) return;
+			if (y.cesit === undefined) return ver.call(this, y, ters, d, bas, n);
+			y = coz(y);
+			if (y === null || y.yer === null || ayni(y, d, bas, n)) return;
+			ver.call(this, y.yer, ters, d, bas, n);
+		};
+	}
+
+	function ayni(y, d, bas, n) {
+		if (n > 16) return false;
+		const e = y.dizi ??= new Float64Array(16).fill(NaN);
+		let fark = false;
+		for (let i = 0; i < n; i++) {
+			const x = d[bas + i];
+			if (e[i] !== x) {
+				e[i] = x;
+				fark = true;
+			}
+		}
+		return !fark;
+	}
+
+	for (const ad of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+		const ciz = gl[ad];
+		gl[ad] = function (a, b, c, d, e) {
+			if (istenen !== bagli) {
+				istenen.iste();
+				if (bagli === null) {
+					atlanan++;
+					if (this.getParameter(gl.DRAW_FRAMEBUFFER_BINDING)?.kup) kupte++;
+					return;
+				}
+				yedekli++;
+			}
+			if (bagli !== null && bagli.lambali) golgeleriBagla(this);
+			ciz.call(this, a, b, c, d, e);
+		};
+	}
+
+	const dokula = gl.framebufferTexture2D;
+	gl.framebufferTexture2D = function (hedef, yer, doku, ...a) {
+		if (yer === gl.COLOR_ATTACHMENT0) {
+			const cerceve = this.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+			if (cerceve) cerceve.kup = doku !== gl.TEXTURE_2D;
+		}
+		dokula.call(this, hedef, yer, doku, ...a);
+	};
+
+	requestAnimationFrame(function her() {
+		requestAnimationFrame(her);
+		kare++;
+		for (let i = derlenen.length - 1; i >= 0; i--) if (derlenen[i].ac()) derlenen.splice(i, 1);
+		while (sira.length && derlenen.length < KOLTUK) sira.shift().derle();
+		durum = [atlanan, yedekli, sira.length + derlenen.length, kupte];
+		atlanan = yedekli = 0;
+	});
+
+	return {
+		// son karede atlanan çizim, sade hâliyle çizilen, derlenmekte olan program, yansıma sondalarında toplam atlanan
+		durum: () => durum,
+		// oyunun sorduğu: görüntü tamamlanana kadar kaç iş kaldı
+		kalan: () => durum[0] + durum[1] + durum[2],
+		sayim: () => ({ toplam, bozuk, aile: aileler.size, paralel }),
+		dokum: () => [...aileler.values()].flatMap((a) => [...a.cesitler.values()].filter((c) => c.program).map((c) => [...c.secenekler].sort().join(" ") + (a.metinler[0].match(/^#define (MODE_\w+|USE_INSTANCING)\s*$/gm) ?? []).join(" ").replaceAll("#define", ""))),
+	};
+})();
+
+// Oyunu indirir, açar ve tarayıcıyla arasındaki işleri görür: fare kilidi, tam ekran, ses, hata iletileri.
+// BILDIRIM'i arac/web/paketle.py yazar. Oyun ve motor sıkıştırılmış parçalar hâlindedir: [ad, sıkışmış boy], sırayla.
+(() => {
+	const $ = (ad) => document.getElementById(ad);
+	const tuval = $("tuval"), perde = $("perde");
+	const bekle = (ms) => new Promise((tamam) => setTimeout(tamam, ms));
+	const EN_COK_NOKTA = 2560 * 1440;
+	const AYNI_ANDA = 6;
+	let hazir = false, acik = false;             // oyun menüsü hazır; sayfanın perdesi kalktı
+
+	// --- görünüm ---------------------------------------------------------------
+
+	const GOZ = 20, petekler = $("petekler");
+	petekler.innerHTML = '<div class="goz"><span><i></i></span></div>'.repeat(GOZ);
+	// petekler soldan sağa dolar: üst sıra ile alt sıra sırayla
+	const gozler = [...petekler.children].map((g, i) => [i < GOZ / 2 ? i * 2 : (i - GOZ / 2) * 2 + 1, g]).sort((a, b) => a[0] - b[0]).map(([i, g]) => {
+		g.style.setProperty("--s", i);
+		return g.querySelector("i");
+	});
+
+	function ilerle(pay) {
+		gozler.forEach((g, i) => { g.style.transform = `translateY(${Math.round(101 * (1 - Math.min(1, Math.max(0, pay * GOZ - i))))}%)`; });
+		petekler.setAttribute("aria-valuenow", Math.round(pay * 100));
+	}
+
+	// Oyunun sürmesini engelleyen bir durum; düğmeye basılınca sonuçlanır.
+	function sorun(bas, yazi, dugme = "Yeniden dene", is = () => location.reload()) {
+		$("sorunBasi").textContent = bas;
+		$("sorunYazi").textContent = yazi;
+		$("sorunTamam").textContent = dugme;
+		$("sorun").hidden = false;
+		$("sorunTamam").focus();
+		if (document.pointerLockElement) document.exitPointerLock();
+		return new Promise((tamam) => {
+			$("sorunTamam").onclick = () => {
+				$("sorun").hidden = true;
+				tamam(is());
+			};
+		});
+	}
+
+	// --- indirme ---------------------------------------------------------------
+
+	let depo = null, toplam = 0, gelen = 0, cizilecek = false;
+
+	function geldi(n) {
+		gelen += n;
+		if (cizilecek) return;
+		cizilecek = true;
+		setTimeout(() => {
+			cizilecek = false;
+			if (hazir) return;
+			const pay = gelen / toplam;
+			ilerle(pay);
+			$("sayac").textContent = pay < 1 ? `${Math.floor(gelen / 1048576)} / ${Math.ceil(toplam / 1048576)} MB` : "";
+			document.title = pay < 1 ? `%${Math.floor(pay * 100)} · Arı Oyunu` : "Arı Oyunu";
+		}, 100);
+	}
+
+	const coz = (ham) => new Response(new Blob([ham]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+
+	// Parça önce tarayıcının deposunda aranır. Sunucudan gelen, sıkışmış hâliyle depoya konur: oyun bir kez iner.
+	async function parcayiAl([ad, boy]) {
+		const adres = "veri/" + ad, sakli = await depo?.match(adres);
+		if (sakli) {
+			try {
+				const veri = await coz(await sakli.arrayBuffer());
+				geldi(boy);
+				return veri;
+			} catch {
+				await depo.delete(adres);
+			}
+		}
+		for (let deneme = 0; ; deneme++) {
+			let n = 0;
+			try {
+				const yanit = await fetch(adres, { cache: "no-store" });
+				if (!yanit.ok) throw Object.assign(new Error(`${adres}: ${yanit.status}`), { eski: yanit.status === 404 });
+				const ham = new Uint8Array(boy);
+				for (const okur = yanit.body.getReader(); ;) {
+					const { done, value } = await okur.read();
+					if (done) break;
+					ham.set(value, n);
+					n += value.length;
+					geldi(value.length);
+				}
+				const veri = await coz(ham);
+				depo?.put(adres, new Response(ham)).catch(() => {});
+				return veri;
+			} catch (hata) {
+				geldi(-n);
+				if (deneme === 4 || hata.eski) throw hata;
+				await bekle(800 * 2 ** deneme);
+			}
+		}
+	}
+
+	async function depoyuAc(adlar) {
+		try {
+			depo = await caches.open("ari-oyunu");
+			for (const istek of await depo.keys()) if (!adlar.has(istek.url.split("/").pop())) await depo.delete(istek);      // eski sürümün parçaları
+		} catch {
+			depo = null;                         // gizli pencerede depo olmayabilir; oyun yine iner
+		}
+	}
+
+	// Motoru ve oyunu birlikte indirir. Motor, parçaları sırayla geldikçe bir yandan derlenir.
+	async function indir(motor, oyun) {
+		let akitan;
+		const akis = new ReadableStream({ start: (a) => { akitan = a; } });
+		const asilFetch = window.fetch;
+		window.fetch = function (adres, ...a) {
+			if (adres !== motor.yol + ".wasm") return asilFetch.call(this, adres, ...a);
+			window.fetch = asilFetch;
+			return Promise.resolve(new Response(akis, { headers: { "Content-Type": "application/wasm" } }));
+		};
+		const acilis = oyun.init(motor.yol);
+
+		const bekleyen = [], veri = new Uint8Array(BILDIRIM.oyun.boy);
+		let verilen = 0, no = 0;
+		const isler = [
+			...motor.parcalar.map((p, i) => async () => {
+				bekleyen[i] = await parcayiAl(p);
+				for (; bekleyen[verilen]; verilen++) {
+					akitan.enqueue(new Uint8Array(bekleyen[verilen]));
+					bekleyen[verilen] = null;
+				}
+				if (verilen === motor.parcalar.length) akitan.close();
+			}),
+			...BILDIRIM.oyun.parcalar.map((p, i) => async () => veri.set(new Uint8Array(await parcayiAl(p)), i * BILDIRIM.blok)),
+		];
+		await Promise.all(Array.from({ length: AYNI_ANDA }, async () => {
+			while (no < isler.length) await isler[no++]();
+		}));
+		$("ne").textContent = "Hazırlanıyor";
+		$("not").textContent = "";
+		perde.classList.add("hazirlik");
+		await acilis;
+		return veri.buffer;
+	}
+
+	// --- açılış ----------------------------------------------------------------
+
+	// İş parçacıklı motor, sayfa belli iki başlıkla gelince çalışır; onları isci.js ekler. Sayfa bunun için bir kez yenilenir.
+	// Görevli kurulamazsa (gizli pencere) tek iş parçacıklı motor kullanılır.
+	async function yalit() {
+		if (window.crossOriginIsolated) return true;
+		if (!navigator.serviceWorker || !window.isSecureContext) return false;
+		try {
+			await navigator.serviceWorker.register("isci.js");
+			if (Date.now() - Number(sessionStorage.getItem("yenilendi")) < 15000) return false;
+			await Promise.race([navigator.serviceWorker.ready, bekle(4000)]);
+			sessionStorage.setItem("yenilendi", Date.now());
+			// Chrome bu yarım sayfayı belleğinde tutup oyuncu F5'e basınca geri getirebiliyor; o zaman bir daha yenilenir
+			addEventListener("pageshow", (olay) => { if (olay.persisted) location.reload(); });
+			location.reload();
+			return new Promise(() => {});
+		} catch {
+			return false;
+		}
+	}
+
+	async function denetle() {
+		const g = window.WebAssembly && window.DecompressionStream && document.createElement("canvas").getContext("webgl2");
+		if (!g) {
+			await sorun("Tarayıcın bu oyunu açamıyor", "Chrome, Edge, Firefox ya da Safari'nin güncel sürümüyle dene. Sürüm güncelse tarayıcı ayarlarından donanım hızlandırmanın açık olduğuna bak.");
+		}
+		const kart = g.getExtension("WEBGL_debug_renderer_info"), ad = kart ? g.getParameter(kart.UNMASKED_RENDERER_WEBGL) : "";
+		g.getExtension("WEBGL_lose_context")?.loseContext();
+		if (!matchMedia("(any-pointer: fine)").matches) {
+			await sorun("Bu oyun klavye ve fare ister", "Telefonda ya da tablette kahramanı yönetemezsin. En iyisi bilgisayardan açmak.", "Yine de aç", () => {});
+		} else if (/SwiftShader|llvmpipe|Basic Render|Software/i.test(ad)) {
+			await sorun("Ekran kartı kullanılmıyor", "Tarayıcın görüntüyü işlemciyle çiziyor; oyun çok yavaş çalışır. Tarayıcı ayarlarından donanım hızlandırmayı açıp yeniden dene.", "Yine de aç", () => {});
+		}
+	}
+
+	async function basla() {
+		await denetle();
+		const motor = BILDIRIM.motor[await yalit() ? "cok" : "tek"];
+		const parcalar = [...motor.parcalar, ...BILDIRIM.oyun.parcalar];
+		toplam = parcalar.reduce((n, [, boy]) => n + boy, 0);
+		await depoyuAc(new Set([...BILDIRIM.motor.cok.parcalar, ...BILDIRIM.motor.tek.parcalar, ...BILDIRIM.oyun.parcalar].map(([ad]) => ad)));
+		const sakli = depo ? (await depo.keys()).length : 0;
+		$("ne").textContent = sakli < parcalar.length ? "İndiriliyor" : "Açılıyor";
+		if (sakli < parcalar.length) $("not").textContent = "Oyun bir kez iner; sonraki açılışlarda beklemezsin.";
+		await new Promise((tamam, olmadi) => {
+			const betik = document.createElement("script");
+			betik.src = motor.yol + ".js";
+			betik.onload = tamam;
+			betik.onerror = () => olmadi(new Error(betik.src));
+			document.head.append(betik);
+		});
+		const oyun = new Engine({
+			canvas: tuval, canvasResizePolicy: 2, executable: motor.yol, locale: "tr", focusCanvas: false, emscriptenPoolSize: 8, godotPoolSize: 4,
+			onExit: () => sorun("Oyun kapandı", "Yeniden açmak için düğmeye bas. Son fotoğrafa kadarki ilerlemen kayıtlı.", "Yeniden aç"),
+		});
+		await oyun.preloadFile(await indir(motor, oyun), "oyun.pck");
+		await oyun.start({ args: ["--main-pack", "oyun.pck"] });
+	}
+
+	// --- oyunun çağırdıkları (cekirdek/sayfa.gd) -------------------------------
+
+	let farede = false, tamda = false, yuklemede = false, hak = 0;
+	const kilitli = () => document.pointerLockElement === tuval;
+
+	const ari = window.ari = {
+		fareGidince: null,                   // oyunun verdiği işlev
+
+		acildi(tam) {
+			hazir = true;
+			tamda = tam;
+			$("kutu").hidden = true;
+			$("oyna").hidden = false;
+			$("oyna").focus();
+			document.title = "Arı Oyunu";
+		},
+
+		tamEkran(iste) {
+			tamda = iste;
+			if (!iste) {
+				if (document.fullscreenElement) document.exitFullscreen();
+			} else if (!document.fullscreenElement) {
+				// tam ekranda Esc oyuna gelir: duraklatma penceresi açılır, tam ekrandan çıkılmaz (Chrome ve Edge)
+				document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).then(() => navigator.keyboard?.lock?.(["Escape"])).catch(() => {});
+			}
+		},
+
+		fare(oyunda) {
+			farede = oyunda;
+			if (oyunda) kilitle(8);
+			else if (kilitli()) document.exitPointerLock();
+			ipucunuAyarla();
+		},
+
+		yukleniyor(acikMi) {
+			yuklemede = acikMi;
+			$("gecis").classList.toggle("acik", acikMi);
+			ipucunuAyarla();
+		},
+	};
+
+	// Tarayıcı fareyi ancak bir tık ya da tuştan sonra, Esc'den sonra da bir süre bekleyerek verir.
+	function kilitle(deneme) {
+		if (!farede || kilitli()) return;
+		hak = deneme;
+		try {
+			tuval.requestPointerLock()?.catch?.(() => {});
+		} catch { /* pointerlockerror da gelir */ }
+	}
+	document.addEventListener("pointerlockerror", () => {
+		if (hak > 0) setTimeout(() => kilitle(hak - 1), 250);
+	});
+	document.addEventListener("pointerlockchange", () => {
+		if (farede && !kilitli()) ari.fareGidince?.();
+		// Esc fareyle birlikte tam ekranı da kapatır. İkisi sırayla geri istenir: tam ekran isteği tıkla gelen izni harcar.
+		if (kilitli() && tamda) ari.tamEkran(true);
+		ipucunuAyarla();
+	});
+	for (const ad of ["pointerdown", "keydown"]) addEventListener(ad, (olay) => { if (acik && olay.key !== "Escape") kilitle(8); }, true);
+
+	let ipucu = 0;
+	function ipucunuAyarla() {
+		clearTimeout(ipucu);
+		$("tikla").hidden = true;
+		ipucu = setTimeout(() => { $("tikla").hidden = !farede || kilitli() || yuklemede || !acik; }, 700);
+	}
+
+	$("oyna").onclick = () => {
+		acik = true;
+		for (const s of sesler) s.resume();
+		if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});      // disk dolunca kayıt silinmesin; Firefox bunun için soru sorar
+		if (tamda) ari.tamEkran(true);
+		perde.classList.add("acik");
+		tuval.focus();
+		setTimeout(() => perde.remove(), 1000);
+	};
+	addEventListener("keydown", (olay) => { if (!acik) olay.stopImmediatePropagation(); }, true);      // perde açılmadan menüye tuş gitmez
+	addEventListener("keyup", (olay) => { if (!acik) olay.stopImmediatePropagation(); }, true);
+
+	// --- ses, ekran, hatalar ---------------------------------------------------
+
+	// Oyun başlamadan ve sekme gizliyken ses çalmaz.
+	const sesler = [];
+	for (const ad of ["AudioContext", "webkitAudioContext"]) {
+		if (window[ad]) window[ad] = class extends window[ad] {
+			constructor(...a) {
+				super(...a);
+				sesler.push(this);
+				if (!acik) this.suspend();
+			}
+		};
+	}
+	document.addEventListener("visibilitychange", () => { if (acik) for (const s of sesler) document.hidden ? s.suspend() : s.resume(); });
+
+	// Retina ekranda yazılar ve görüntü ekranın kendi inceliğinde çizilir, yalnızca çok büyük ekranlarda kısılır.
+	const oran = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+	if (oran?.get) Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => Math.min(oran.get.call(window), Math.sqrt(EN_COK_NOKTA / (innerWidth * innerHeight))) });
+
+	document.addEventListener("webglcontextlost", (olay) => {
+		if (olay.target !== tuval) return;
+		olay.stopImmediatePropagation();         // motorun İngilizce uyarısı çıkmasın
+		olay.preventDefault();
+		sorun("Ekran kartı bağlantısı koptu", "Bilgisayar uykudan uyanınca ya da ekran kartı yorulunca olur. Oyun yeniden açılacak; son fotoğrafa kadarki ilerlemen kayıtlı.", "Yeniden aç");
+	}, true);
+
+	// Yeni sürüm yayınlanmış, tarayıcının sakladığı eski sayfa artık var olmayan parçaları istiyor: sayfa bir kez tazelenir.
+	function tazele() {
+		try {
+			if (Date.now() - Number(sessionStorage.getItem("tazelendi")) < 60000) return false;
+			sessionStorage.setItem("tazelendi", Date.now());
+			location.reload();
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	basla().catch((hata) => {
+		console.error(hata);
+		if (hata.eski && tazele()) return;
+		sorun("Oyun açılamadı", navigator.onLine ? "İndirme yarıda kaldı. İnenler saklandı; yeniden denersen kaldığı yerden sürer." : "İnternet bağlantın yok gibi görünüyor. Bağlanınca yeniden dene, kaldığı yerden sürer.");
+	});
+})();
+
+</script>
+</body>
+</html>
