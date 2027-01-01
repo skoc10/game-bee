@@ -99,7 +99,7 @@ func _exit_tree() -> void:
 
 func fareyi_al() -> void:
 	if kamera.fareyi_yakala:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Ekran.fare(true)
 
 
 # --- her fizik adımı -------------------------------------------------------
@@ -983,7 +983,7 @@ func _kapla(malzeme: ShaderMaterial) -> void:
 	_hayalet = malzeme
 	for g: GeometryInstance3D in beden.find_children("*", "GeometryInstance3D", true, false):
 		g.material_overlay = malzeme
-		g.transparency = 0.72 if malzeme and gorunmez > 0.0 else 0.0
+		Cizici.saydamlik(g, 0.72 if malzeme and gorunmez > 0.0 else 0.0, malzeme)
 
 
 func ort(malzeme: ShaderMaterial) -> void:

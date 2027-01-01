@@ -64,7 +64,7 @@ func _duvarlari_suse(r: RandomNumberGenerator) -> void:
 			var n := m.duvara(ad, rota.yer(d + r.randf_range(-1.6, 1.6)) + Vector3.UP * r.randf_range(1.2, 3.4), yan + Vector3.UP * r.randf_range(-0.2, 0.3), r.randf_range(0.6, 1.5) if mantarli else r.randf_range(0.4, 0.8), 0.06 if mantarli else 0.3)
 			if n and not mantarli:
 				for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
-					g.set_instance_shader_parameter("isi", 1.4)
+					Cizici.deger_ver(g, "isi", 1.4)
 		d += 10.5
 		taraf = -taraf
 
@@ -76,7 +76,7 @@ func _tas(ps: float, px: float, r: float, rast: RandomNumberGenerator) -> void:
 	m.global_position = rota.nokta(ps, px, taban(px) - r * 0.15)
 	m.rotation = Vector3(rast.randf() * 0.4, rast.randf() * TAU, 0.0)
 	for g: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		g.set_instance_shader_parameter("isi", rast.randf_range(0.25, 0.9))
+		Cizici.deger_ver(g, "isi", rast.randf_range(0.25, 0.9))
 	engeller.append({"s": ps, "x": px, "y": 0.0, "r": r * 0.85, "h": r * 1.5, "dugum": m, "tur": "tas"})
 
 
@@ -88,7 +88,7 @@ func _kor_golu(ps: float, px: float) -> void:
 		var dx: float = px + [0.0, 0.7, -0.7, 0.4, -0.5][i]
 		m.global_position = rota.nokta(ps + [0.0, 0.6, 0.5, -0.8, -0.7][i], dx, taban(dx) - 0.02)
 		for g: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-			g.set_instance_shader_parameter("isi", 2.6)
+			Cizici.deger_ver(g, "isi", 2.6)
 	Mekan.simdiki.isik(rota.nokta(ps, px, 1.0), Color(1.0, 0.4, 0.1), 2.0, 7.0, false, self)
 	engeller.append({"s": ps, "x": px, "y": 0.0, "r": 1.25, "h": 0.35, "dugum": null, "tur": "kor"})
 

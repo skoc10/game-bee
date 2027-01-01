@@ -28,6 +28,7 @@ var _zaman := 0.0
 var _ogret_kalan := 0.0
 var _ogret_acilis := 0.0
 var _bildirimler := []          # her biri: [yazı, renk, kalan süre, ikon, adet, ad]
+var _cizilen := []              # son çizimde görünen değerler; değişmedikçe yeniden çizilmez
 
 @onready var _yazi := Tema.yazi()
 
@@ -88,7 +89,22 @@ func _process(dt: float) -> void:
 	for b: Array in _bildirimler:
 		b[2] -= dt
 	_bildirimler = _bildirimler.filter(func(b: Array) -> bool: return b[2] > 0.0)
-	queue_redraw()
+	var canli := _yara > 0.0 or _can < 0.28 or (mesale >= 0.0 and not Cizici.sade) or is_instance_valid(hedef) or not _bildirimler.is_empty()
+	var simdi := _gorunen()
+	if canli or simdi != _cizilen:
+		_cizilen = simdi
+		queue_redraw()
+
+
+## Ekranda görünen ve kendi kendine oynamayan her şey.
+func _gorunen() -> Array:
+	var k := Dovus.kahraman
+	var var_mi := is_instance_valid(k)
+	return [size, snappedf(_can, 0.001), snappedf(_can_izi, 0.001), ceili(Oyun.can), Oyun.en_cok_can(), Oyun.seviye, Oyun.deneyim, Oyun.adet("bopcu"),
+		Oyun.adet("nektar"), Oyun.adet("ok"), Oyun.silahlar.hash(), Oyun.silah, Oyun.guc, snappedf(Oyun.guc_dolum, 0.005), Oyun.para, Oyun.hedef().metin,
+		k.durum if var_mi else -1, snappedf(k._tekme_bekle, 0.01) if var_mi else 0.0, _gorev_parlak, istem, istem_payi, _istem_acilis, ogretilen,
+		_ogret_acilis, is_instance_valid(boss), boss_acilis, snappedf(_boss, 0.001), snappedf(_boss_izi, 0.001), nisan, nisan_dolu, kanat, pusula_yonu if not is_nan(pusula_yonu) else 99.0,
+		pusula_yazisi, binek_can, pilot, Ayarlar.tus_surumu, int(_zaman * 12.0) if mesale >= 0.0 else -1]
 
 
 func _draw() -> void:

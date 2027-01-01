@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform float saydam = 0.24;
+uniform float solukluk = 1.0;             // tarayıcıda, hızlı kanadın arkasından gelen kopyaları silikleştirir
 uniform vec3 damar_renk : source_color = vec3(0.20, 0.10, 0.05);
 uniform vec2 olcek = vec2(11.0, 5.0);
 vec2 r2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
@@ -15,8 +17,8 @@ void fragment(){
 	damar = max(damar, 1.0-smoothstep(0.0,0.03,abs(UV.y-0.34-0.05*sin(UV.x*3.0))*(0.6+UV.x)));
 	float fr = pow(1.0-abs(dot(NORMAL,VIEW)), 2.0);
 	vec3 yanar = 0.5+0.5*cos(6.2831*(fr*0.9+UV.x*0.45+vec3(0.0,0.33,0.67)));
-	ALBEDO = mix(mix(vec3(0.95,0.90,0.82), yanar, 0.38), damar_renk, damar);
-	ALPHA *= clamp(mix(saydam*(0.55+0.9*fr), 0.88, damar)*COLOR.a, 0.0, 1.0);
+	ALBEDO = cik(mix(mix(vec3(0.95,0.90,0.82), yanar, 0.38), dog(damar_renk), damar));
+	ALPHA *= clamp(mix(saydam*(0.55+0.9*fr), 0.88, damar)*COLOR.a, 0.0, 1.0) * solukluk;
 	ROUGHNESS = 0.14; SPECULAR = 0.8; BACKLIGHT = vec3(1.0,0.80,0.52)*(1.0-0.7*damar);
-	EMISSION = mix(vec3(0.9,0.72,0.5)*0.05, vec3(0.0), damar);
+	EMISSION = cik(mix(vec3(0.9,0.72,0.5)*0.05, vec3(0.0), damar));
 }

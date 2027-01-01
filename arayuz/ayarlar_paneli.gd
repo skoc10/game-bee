@@ -37,6 +37,8 @@ func _ready() -> void:
 		d.button_pressed = Ayarlar.kalite == i
 		d.pressed.connect(func() -> void:
 			Ayarlar.kalite = i
+			if Ayarlar.akicilik:
+				Ayarlar.akicilik.sifirla()
 			_degisti())
 		satir.add_child(d)
 	var sag := VBoxContainer.new()

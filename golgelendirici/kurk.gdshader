@@ -1,13 +1,14 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx, ambient_light_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform float uzunluk = 0.13;
 uniform float katman = 32.0;
 uniform vec2 sik = vec2(150.0, 78.0);
 uniform vec3 tarak = vec3(0.0, -0.35, -0.9);
 uniform vec3 ortam : source_color = vec3(0.42, 0.33, 0.52);
 uniform float kutup = 1.0;
-instance uniform vec3 savrul = vec3(0.0);   // vuruşta ve hızlanınca tüyün yattığı yön
-instance uniform float vurus = 0.0;          // vurulunca kısa süre ağarır
+ORNEK vec3 savrul = vec3(0.0);   // vuruşta ve hızlanınca tüyün yattığı yön
+ORNEK float vurus = 0.0;          // vurulunca kısa süre ağarır
 varying float h; varying vec4 vc;
 float rs(vec2 p){ p = fract(p*vec2(123.34, 345.45)); p += dot(p, p+34.345); return fract(p.x*p.y); }
 void vertex(){
@@ -30,10 +31,10 @@ void fragment(){
 	if (h > 0.001 && (h > boy || e > kal)) discard;
 	float golge = mix(0.16, 1.0, pow(clamp(h*1.25,0.0,1.0), 0.8));
 	vec3 renk = pow(vc.rgb, vec3(1.0))*mix(0.82, 1.18, b);
-	ALBEDO = renk*golge;
+	ALBEDO = cik(renk*golge);
 	ROUGHNESS = 0.62; SPECULAR = 0.35;
 	BACKLIGHT = renk*vec3(1.0,0.82,0.55)*0.85*h;
 	float kenar = pow(1.0-clamp(dot(NORMAL, VIEW),0.0,1.0), 2.2);
-	EMISSION = renk*ortam*(0.34+0.55*kenar)*golge + vec3(1.0,0.86,0.62)*vurus*vurus*1.4;
+	EMISSION = cik(renk*dog(ortam)*(0.34+0.55*kenar)*golge + vec3(1.0,0.86,0.62)*vurus*vurus*1.4);
 	AO = golge;
 }

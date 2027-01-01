@@ -18,7 +18,7 @@ void kum_yuzu(vec3 yer, vec3 dik, float uz, out vec3 n, out vec3 r, out float pu
 	float yk = clamp(1.0-uz/9.0,0.0,1.0);
 	n = normalize(n + (vec3(rs(t+3.1), 0.5, rs(t+7.7))-0.5)*0.62*yk);
 	float buyuk = texture(gurultu, yer.xz*0.012).r;
-	r = mix(koyu, acik, clamp(0.42+0.55*buyuk+7.5*(c-0.018), 0.0, 1.0));
+	r = mix(dog(koyu), dog(acik), clamp(0.42+0.55*buyuk+7.5*(c-0.018), 0.0, 1.0));
 	r *= mix(1.0, mix(0.72,1.22,tane), 0.75*yk); r = mix(r, vec3(0.32,0.20,0.20), step(0.968,tane2)*0.55*yk); r = mix(r, vec3(1.0,0.95,0.88), step(0.975,tane)*0.7*yk);
 	purtuk = mix(0.93, 0.28, step(0.984,tane)*yk);
 	ao = clamp(0.62+13.0*(c-0.012),0.45,1.0);

@@ -20,7 +20,8 @@ func _ready() -> void:
 	dugme("Ana menü", _sor.bind("Ana menüye dön", func() -> void:
 		kapat()
 		Gecis.menuye()), _dugmeler)
-	dugme("Oyundan çık", _sor.bind("Oyundan çık", func() -> void: get_tree().quit()), _dugmeler)
+	if not Sayfa.var_mi:
+		dugme("Oyundan çık", _sor.bind("Oyundan çık", func() -> void: get_tree().quit()), _dugmeler)
 	yazi("Görev: %s" % Oyun.hedef().metin, 26, Tema.SOLUK, null, true)
 
 

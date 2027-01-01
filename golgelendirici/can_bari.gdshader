@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, depth_test_disabled, fog_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform float pay = 1.0;
 uniform float iz = 1.0;
 uniform float gorunur = 1.0;
@@ -17,5 +18,5 @@ void fragment(){
 	float dis = smoothstep(0.065,0.060,u); float ic = smoothstep(0.045,0.040,u);
 	float x = (UV.x-0.02)/0.96;
 	vec3 r = mix(vec3(0.05,0.02,0.09), x<pay ? vec3(1.0,0.55,0.10) : (x<iz ? vec3(1.0,0.90,0.75) : vec3(0.12,0.05,0.17)), ic);
-	ALBEDO = r; ALPHA = dis*gorunur*yakin*0.94;
+	ALBEDO = cik(r); ALPHA = dis*gorunur*yakin*0.94;
 }

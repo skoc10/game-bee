@@ -27,6 +27,7 @@ var _dur := 0.0                 # donmanın kalan süresi (gerçek zaman)
 var _yavas := 0.0               # ağır çekimin kalan süresi
 var _yavas_oran := 1.0
 var _izler: Array[Decal] = []
+var _iz_demeti: MultiMeshInstance3D  # izlerin tarayıcıdaki karşılığı
 var _iz_sirasi := 0
 
 
@@ -72,16 +73,31 @@ func sars(miktar: float, yer := Vector3.INF) -> void:
 func sac(tur: String, yer: Vector3, sayi: int, yon := Vector3.UP, hiz := 3.0, yayilma := 0.8, boy := 1.0, genislik := 0.12) -> void:
 	if tur == "kum" and not Mekan.kumlu():
 		tur = "toz"
-	var p := _sac(tur)
+	var p: Node3D = _sac(tur)
 	for i in sayi:
 		var r := Vector3(randfn(0.0, 1.0), randfn(0.0, 1.0), randfn(0.0, 1.0)).normalized()
 		var v := (yon.normalized().lerp(r, yayilma)).normalized() * hiz * randf_range(0.35, 1.15)
-		var t := Transform3D(Basis().scaled(Vector3.ONE * boy * randf_range(0.55, 1.4)), yer + r * genislik * randf())
-		p.emit_particle(t, v, Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_ROTATION_SCALE)
+		var olcek := boy * randf_range(0.55, 1.4)
+		var t := Transform3D(Basis().scaled(Vector3.ONE * olcek), yer + r * genislik * randf())
+		if Cizici.sade:
+			(p as Sacinti).sac(t.origin, v, olcek)
+			continue
+		(p as GPUParticles3D).emit_particle(t, v, Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_ROTATION_SCALE)
 
 
 ## Kuma ayak ya da darbe izi bırakır.
 func iz_birak(yer: Vector3, yon: float, boy := Vector2(0.17, 0.30)) -> void:
+	if Cizici.sade:
+		if _iz_demeti == null:
+			_iz_demeti = Damga.izler(56, _iz_rengi(), _iz_egimi())
+			add_child(_iz_demeti)
+		var g := Mekan.simdiki.get_node_or_null("Gunes") as Node3D if Mekan.simdiki else null
+		if g:
+			(_iz_demeti.material_override as ShaderMaterial).set_shader_parameter("gunes", g.global_basis.z)
+		_iz_demeti.multimesh.set_instance_transform(_iz_sirasi % 56, Transform3D(Basis(Vector3.UP, yon) * Basis.from_scale(Vector3(boy.x, 0.5, boy.y)), yer))
+		_iz_sirasi += 1
+		_iz_demeti.multimesh.visible_instance_count = mini(_iz_sirasi, 56)
+		return
 	if _izler.size() < 56:
 		var yeni := Decal.new()
 		yeni.texture_albedo = _iz_rengi()
@@ -105,12 +121,17 @@ func temizle() -> void:
 		iz.queue_free()
 	_izler.clear()
 	_iz_sirasi = 0
-	for p: GPUParticles3D in _saclar.values():
-		p.restart()
-		p.emitting = false
+	if _iz_demeti:
+		_iz_demeti.multimesh.visible_instance_count = 0
+	for p: Node3D in _saclar.values():
+		if p is Sacinti:
+			p.temizle()
+			continue
+		(p as GPUParticles3D).restart()
+		(p as GPUParticles3D).emitting = false
 
 
-func _sac(tur: String) -> GPUParticles3D:
+func _sac(tur: String) -> Node3D:
 	if _saclar.has(tur):
 		return _saclar[tur]
 	var b: Dictionary = TURLER[tur]
@@ -119,6 +140,11 @@ func _sac(tur: String) -> GPUParticles3D:
 	gecis.colors = PackedColorArray([Color.html(b.renk[0]), Color.html(b.renk[1]), Color.html(b.renk[2])])
 	var renk := GradientTexture1D.new()
 	renk.gradient = gecis
+	if Cizici.sade:
+		var s := Sacinti.yeni(b, _dokular[b.doku], renk)
+		add_child(s)
+		_saclar[tur] = s
+		return s
 	var islem := ShaderMaterial.new()
 	islem.shader = load("res://golgelendirici/parcacik.gdshader")
 	islem.set_shader_parameter("cekim", b.cekim)

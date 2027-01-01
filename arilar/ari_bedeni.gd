@@ -36,6 +36,7 @@ var _duruslar := {}                 # silah ve kalkanın ilk yeri
 var _zaman := randf() * 20.0
 var _vurus := 0.0
 var _itme := Vector3.ZERO
+var _yazilan := Vector4.INF          # tüylere en son verilen savrulma ve vuruş
 var _seyrek := false
 var _donus := Vector3.ZERO
 
@@ -51,6 +52,11 @@ func _ready() -> void:
 			_bacaklar.append(d)
 		if ad in ["mizrak", "kilic", "kalkan"]:
 			_duruslar[ad] = d.transform
+		if Cizici.sade and d is GeometryInstance3D:      # küçük parçaların gölgesi seçilmiyor
+			if d is MultiMeshInstance3D and not ad.begins_with("kurk_polen"):
+				Cizici.tuy_golgesi(d)
+			elif d is MultiMeshInstance3D or ad.begins_with("bacak_") or ad in ["igne", "bas_goz"]:
+				(d as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for ad: String in _p.keys():
 		if ad.begins_with("kanat_") and _p[ad] is MeshInstance3D:
 			_kanat_ekle(_p[ad])
@@ -76,7 +82,11 @@ func _kanat_ekle(kanat: MeshInstance3D) -> void:
 		zar.set_shader_parameter("saydam", IZ_SAYDAMLIGI[i])
 		zar.set_shader_parameter("damar_renk", Color(0.75, 0.60, 0.42))
 		iz.material_override = zar
-		iz.transparency = 0.30 + 0.25 * i
+		if Cizici.sade:
+			zar.set_shader_parameter("solukluk", 0.70 - 0.25 * i)
+			iz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			iz.transparency = 0.30 + 0.25 * i
 		kanat.get_parent().add_child(iz)
 		_kanatlar.append([iz, taraf, 0.010 * (i + 1)])
 
@@ -138,10 +148,14 @@ func _isikla() -> void:
 	if _gozler:
 		_gozler.material_overlay = _goz_isigi if parlama > 0.02 else null
 		_goz_isigi.albedo_color = Color(1.9, 0.42, 0.08, parlama)
+	var yeni := Vector4(_itme.x, _itme.y, _itme.z, _vurus)
+	if yeni.distance_to(_yazilan) <= (0.004 if Cizici.sade else 0.0):
+		return
+	_yazilan = yeni
 	for t: Array in _tuyler:
 		var tuy: MultiMeshInstance3D = t[0]
-		tuy.set_instance_shader_parameter("vurus", _vurus)
-		tuy.set_instance_shader_parameter("savrul", _itme)
+		Cizici.deger_ver(tuy, "vurus", _vurus)
+		Cizici.deger_ver(tuy, "savrul", _itme)
 
 
 ## Kameraya uzaklığa göre sık ya da seyrek tüye geçer.
@@ -150,6 +164,7 @@ func tuy_ayari(kamera: Vector3) -> void:
 	if uzak == _seyrek:
 		return
 	_seyrek = uzak
+	_yazilan = Vector4.INF
 	for t: Array in _tuyler:
 		var tuy: MultiMeshInstance3D = t[0]
 		var sik: MultiMesh = t[1]

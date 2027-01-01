@@ -43,7 +43,7 @@ func _physics_process(dt: float) -> void:
 		hedef = 0.6
 	_isi = lerpf(_isi, hedef, 1.0 - exp(-7.0 * dt))
 	for g in _korlar:
-		g.set_instance_shader_parameter("isi", _isi)
+		Cizici.deger_ver(g, "isi", _isi)
 	if durum != Durum.SAHNE:
 		_oda_isigi.light_energy = maxf(_oda_isigi.light_energy, 1.6 * _isi)
 	_istem.acik = durum in [Durum.TOPARLANIR, Durum.SERSEM] and not _kibrit_yaniyor()
@@ -120,7 +120,7 @@ func _mermi_modeli() -> Node3D:
 	var m := Mekan.model_ac("komur_%d" % randi_range(1, 3))
 	m.scale = Vector3.ONE * 0.42
 	for g: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		g.set_instance_shader_parameter("isi", 2.6)
+		Cizici.deger_ver(g, "isi", 2.6)
 	var isik := OmniLight3D.new()
 	isik.light_color = renk
 	isik.omni_range = 6.0

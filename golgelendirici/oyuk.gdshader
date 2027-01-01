@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Mağara ağzı: kenardan ortaya doğru kararan boşluk; dipte kor kızıllığı kıpırdar.
 
 uniform vec3 kor : source_color = vec3(1.0, 0.33, 0.06);
@@ -17,5 +18,5 @@ void fragment() {
 	float titre = 0.8 + 0.2 * sin(TIME * 2.3) * sin(TIME * 5.1);
 	vec3 duvar = mix(vec3(0.10, 0.045, 0.035), vec3(0.0), smoothstep(1.05, 0.45, ic));
 	float sicak = exp(-pow((length((p + kay * 0.8 - kor_yeri) * vec2(1.0, 1.7))) * 2.2, 2.0));
-	ALBEDO = duvar * smoothstep(1.3, 0.5, r) + kor * sicak * guc * titre * 1.3;
+	ALBEDO = cik(duvar * smoothstep(1.3, 0.5, r) + dog(kor) * sicak * guc * titre * 1.3);
 }

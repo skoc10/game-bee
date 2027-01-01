@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, shadows_disabled, depth_draw_never;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform float cevre = 80.0;
 uniform float acilis = 1.0;
 uniform vec3 kahraman = vec3(0.0);

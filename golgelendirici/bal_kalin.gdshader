@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back, depth_draw_always;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Karakol'un kalın bal duvarı: parlak yüzey, içinde petek gölgesi ve kabarcıklar; arkasındakiler bulanık geçer.
 uniform vec3 acik : source_color = vec3(1.0, 0.66, 0.16);
 uniform vec3 orta : source_color = vec3(0.95, 0.42, 0.05);
@@ -33,14 +34,14 @@ void fragment(){
 	// içerideki petek: bakış açısıyla kayan soluk çizgiler
 	float hc = petek((q - kay*0.55)*0.62); float cizgi = smoothstep(0.40, 0.49, hc)*0.5 + smoothstep(0.40, 0.49, petek((q - kay*1.3)*0.62 + 0.31))*0.25;
 	vec2 bd; float kb = kabarcik((q - kay*0.30)*1.15, bd); float kb2 = kabarcik((q - kay*0.75)*2.1 + 3.7, bd);
-	vec3 bal = mix(acik, orta, smoothstep(0.10, 0.55, kalin)); bal = mix(bal, derin, smoothstep(0.55, 1.05, kalin + cizgi*0.32));
+	vec3 bal = mix(dog(acik), dog(orta), smoothstep(0.10, 0.55, kalin)); bal = mix(bal, dog(derin), smoothstep(0.55, 1.05, kalin + cizgi*0.32));
 	vec3 arka = textureLod(ekran, SCREEN_UV + N.xy*0.03 + e.xy*0.02, 3.6).rgb;
 	float geci = mix(0.52, 0.10, kalin)*(0.55 + 0.45*nv);
 	float karsi = pow(clamp(dot(-V, normalize(gunes)), 0.0, 1.0), 2.0);      // güneş duvarın arkasındaysa içi yanar
 	float sol = 0.5 + 0.5*dot(normalize(wn), normalize(gunes));
 	vec3 ic = bal*(0.34 + 0.30*sol + 1.15*karsi*(1.0 - 0.6*kalin));
-	ALBEDO = bal*0.42;
-	EMISSION = ic*0.85*(1.0-geci) + arka*mix(vec3(1.0), acik, 0.88)*geci*1.35 + acik*(kb*0.28 + kb2*0.16)*(0.5+0.5*nv) + acik*pow(1.0-nv, 3.0)*0.30;
+	ALBEDO = cik(bal*0.42);
+	EMISSION = cik(ic*0.85*(1.0-geci) + arka*mix(vec3(1.0), dog(acik), 0.88)*geci*1.35 + dog(acik)*(kb*0.28 + kb2*0.16)*(0.5+0.5*nv) + dog(acik)*pow(1.0-nv, 3.0)*0.30);
 	NORMAL = N; ROUGHNESS = 0.09 + 0.10*n2; SPECULAR = 0.65; CLEARCOAT = 1.0; CLEARCOAT_ROUGHNESS = 0.05;
 	ALPHA = mix(0.10, 1.0, smoothstep(1.2, 3.6, length(VERTEX)));
 }

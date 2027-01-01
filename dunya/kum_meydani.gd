@@ -135,8 +135,13 @@ func _uzaklari_kur() -> void:
 	koy("kaya_3", Vector2(38, -8), Vector3(0, 200, 0), 1.5, -0.6)
 	koy("kaya_2", Vector2(-40, -56), Vector3(0, 20, 0), 1.6, -0.6)
 	var mangal := koy("mangal", Vector2(-36, -84), Vector3(0, 28, 0), 1.0, -1.2)
-	for g: GeometryInstance3D in mangal.find_children("*", "GeometryInstance3D", true, false):
-		g.set_instance_shader_parameter("kap", Vector4(0, 6.6, 4.2, 11.0))
+	for g: MeshInstance3D in mangal.find_children("*", "MeshInstance3D", true, false):
+		for i in g.mesh.get_surface_count():
+			var m := g.get_active_material(i) as ShaderMaterial
+			if m and m.shader.resource_path.ends_with("pas.gdshader"):      # paslı kabın içi dibe doğru kararsın
+				m = m.duplicate()
+				m.set_shader_parameter("kap", Vector4(0, 6.6, 4.2, 11.0))
+				g.set_surface_override_material(i, m)
 	koy("komur_yigini", Vector2(-24, -80), Vector3(0, 60, 0), 1.0, -0.2)
 	koy("komur_1", Vector2(-26, -72), Vector3(0, 10, 0), 1.0, -0.1)
 	koy("komur_2", Vector2(-39, -70), Vector3(20, 80, 0), 1.0, -0.1)
@@ -183,7 +188,7 @@ func _magara_agzi(yer: Vector3, yon: float) -> void:
 		a.add_child(tas)
 		sus_engeli(tas, ad)
 		for g: GeometryInstance3D in tas.find_children("*", "GeometryInstance3D", true, false):
-			g.set_instance_shader_parameter("isi", r.randf_range(0.05, 0.75))
+			Cizici.deger_ver(g, "isi", r.randf_range(0.05, 0.75))
 	isik(yer + Vector3(0.6, 1.4, 1.2), Color(1.0, 0.42, 0.12), 3.4, 8.0)
 
 

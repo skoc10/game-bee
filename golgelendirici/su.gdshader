@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled, shadows_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Vaha suyu: dibi kırılarak görünür, derinleştikçe koyulaşır, kıyısında köpük, döküldüğü yerde halkalar.
 uniform sampler2D derinlik : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D ekran : hint_screen_texture, repeat_disable, filter_linear_mipmap;
@@ -17,7 +18,7 @@ float yuzey(vec2 p){
 		+ sin(d * 5.2 - TIME * 8.0) * exp(-d * 0.55) * 0.16 * akis;
 }
 float kalinlik(mat4 geri, vec2 uv, float z){
-	vec4 q = geri * vec4(uv * 2.0 - 1.0, texture(derinlik, uv).r, 1.0);
+	vec4 q = geri * vec4(uv * 2.0 - 1.0, dz(texture(derinlik, uv).r), 1.0);
 	return z - q.z / q.w;
 }
 void fragment(){
@@ -31,8 +32,8 @@ void fragment(){
 	float koyu = 1.0 - exp(-k * 0.85);
 	float kopuk = smoothstep(0.34, 0.05, k + (texture(gurultu, w.xz * 0.22 + TIME * 0.02).r - 0.5) * 0.45);
 	kopuk = max(kopuk, smoothstep(1.7, 0.5, distance(w.xz, dokulme) + (texture(gurultu, w.xz * 0.30 - TIME * 0.12).r - 0.5) * 2.4) * akis);
-	ALBEDO = mix(derin * 0.35, vec3(0.93, 0.99, 1.0), kopuk * 0.85);
-	EMISSION = mix(arka * mix(vec3(1.0), sig, min(1.0, k * 1.6)), derin * 0.75, koyu * 0.72) * (1.0 - kopuk * 0.75);
+	ALBEDO = cik(mix(dog(derin) * 0.35, vec3(0.93, 0.99, 1.0), kopuk * 0.85));
+	EMISSION = cik(mix(arka * mix(vec3(1.0), dog(sig), min(1.0, k * 1.6)), dog(derin) * 0.75, koyu * 0.72) * (1.0 - kopuk * 0.75));
 	ROUGHNESS = mix(0.05, 0.6, kopuk);
 	SPECULAR = 0.6;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

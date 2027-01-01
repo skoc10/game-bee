@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Petek duvar: içi bal dolu ya da mumla kapalı altıgen gözler. Göz yönünü dünya koordinatından bulur.
 uniform float boy = 1.0;
 uniform vec3 mum : source_color = vec3(0.86, 0.52, 0.18);
@@ -22,8 +23,8 @@ void fragment(){
 	bool kapali=r>dolu; float n=texture(gurultu,p*0.31).r, n2=texture(gurultu,p*1.9).r;
 	vec3 e=(tx*yon.x+ty*yon.y)*egim*(kapali?0.55:-1.5)*uz + (tx*(n2-0.45)+ty*(n-0.45))*0.35;
 	NORMAL=normalize((VIEW_MATRIX*vec4(normalize(wn+e),0.0)).xyz);
-	vec3 icr = kapali ? mum*mix(0.75,1.12,n2) : bal*mix(0.5,1.0,n);
-	ALBEDO=mix(icr, mum*0.72*mix(0.8,1.15,n2), dudak); ROUGHNESS=mix(kapali?0.55:0.10, 0.5, dudak); SPECULAR=0.5;
-	EMISSION=(kapali?mum*0.05:bal*(0.35+0.45*rs(no+5.0)))*isik*(1.0-dudak)*mix(1.2,0.7,d*2.0);
+	vec3 icr = kapali ? dog(mum)*mix(0.75,1.12,n2) : dog(bal)*mix(0.5,1.0,n);
+	ALBEDO = cik(mix(icr, dog(mum)*0.72*mix(0.8,1.15,n2), dudak)); ROUGHNESS=mix(kapali?0.55:0.10, 0.5, dudak); SPECULAR=0.5;
+	EMISSION = cik((kapali?dog(mum)*0.05:dog(bal)*(0.35+0.45*rs(no+5.0)))*isik*(1.0-dudak)*mix(1.2,0.7,d*2.0));
 	AO=mix(kapali?0.9:0.6,1.0,dudak);
 }

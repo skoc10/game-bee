@@ -160,7 +160,7 @@ func saydamlastir(x: float) -> void:
 		return
 	_saydam = x
 	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		g.transparency = x
+		Cizici.saydamlik(g, x)
 
 
 ## Silahın dünyadaki yeri: elin tuttuğu nokta ve silahın uzandığı yön.

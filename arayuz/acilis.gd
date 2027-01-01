@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(_kamera)
 	_kamera.make_current()
 	_kamerayi_koy()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Ekran.fare(false)
 	Ses.ozel_muzik("menu")
 	Ses.ortam("ruzgar", -15.0)
 	if Kayit.var_mi():
@@ -43,6 +43,9 @@ func _ready() -> void:
 	kat.add_child(_yuzey)
 	_ana()
 	_yuzey.modulate.a = 0.0
+	if Sayfa.var_mi and not Gecis.gecerken:      # sayfa ilk kez açılıyor; menüye dönüşte perdeyi Gecis açar
+		await Cizici.bekle(self)
+		Sayfa.acildi()
 	create_tween().tween_property(_yuzey, "modulate:a", 1.0, 1.2).set_delay(0.3)
 
 
@@ -122,7 +125,8 @@ func _ana() -> void:
 	if not kayit:
 		y.grab_focus()
 	_dugme(v, "Ayarlar", _ayarlar)
-	_dugme(v, "Çıkış", func() -> void: get_tree().quit())
+	if not Sayfa.var_mi:
+		_dugme(v, "Çıkış", func() -> void: get_tree().quit())
 	if kayit:
 		var kart := Lisans.new()
 		v.add_child(kart)

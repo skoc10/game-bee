@@ -70,7 +70,7 @@ func parlat(yakin: bool) -> void:
 		return
 	_gorunur = yakin
 	for g: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		g.transparency = 0.0 if yakin or not acik else 0.82
+		Cizici.saydamlik(g, 0.0 if yakin or not acik else 0.82)
 
 
 func etkilesebilir() -> bool:

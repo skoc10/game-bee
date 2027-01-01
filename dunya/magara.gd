@@ -167,7 +167,7 @@ func _dibi_kur() -> void:
 
 static func _korlastir(n: Node3D, isi: float) -> void:
 	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
-		g.set_instance_shader_parameter("isi", isi)
+		Cizici.deger_ver(g, "isi", isi)
 
 
 # --- olup bitenler ----------------------------------------------------------

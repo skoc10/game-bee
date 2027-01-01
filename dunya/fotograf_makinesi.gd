@@ -186,6 +186,7 @@ static func fotograf_al(agac: SceneTree, yer: Vector3, bak: Vector3, fov := 34.0
 	isik.global_transform = c.global_transform.translated_local(Vector3(0.35, 0.45, 0.0))
 	for i in 3:
 		await agac.process_frame
+	await Cizici.bekle(v, 2.0)
 	await RenderingServer.frame_post_draw
 	var resim := v.get_texture().get_image()
 	v.queue_free()

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Taze çimen: boy ile topraktan uzar, rüzgârda salınır.
 uniform float boy = 1.0;
 uniform vec2 merkez = vec2(0.0);
@@ -18,8 +19,9 @@ void vertex(){
 	NORMAL = normalize(NORMAL + vec3(0.0, 1.6, 0.0));
 }
 void fragment(){
-	ALBEDO = mix(dip, mix(uc, uc * vec3(0.72, 1.05, 0.9), cesit), smoothstep(0.0, 1.0, v));
+	vec3 r = mix(dog(dip), mix(dog(uc), dog(uc) * vec3(0.72, 1.05, 0.9), cesit), smoothstep(0.0, 1.0, v));
+	ALBEDO = cik(r);
 	ROUGHNESS = 0.6; SPECULAR = 0.3;
-	BACKLIGHT = ALBEDO * 0.55;
+	BACKLIGHT = r * 0.55;
 	NORMAL = normalize(NORMAL);
 }

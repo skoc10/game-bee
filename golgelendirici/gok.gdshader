@@ -1,4 +1,5 @@
 shader_type sky;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform vec3 gunes = vec3(-0.5,0.3,-0.8);
 // Yerden yansıyan ışık: yalnızca çevre ışığına ve yansımalara girer, gökyüzünün görüntüsünde yoktur.
 uniform vec3 yer = vec3(1.04,0.49,0.24);
@@ -20,5 +21,5 @@ void sky(){
 	r+=vec3(1.0,0.66,0.36)*(pow(gy,7.0)*0.55+pow(gy,60.0)*1.3)+vec3(1.0,0.90,0.72)*smoothstep(0.9991,0.9996,gy)*10.0;
 	float yl=step(0.9972,rs(floor(p*150.0)))*smoothstep(0.42,0.8,y)*(1.0-bul); r+=vec3(0.9,0.85,1.0)*yl*0.8;
 	if (AT_CUBEMAP_PASS) r=mix(r, yer, smoothstep(0.03,-0.05,d.y));
-	COLOR=r;
+	COLOR=cik(r);
 }

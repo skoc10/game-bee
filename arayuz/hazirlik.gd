@@ -2,7 +2,7 @@ extends Node3D
 ## Oyunun açıldığı yer. Oyun bu bilgisayarda ilk kez açılıyorsa ekran kartının çizim programlarını, ilerlemeyi göstererek
 ## derletir: bütün malzemeler ve modeller perdenin arkasında birer kare görünür. Bu yapılmazsa ilk açılış bir dakika
 ## siyah ekranda kalır, ilk dövüş de takılır. Sonraki açılışlarda yalnızca başlığı gösterip ana menüye geçer. Yeni
-## malzeme ve modelleri klasörlerinden kendi bulur.
+## malzeme ve modelleri klasörlerinden kendi bulur. Tarayıcıda perde ve ilerleme web sayfasındadır (arac/web/sayfa.html).
 
 const MENU := "res://arayuz/acilis.tscn"
 const DOSYA := "user://hazir.txt"
@@ -18,6 +18,9 @@ func _ready() -> void:
 		if a.begins_with("arac="):      # paketin içinden deneme: yayın şablonu komut satırında sahne adı kabul etmez
 			_gec("res://arac/%s.tscn" % a.trim_prefix("arac="))
 			return
+	if Sayfa.var_mi:
+		_gec(MENU)
+		return
 	if get_window().mode == Window.MODE_MAXIMIZED:      # komut satırından pencereli açılana dokunulmaz
 		Ayarlar.ekrani_ayarla()
 	if DisplayServer.get_name() != "headless":

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert_wrap;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Dökülen su: boyuna akan beyaz çizgiler. ilerle, suyun ucunun geldiği yerdir.
 uniform sampler2D gurultu : repeat_enable, filter_linear_mipmap;
 uniform float ilerle = 1.0;
@@ -11,8 +12,9 @@ void fragment(){
 	float b = texture(gurultu, vec2(UV.x * 4.0 + a * 0.3, UV.y * 0.09 - TIME * 1.15)).r;
 	float cizgi = smoothstep(0.40, 0.68, a * 0.5 + b * 0.55);
 	float kenar = 1.0 - abs(dot(normalize(NORMAL), VIEW));
-	ALBEDO = mix(vec3(0.46, 0.83, 0.90), vec3(1.0), cizgi);
-	EMISSION = ALBEDO * 0.22;
+	vec3 r = mix(vec3(0.46, 0.83, 0.90), vec3(1.0), cizgi);
+	ALBEDO = cik(r);
+	EMISSION = cik(r * 0.22);
 	ROUGHNESS = 0.12;
 	ALPHA = clamp(0.42 + cizgi * 0.5 + kenar * 0.25, 0.0, 0.96) * smoothstep(ilerle * boy, ilerle * boy - 0.35, yol);
 }

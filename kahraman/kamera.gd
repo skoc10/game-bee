@@ -66,7 +66,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		egim = clampf(egim - olay.relative.y * h * (-1.0 if Ayarlar.ters_y else 1.0), -1.15, 0.55)
 		fareden_beri = 0.0
 	elif olay is InputEventMouseButton and olay.pressed and fareyi_yakala and Ekran.pencere == null:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Ekran.fare(true)
 
 
 func _process(dt: float) -> void:

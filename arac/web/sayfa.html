@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arı Oyunu</title>
+<meta name="description" content="Minik bir insan, dev bir kovan. Tarayıcıda oynanan üç boyutlu macera oyunu.">
+<meta name="theme-color" content="#1c0e29">
+<link rel="icon" href="simge.webp" type="image/webp">
+<link rel="preload" href="arka.webp" as="image">
+<style>
+@font-face { font-family: Baloo; src: url(Baloo2.ttf); font-weight: 400 800; font-display: swap; }
+:root {
+	--bal: #ffb734; --krem: #fff4dc; --mor: #1c0e29; --soluk: #bfa9c9;
+	--b: min(100vw / 1920, 100vh / 1080);            /* oyunun arayüzüyle aynı ölçek: 1920x1080'de 1 piksel */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--mor); color: var(--krem); font-family: Baloo, ui-rounded, system-ui, sans-serif; }
+#tuval { display: block; outline: none; touch-action: none; }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+
+#perde { position: fixed; inset: 0; z-index: 2; transition: opacity .9s ease; }
+#perde.acik { opacity: 0; pointer-events: none; }
+#arka { position: absolute; inset: 0; background: url(arka.webp) center / cover, linear-gradient(#1a0c27, #3a1f55 62%, #1f5a52); }
+#orta { position: absolute; left: calc(130 * var(--b)); top: 0; bottom: calc(60 * var(--b)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+h1, #alt { position: relative; margin: 0; z-index: 0; }
+h1 { font-size: max(44px, calc(118 * var(--b))); line-height: 1.25; font-weight: 700; color: var(--bal); }
+#alt { font-size: max(16px, calc(32 * var(--b))); font-weight: 600; }
+h1::before, #alt::before { content: attr(data-yazi); position: absolute; inset: 0; z-index: -1; color: transparent; -webkit-text-stroke: max(6px, calc(16 * var(--b))) rgb(28 14 41 / .9); stroke-linejoin: round; }
+#alt::before { -webkit-text-stroke-width: max(4px, calc(8 * var(--b))); }
+
+#kutu { margin-top: max(14px, calc(34 * var(--b))); padding: max(14px, calc(24 * var(--b))) max(18px, calc(30 * var(--b))); min-width: max(300px, calc(640 * var(--b))); background: rgb(28 14 41 / .88); border: 2px solid rgb(255 183 52 / .4); border-radius: max(14px, calc(24 * var(--b))); }
+#petekler { --g: max(24.5px, calc(54 * var(--b))); display: grid; grid-template-columns: repeat(21, calc(var(--g) / 2)); padding-bottom: calc(var(--g) * .29); }
+.goz { grid-column: span 2; width: var(--g); height: calc(var(--g) * 1.15); margin-bottom: calc(var(--g) * -.27); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgb(255 183 52 / .5); padding: max(2px, calc(3.4 * var(--b))); transform: scale(.94); }
+.goz:nth-child(11) { grid-column: 2 / span 2; }
+.goz span { display: block; height: 100%; overflow: hidden; clip-path: inherit; background: #2a1739; }
+.goz i { display: block; height: 100%; background: linear-gradient(#ffd36b, #ffb734 45%, #e8860f); transform: translateY(101%); transition: transform .35s ease-out; }
+#perde.hazirlik .goz { animation: nabiz 1.5s ease-in-out infinite; animation-delay: calc(var(--s) * 70ms); }
+@keyframes nabiz { 50% { transform: scale(.82); } }
+#yazi { display: flex; justify-content: space-between; gap: 2em; margin: max(8px, calc(14 * var(--b))) 0 0; font-size: max(15px, calc(26 * var(--b))); font-weight: 600; font-variant-numeric: tabular-nums; }
+#sayac { color: var(--soluk); }
+#not { margin: max(8px, calc(14 * var(--b))) 0 0; max-width: max(300px, calc(640 * var(--b))); font-size: max(13px, calc(21 * var(--b))); line-height: 1.45; color: var(--soluk); }
+#not:empty { display: none; }
+.dugme { padding: .28em 1.5em .22em; font-size: max(20px, calc(44 * var(--b))); font-weight: 700; color: var(--mor); background: var(--bal); border: 0; border-radius: max(12px, calc(18 * var(--b))); box-shadow: 0 max(3px, calc(7 * var(--b))) 0 #b86d10; transition: transform .12s, box-shadow .12s, background .12s; }
+.dugme:hover { background: #ffc857; }
+.dugme:focus-visible { outline: 3px solid var(--krem); outline-offset: 4px; }
+.dugme:active { transform: translateY(max(2px, calc(5 * var(--b)))); box-shadow: 0 max(1px, calc(2 * var(--b))) 0 #b86d10; }
+#oyna { margin-top: max(18px, calc(40 * var(--b))); animation: gel .5s ease-out; }
+@keyframes gel { from { opacity: 0; transform: translateY(14px); } }
+#tuslar { position: absolute; left: 0; right: 0; bottom: max(14px, calc(38 * var(--b))); display: flex; flex-wrap: wrap; justify-content: center; gap: .5em 1.5em; padding: 0 1em; font-size: max(13px, calc(25 * var(--b))); font-weight: 600; text-shadow: 0 0 .3em rgb(28 14 41 / .9), 0 1px 2px rgb(28 14 41 / .9); }
+kbd { display: inline-block; margin-right: .35em; padding: 0 .5em; font: inherit; line-height: 1.45; color: var(--mor); background: var(--krem); border-radius: .3em; text-shadow: none; }
+
+#kaynak { position: absolute; right: max(12px, calc(28 * var(--b))); top: max(10px, calc(22 * var(--b))); font-size: max(12px, calc(19 * var(--b))); color: var(--krem); text-shadow: 0 0 .3em rgb(28 14 41 / .9), 0 1px 2px rgb(28 14 41 / .9); text-underline-offset: .2em; }
+
+#gecis { position: fixed; right: max(16px, calc(52 * var(--b))); bottom: max(14px, calc(44 * var(--b))); z-index: 3; display: flex; align-items: center; gap: .7em; font-size: max(15px, calc(28 * var(--b))); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s; }
+#gecis.acik { opacity: 1; transition: opacity .4s .5s; }
+#gecis i { width: 1.5em; height: 1.72em; background: var(--bal); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); animation: don 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+#tikla { position: fixed; left: 50%; top: 62%; z-index: 3; padding: .3em 1.1em; transform: translate(-50%, -50%); font-size: max(17px, calc(32 * var(--b))); font-weight: 600; background: rgb(28 14 41 / .88); border: 2px solid rgb(255 183 52 / .55); border-radius: 999px; pointer-events: none; animation: gel2 .3s ease-out; }
+@keyframes gel2 { from { opacity: 0; } }
+#sorun { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgb(12 5 18 / .72); }
+#sorun > div { max-width: 560px; padding: 28px 32px 30px; background: #24132f; border: 2px solid rgb(255 183 52 / .55); border-radius: 24px; }
+#sorun h2 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; color: var(--bal); }
+#sorun p { margin: 0 0 22px; font-size: 18px; line-height: 1.5; }
+#sorun .dugme { font-size: 24px; }
+@media (prefers-reduced-motion: reduce) { .goz, #oyna, #tikla { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="tuval" tabindex="0"></canvas>
+
+<div id="perde">
+	<div id="arka"></div>
+	<div id="orta">
+		<h1 data-yazi="ARI OYUNU">ARI OYUNU</h1>
+		<p id="alt" data-yazi="Minik bir insan, dev bir kovan.">Minik bir insan, dev bir kovan.</p>
+		<div id="kutu">
+			<div id="petekler" role="progressbar" aria-label="Yükleme" aria-valuemin="0" aria-valuemax="100"></div>
+			<p id="yazi"><span id="ne">Başlıyor</span><span id="sayac"></span></p>
+			<p id="not"></p>
+		</div>
+		<button id="oyna" class="dugme" hidden>Oyna</button>
+	</div>
+	<div id="tuslar">
+		<span><kbd>W A S D</kbd>Yürü</span><span><kbd>Fare</kbd>Bak</span><span><kbd>Sol tık</kbd>Vur</span><span><kbd>F</kbd>Tekme</span>
+		<span><kbd>Boşluk</kbd>Zıpla</span><span><kbd>Shift</kbd>Sıyrıl</span><span><kbd>E</kbd>Al, konuş</span><span><kbd>Esc</kbd>Duraklat</span>
+	</div>
+	<a id="kaynak" href="lisanslar.txt" target="_blank">Kaynaklar ve lisanslar</a>
+</div>
+
+<div id="gecis" aria-hidden="true"><i></i>Yükleniyor</div>
+<div id="tikla" hidden>Oynamak için tıkla</div>
+<div id="sorun" role="alertdialog" aria-labelledby="sorunBasi" hidden><div><h2 id="sorunBasi"></h2><p id="sorunYazi"></p><button id="sorunTamam" class="dugme"></button></div></div>
+<noscript><style>#kutu, #tuslar { display: none; }</style><p style="position:fixed;left:24px;bottom:24px;z-index:5">Oyunun çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+
+<script>
+/*BETIKLER*/
+</script>
+</body>
+</html>

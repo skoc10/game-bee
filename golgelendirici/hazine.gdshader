@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Para yığınının içi: üst üste binmiş sikkeler gibi görünen üç boyutlu hücre deseni.
 uniform vec3 renk : source_color = vec3(1.0, 0.60, 0.19);
 uniform float sik = 1.35;         // metredeki sikke
@@ -16,6 +17,6 @@ void fragment(){
 	float uz = clamp(1.3 - fwidth(p.x)*3.0, 0.0, 1.0);
 	vec3 n = normalize(normalize(wn) + (t*2.0 - 1.0)*0.55*uz - normalize(d0 + 0.0001)*(halka - bosluk)*0.5*uz);
 	NORMAL = normalize((VIEW_MATRIX*vec4(n, 0.0)).xyz);
-	ALBEDO = renk*mix(0.62, 1.12, t.x)*(1.0 - 0.82*bosluk*uz)*(0.86 + 0.24*halka);
-	METALLIC = 0.55; ROUGHNESS = 0.26 + 0.22*t.y; EMISSION = renk*0.10*(1.0 - bosluk);
+	ALBEDO = cik(dog(renk)*mix(0.62, 1.12, t.x)*(1.0 - 0.82*bosluk*uz)*(0.86 + 0.24*halka));
+	METALLIC = 0.55; ROUGHNESS = 0.26 + 0.22*t.y; EMISSION = cik(dog(renk)*0.10*(1.0 - bosluk));
 }

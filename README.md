@@ -13,7 +13,9 @@ Tek kişilik, üç boyutlu bir macera ve dövüş oyunu. Metinlerin tamamı Tür
 
 ## Oynamak
 
-Oyun paket olarak ya da doğrudan Godot'yla açılır.
+Oyun tarayıcıda, paket olarak ya da doğrudan Godot'yla açılır.
+
+**Tarayıcıda.** Kurulum gerekmez; Chrome, Edge, Firefox ya da Safari'nin güncel sürümü, klavye ve fare yeter. İlk açılışta yaklaşık 200 MB iner ve tarayıcıda saklanır, sonraki açılışlar birkaç saniyedir. İlerleme de o tarayıcıda durur; site verilerini silerseniz kayıt da gider. Siteyi kendiniz çıkarmak için [Paket almak](#paket-almak) bölümüne bakın.
 
 **Godot'yla.** [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) ve [Git LFS](https://git-lfs.com) kurulu olmalı. İlk satır modelleri ve sesleri indirir, ikincisi projeyi hazırlar (ilk seferde birkaç dakika sürer), üçüncüsü oyunu açar.
 
@@ -80,9 +82,19 @@ Godot'nun 4.7.2 dışa aktarma şablonları kurulu olmalı (Editör > Dışa Akt
 arac/paket.sh
 ```
 
-Yalnızca birini çıkarmak için sonuna `mac` ya da `windows` yazın. Bu sırada Godot penceresi kısa süre açılır; çizim programları ancak öyle pakete girer ve ilk açılış kısalır.
+Mac, Windows ve tarayıcı paketlerini çıkarır. Yalnızca biri için sonuna `mac`, `windows` ya da `web` yazın. Mac ve Windows paketinde Godot penceresi kısa süre açılır; çizim programları ancak öyle pakete girer ve ilk açılış kısalır.
 
 Başkasına göndermek için `cikti/mac/Ari Oyunu.zip` hazırdır. Mac paketi bir Apple geliştirici sertifikasıyla imzalı değildir. Başka bir Mac'e gönderirseniz ilk açılışta macOS engeller; oradan Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç denmesi gerekir.
+
+### Tarayıcıda yayınlamak
+
+`arac/paket.sh web` siteyi `cikti/web` klasörüne koyar. Aşağıdaki komut onu GitHub Pages'te herkese açar; [GitHub'ın `gh` aracı](https://cli.github.com) kurulu ve hesabınıza giriş yapılmış olmalı.
+
+```bash
+arac/yayinla.sh
+```
+
+Site `gh-pages` dalına tek commit olarak gider ve her yayında dal baştan yazılır, böylece eski sürümler depoda yer tutmaz. GitHub Pages ayda yaklaşık 100 GB trafiğe izin verir; bu, kabaca 490 yeni oyuncu demektir. Daha önce oynamış birine yalnızca değişen parçalar yeniden iner.
 
 ## Belgeler
 

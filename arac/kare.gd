@@ -26,6 +26,7 @@ var _kamera: Camera3D
 var _zaman := 0.0
 var _derlenen: Array[int] = []
 var _levha: Image                    # yarım kalan şerit; mekân değişirse olduğu kadarıyla kaydedilir
+var _bekliyor := false
 
 
 func _ready() -> void:
@@ -67,6 +68,13 @@ func _ready() -> void:
 		_kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(_kamera)
 		_kamera.make_current()
+	if Sayfa.var_mi:               # tarayıcıda programı derlenmemiş cisim görünmez: oyun, hepsi hazır olana kadar durdurulur
+		await get_tree().create_timer(0.5).timeout
+		_bekliyor = true
+		get_tree().paused = true
+		await Cizici.bekle(self)
+		get_tree().paused = false
+		_bekliyor = false
 	if _arg.has("pencere"):
 		await get_tree().create_timer(0.6).timeout
 		Ekran.ac_pencere("res://arayuz/%s.gd" % _arg.pencere)
@@ -77,13 +85,17 @@ func _ready() -> void:
 		for an in String(_arg["kare"]).split_floats(","):
 			no += 1
 			var resim := await _cek(an)
-			resim.save_png("%s_%d.png" % [_arg["cikti"], no])
+			await _kaydet(resim, "%s_%d.png" % [_arg["cikti"], no])
 	if _arg.has("serit"):
 		await _serit(String(_arg["serit"]).split_floats(","))
+	if OS.has_feature("web"):
+		print("kare bitti")       # deneme sayfası bunu görünce sıradaki işe geçer
 	get_tree().quit()
 
 
 func _process(dt: float) -> void:
+	if _bekliyor:
+		return
 	_zaman += dt
 	if _arg.has("derleme"):
 		_derlemeyi_yaz()
@@ -155,13 +167,25 @@ func _serit(s: PackedFloat64Array) -> void:
 			resim = resim.get_region(Rect2i((resim.get_width() - w) / 2, 0, w, resim.get_height()))
 		resim.resize(kucuk.x, kucuk.y, Image.INTERPOLATE_LANCZOS)
 		_levha.blit_rect(resim, Rect2i(Vector2i.ZERO, kucuk), Vector2i(i % sutun, i / sutun) * kucuk)
-	_seridi_yaz()
+	await _seridi_yaz()
 
 
 func _seridi_yaz() -> void:
 	if _levha:
-		_levha.save_png("%s.png" % _arg["cikti"])
+		var levha := _levha
 		_levha = null
+		await _kaydet(levha, "%s.png" % _arg["cikti"])
+
+
+## Tarayıcıda diske yazılamaz: görüntü, sayfayı sunan deneme sunucusuna gönderilir.
+func _kaydet(resim: Image, yol: String) -> void:
+	if not OS.has_feature("web"):
+		resim.save_png(yol)
+		return
+	var istek := HTTPRequest.new()
+	add_child(istek)
+	istek.request_raw("%s/kaydet?ad=%s" % [JavaScriptBridge.eval("location.origin"), yol.get_file().uri_encode()], [], HTTPClient.METHOD_POST, resim.save_png_to_buffer())
+	await istek.request_completed
 
 
 ## yap= içinde kullanılır: arıyı ya da boss'u hemen yener.

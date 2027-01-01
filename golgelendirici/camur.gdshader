@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, diffuse_burley;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Kurumuş göl dibi: kenarları kıvrılmış çatlak çamur levhaları. islak arttıkça koyulaşır, çatlaklar kapanır.
 uniform sampler2D gurultu : repeat_enable, filter_linear_mipmap;
 uniform vec3 acik : source_color = vec3(0.80, 0.62, 0.47);
@@ -20,8 +21,8 @@ void fragment(){
 	vec2 p = w.xz * 0.95 + (texture(gurultu, w.xz * 0.05).rg - 0.5) * 0.9;
 	float e = 0.02, h = yuk(p); vec3 n = normalize(vec3(h - yuk(p + vec2(e, 0.0)), e * 2.6, h - yuk(p + vec2(0.0, e))));
 	float d = kenar(p), iri = texture(gurultu, w.xz * 0.13).r;
-	vec3 r = mix(koyu, acik * (0.78 + 0.45 * iri), smoothstep(0.015, 0.075, d));
-	ALBEDO = mix(r, r * vec3(0.42, 0.36, 0.36), islak);
+	vec3 r = mix(dog(koyu), dog(acik) * (0.78 + 0.45 * iri), smoothstep(0.015, 0.075, d));
+	ALBEDO = cik(mix(r, r * vec3(0.42, 0.36, 0.36), islak));
 	ROUGHNESS = mix(0.95, 0.35, islak);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25 + 0.5 * islak)), 0.0)).xyz);
 	ALPHA = smoothstep(1.0, 0.72, length(UV) + (iri - 0.5) * 0.35);

@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(ust)
 	_perde = _ortu(Color(0.02, 0.01, 0.03, 0.0), ust)
 	_parlama = _ortu(Color(1, 1, 1, 0), ust)
+	Sayfa.fare_gidince(_fare_gitti)
 
 
 func _process(_dt: float) -> void:
@@ -53,6 +54,20 @@ func _unhandled_input(olay: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Oynarken fare kameranındır; pencerelerde ve menüde imleç görünür.
+func fare(oyunda: bool) -> void:
+	if Sayfa.var_mi:
+		Sayfa.fare(oyunda)
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if oyunda else Input.MOUSE_MODE_VISIBLE
+
+
+## Tarayıcıda Esc oyuna ulaşmadan fareyi serbest bırakır. Oyuncu duraklatmak istemiştir.
+func _fare_gitti() -> void:
+	if pencere == null and not Sinema.acik and not Gecis.gecerken and is_instance_valid(Dovus.kahraman):
+		ac_pencere("res://arayuz/duraklat.gd")
+
+
 # --- pencereler ------------------------------------------------------------
 
 ## Pencereyi açar, oyunu durdurur ve fareyi serbest bırakır.
@@ -66,7 +81,7 @@ func ac_pencere(yol: String, veri: Variant = null) -> Control:
 		pencere.set("veri", veri)
 	add_child(pencere)
 	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	fare(false)
 	Ses.cal("menu_ac")
 	return pencere
 

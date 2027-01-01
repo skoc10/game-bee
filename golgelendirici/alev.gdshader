@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, shadows_disabled, depth_draw_never;
+#include "res://golgelendirici/renk.gdshaderinc"
 uniform sampler2D gurultu : repeat_enable, filter_linear_mipmap;
 uniform float faz = 0.0;
 uniform vec3 dis : source_color = vec3(1.0, 0.26, 0.03);
@@ -19,6 +20,6 @@ void fragment(){
 	float en = 0.30*sqrt(clamp(p.y*5.0,0.0,1.0))*pow(clamp(1.0-p.y*(1.04+n2*0.5),0.0,1.0),0.72);
 	float a = smoothstep(en, en*0.35, abs(p.x));
 	float c = smoothstep(en*0.62, 0.0, abs(p.x))*smoothstep(0.72,0.05,p.y);
-	ALBEDO = mix(dis, ic, c)*(1.5+3.2*c);
+	ALBEDO = cik(mix(dog(dis), dog(ic), c)*(1.5+3.2*c));
 	ALPHA = a*smoothstep(0.0,0.06,p.y);
 }

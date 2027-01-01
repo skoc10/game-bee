@@ -16,7 +16,8 @@ Oyunun ne olduğu [oyun planında](oyun-plani.md), nasıl çalıştırıldığı
 | `golgelendirici/`, `malzeme/`, `doku/` | Görünüş |
 | `model/`, `ses/` | Üretilmiş modeller ve sesler; elle düzenlenmez |
 | `blender/`, `arac/ses/` | O modelleri ve sesleri üreten betikler |
-| `arac/` | Kendi kendine oynayan bot, rastgele gezen gezgin, kare çekme, test ve paket komutları |
+| `arac/` | Kendi kendine oynayan bot, rastgele gezen gezgin, kare çekme, test, paket ve yayın komutları |
+| `arac/web/` | Tarayıcı sürümünün sayfası ve onu kuran betikler ([aşağıda](#tarayıcı-sürümü)) |
 | `test/` | GUT testleri |
 
 ## Nasıl bir araya geliyor
@@ -47,6 +48,31 @@ Oyunun ne olduğu [oyun planında](oyun-plani.md), nasıl çalıştırıldığı
 **Model:** `blender/` içindeki betiğe ekleyip `blender/uret.sh <betik>` çalıştırın. Malzemeler adlarıyla eşleşir: Blender'daki `ahsap_acik`, Godot'ta `malzeme/ahsap_acik.tres` olur. Blender'da −Y'ye bakan yüz, Godot'ta +Z'ye bakar.
 
 **Ses:** `arac/ses/efekt.py` ya da `muzik.py` içine bir işlev, sonra `arac/ses/uret.sh <ad>`.
+
+## Tarayıcı sürümü
+
+Masaüstündeki Forward+ çizicisi tarayıcıda yok; oyun orada Compatibility (WebGL 2) ile çizilir. O çizicide hacimli sis, lamba halesi, uzak bulanıklığı, yere düşen işaretler ve doğru çalışan bir ışıma bulunmaz. Görüntü masaüstüne benzesin diye bunlar üç yerde tamamlanır:
+
+| Nerede | Ne yapar |
+|---|---|
+| `cekirdek/cizici.gd`, `pus.gd`, `damga.gd`, `sacinti.gd` | Eksik özelliklerin karşılıkları. Hangi çizicide olunduğunu `Cizici.sade` söyler; masaüstünde hiçbiri çalışmaz |
+| `golgelendirici/renk.gdshaderinc` | İki çizicinin renk farkı |
+| `arac/web/yama.py` | Motorun içindeki çizim programlarının birkaç satırını değiştirir: renkler, ışıma, sis, uzak bulanıklığı. Motor yeniden derlenmez. Aradığı satırı bulamazsa (Godot sürümü değişmişse) hata verir |
+| `arac/web/tampon.js`, `durum.js`, `programlar.js` | Motorun WebGL çağrılarını sarar: 1'den parlak renkler için geniş görüntü tamponu, değişmeyen durumu yeniden göndermemek, çizim programlarını oyunu durdurmadan derlemek |
+| `arac/web/sayfa.html`, `sayfa.js`, `isci.js` | Yükleme ekranı, parça parça indirme, fare kilidi, tam ekran, hata pencereleri. Oyun sayfayla `cekirdek/sayfa.gd` üzerinden konuşur |
+| `arac/web/paketle.py` | Oyunu ve motoru 16 MB'lık sıkışmış parçalara böler, siteyi kurar |
+| `cekirdek/akicilik.gd` | Kare hızı 50'nin altında kalırsa çözünürlüğü basamak basamak düşürür |
+
+Yeni bir şey eklerken tarayıcıyı bozmamak için:
+
+- Özel gölgelendiricide renk okurken `dog()`, yazarken `cik()` kullanın (`#include "renk.gdshaderinc"`). Masaüstünde ikisi de rengi olduğu gibi bırakır.
+- Nesneye özel değer `instance uniform` ile değil `ORNEK` ile tanımlanır, `Cizici.deger_ver` ile verilir. Saydamlaştırmak için `Cizici.saydamlik`, yere işaret için `Decal` yerine `Damga` var.
+- Bir mekânda aynı anda görünen ayrı hazırlık (program, köşe düzeni, karıştırma) sayısı 96'yı geçmemeli. Geçince Mac'te tarayıcı hepsini her karede yeniden kurar, kare hızı yarıya iner. En kalabalık mekân şimdi 77'de. Yeni eşyaya önce var olan malzemeleri verin.
+- Tarayıcıda hızı çoğunlukla çizilen parça sayısı belirler. Küçük ve durağan parçaları tek modelde ya da `MultiMesh`'te toplayın.
+- Fare kilidi, tam ekran ve ses ancak oyuncunun tıkından sonra açılır. Fareyi `Input.mouse_mode` ile değil `Ekran.fare(true)` ve `Ekran.fare(false)` ile alıp bırakın.
+- Kameranın uzak sınırını değiştirmeyin; uzak bulanıklığı motorun varsayılan değerleriyle hesaplanır. Uzağı kesmek için `visibility_range_end` kullanın.
+
+Denemek için `arac/paket.sh web`, sonra `python3 -m http.server -d cikti/web` yazıp tarayıcıda `localhost:8000` adresini açın.
 
 ## Bilinmesi iyi olanlar
 

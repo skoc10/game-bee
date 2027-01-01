@@ -26,6 +26,7 @@ func menuye() -> void:
 
 
 func _sahne_ac(yol: String) -> void:
+	Sayfa.yukleniyor(true)
 	ResourceLoader.load_threaded_request(yol)
 	while ResourceLoader.load_threaded_get_status(yol) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
@@ -38,6 +39,8 @@ func _sahne_ac(yol: String) -> void:
 	await get_tree().scene_changed
 	for i in 3:
 		await get_tree().process_frame
+	await Cizici.bekle(self)
+	Sayfa.yukleniyor(false)
 	gecerken = false
 	Ekran.ac(0.8)
 

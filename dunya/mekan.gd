@@ -561,6 +561,9 @@ func gunes(yon: Vector3, renk: Color, enerji: float, golge_uzakligi := 45.0, gok
 	g.shadow_blur = 1.3
 	g.directional_shadow_split_1 = 0.12
 	g.directional_shadow_max_distance = golge_uzakligi
+	if Cizici.sade:
+		g.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		g.directional_shadow_split_1 = 0.24
 	return g
 
 
@@ -570,6 +573,8 @@ func ortam(dosya: String) -> Environment:
 	w.environment = (load(dosya) as Environment).duplicate()
 	add_child(w)
 	hava = w.environment
+	if Cizici.sade:
+		Cizici.havayi_uyarla(self, hava, dosya.ends_with("_ic.tres"))
 	return hava
 
 

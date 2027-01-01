@@ -37,7 +37,7 @@ func _process(dt: float) -> void:
 	var kalan := 1.0 if omur < 0.0 else clampf((omur - _yas) / 2.5, 0.0, 1.0)
 	var isi := (1.25 + 0.35 * sin(_yas * 2.3 + _faz)) * kalan
 	for t in _taslar:
-		t.set_instance_shader_parameter("isi", isi + 0.05)
+		Cizici.deger_ver(t, "isi", isi + 0.05)
 	_isik.light_energy = 1.7 * isi
 	if randf() < dt * 3.0 * kalan:
 		Efekt.sac("kor", global_position + Vector3.UP * olcek, 1, Vector3.UP, 1.2, 0.5, 0.8, olcek)

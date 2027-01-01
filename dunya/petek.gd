@@ -230,9 +230,12 @@ func bitir() -> void:
 		var c := MultiMesh.new()
 		c.transform_format = MultiMesh.TRANSFORM_3D
 		c.use_custom_data = true
+		c.use_colors = Cizici.sade                 # tarayıcıdaki çizici, verilmeyen kopya rengini siyah sayar
 		c.mesh = ag(a[0])
 		c.instance_count = _yerler[a].size()
 		for i in c.instance_count:
+			if c.use_colors:
+				c.set_instance_color(i, Color.WHITE)
 			c.set_instance_transform(i, _yerler[a][i])
 			c.set_instance_custom_data(i, _isilti[a][i])
 		var g := MultiMeshInstance3D.new()

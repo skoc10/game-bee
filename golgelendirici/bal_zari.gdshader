@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_always, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Kapıya gerilmiş bal zarı. erime 0'dan 1'e giderken ortasından delinir, kenarlara çekilip akar.
 uniform vec3 acik : source_color = vec3(1.0, 0.62, 0.13);
 uniform vec3 derin : source_color = vec3(0.72, 0.26, 0.03);
@@ -29,10 +30,10 @@ void fragment(){
 	vec3 N = normalize(NORMAL + (TANGENT * e.x + BINORMAL * e.y) * (0.9 + kenar));
 	float nv = clamp(abs(dot(N, VIEW)), 0.0, 1.0);
 	vec3 arka = textureLod(ekran, SCREEN_UV + e.xy * 0.05, 2.6).rgb;
-	vec3 bal = mix(acik, derin, clamp(0.25 + akma * 0.7 + kenar * 0.3, 0.0, 1.0));
+	vec3 bal = mix(dog(acik), dog(derin), clamp(0.25 + akma * 0.7 + kenar * 0.3, 0.0, 1.0));
 	float gec = clamp(0.50 - 0.30 * akma - kenar * 0.35, 0.05, 0.6);
-	ALBEDO = bal * 0.5;
-	EMISSION = arka * mix(vec3(1.0), acik, 0.85) * gec * 1.4 + bal * (0.30 + 0.45 * pow(1.0 - nv, 2.0) + 0.35 * kenar);
+	ALBEDO = cik(bal * 0.5);
+	EMISSION = cik(arka * mix(vec3(1.0), dog(acik), 0.85) * gec * 1.4 + bal * (0.30 + 0.45 * pow(1.0 - nv, 2.0) + 0.35 * kenar));
 	NORMAL = N;
 	ROUGHNESS = 0.08; SPECULAR = 0.65; CLEARCOAT = 1.0; CLEARCOAT_ROUGHNESS = 0.05;
 	ALPHA = mix(0.15, 1.0, smoothstep(0.9, 2.6, length(VERTEX)));

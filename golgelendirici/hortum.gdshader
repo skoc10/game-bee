@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert, specular_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 // Kum hortumu: aşağıda ince, yukarıda geniş, kendi çevresinde savrulan kum perdesi.
 uniform sampler2D gurultu : repeat_enable, filter_linear_mipmap;
 uniform vec3 acik : source_color = vec3(1.0, 0.82, 0.60);
@@ -17,7 +18,8 @@ void fragment(){
 	float ince = texture(gurultu, vec2(don * 3.0 + n * 0.4, v * 2.2 - TIME * 0.35)).r;
 	float a = smoothstep(0.36, 0.72, n * 0.55 + ince * 0.5);
 	float yuz = abs(dot(normalize(NORMAL), VIEW));
-	ALBEDO = mix(koyu, acik, clamp(ince * 1.3 - 0.1, 0.0, 1.0));
-	EMISSION = ALBEDO * 0.16;
+	vec3 r = mix(dog(koyu), dog(acik), clamp(ince * 1.3 - 0.1, 0.0, 1.0));
+	ALBEDO = cik(r);
+	EMISSION = cik(r * 0.16);
 	ALPHA = clamp(a * 0.92, 0.0, 1.0) * smoothstep(1.0, 0.72, v) * smoothstep(0.0, 0.05, v) * smoothstep(0.05, 0.5, yuz) * opak;
 }

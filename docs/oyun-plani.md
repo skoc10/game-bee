@@ -4,7 +4,7 @@
 
 Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün altındaki çölde savaşır. Prenses olan ablası, sol tarafta yükselen dev kovanda tutulur. Oyuncu altı bölüm boyunca silah, pet ve özel güç toplar; son bölümde kovana girip ablasını kurtarır.
 
-**Durum (31 Aralık 2026): sekiz aşamanın hepsi uygulandı, oyun baştan sona oynanıyor.** Şimdiye dek onu testler ve kendi kendine oynayan bir bot bitirdi. İlk gerçek oyuncu Karakol uçuşuna kadar geldi; Kömür Arısı, tekme ve uçuş onun sözleriyle değişti. Plandan ayrılan yerler:
+**Durum (1 Ocak 2027): sekiz aşamanın hepsi uygulandı, oyun baştan sona oynanıyor; tarayıcıda da çalışıyor.** Şimdiye dek onu testler ve kendi kendine oynayan bir bot bitirdi. İlk gerçek oyuncu Karakol uçuşuna kadar geldi; Kömür Arısı, tekme ve uçuş onun sözleriyle değişti. Plandan ayrılan yerler:
 
 | Planda | Oyunda |
 |---|---|
@@ -18,6 +18,7 @@ Minik bir insan, kendisini sevmeyen arılarla mor-yeşil bir gökyüzünün alt�
 | Demir Arı 3200 can, 38 hasar | 3900 can, 33 hasar; dövüş daha uzun, her vuruşu daha hafif |
 | Kraliçe Arı 7500 can, 48 hasar | 7000 can, 45 hasar |
 | Boss'lar her denemede aynı | Her yenilgiden sonra biraz zayıflar |
+| Tarayıcı sürümü yok, çünkü Forward+ orada çalışmıyor | Var. Tarayıcının çizicisinde olmayan sis, ışıma ve uzak bulanıklığı ayrıca yazıldı |
 
 ## 1. Kararlar
 
@@ -64,6 +65,8 @@ Evet. Tablo, en yüksek ayarda 1080p görüntüyle ve bot oynarken bir M3 Pro'da
 | Finaldeki yeşil bahçe | 87 | 13 ms |
 
 3B görüntü 1280×720 çizilir, Mac'te MetalFX, öteki bilgisayarlarda FSR 2 ile büyütülür. Mac'in Retina ekranında da böyledir; tam Retina çözünürlüğünde hız 45 kareye düşüyor. Gerçek zamanlı küresel ışık (SDFGI) denendi ve bırakıldı: kahraman yürüdükçe kareler 37 milisaniyeye uzuyordu. Kumdan yansıyan ışığı artık gökyüzü gölgelendiricisi veriyor.
+
+**Tarayıcıda** aynı Mac'te, Chrome'da, 1080p görüntüyle ve kahraman dururken saniyede çizilen kare: Kum Meydanı 102, Mağara 150, Yarık 138, Karakol 123, Maden 140, Fırtına Vadisi 92, Kovan Kapısı 87, Dev Kovan 65, Kraliçe'nin tahtı 59. Kare hızı 50'nin altında kalırsa oyun çözünürlüğü kendisi düşürür, yeni mekânda yeniden yükseltmeyi dener.
 
 ### Görüntünün tarifi
 
@@ -314,8 +317,8 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 | Konu | Karar | Neden |
 |---|---|---|
 | Dil | GDScript | Kurulu Godot sürümünde C# desteği yok |
-| Çizim yöntemi | Forward+ | Hacimli sis ve gelişmiş ışık yalnızca burada. Tarayıcı sürümü bu yüzden yok; [web yalnızca daha sade yöntemi destekliyor](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html) |
-| Hedef | Mac, sonra Windows | Godot iki paketi de bu Mac'ten alıyor. Mac paketini başkalarına uyarısız dağıtmak için ileride Apple geliştirici sertifikası gerekir |
+| Çizim yöntemi | Forward+; tarayıcıda Compatibility | Hacimli sis ve gelişmiş ışık yalnızca Forward+'ta. [Tarayıcı daha sade yöntemi destekliyor](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html), eksikleri oyunun kendisi tamamlıyor ([nasıl yaptığı](yapi.md#tarayıcı-sürümü)) |
+| Hedef | Mac, Windows ve tarayıcı | Üç paket de bu Mac'ten çıkıyor. Mac paketini başkalarına uyarısız dağıtmak için ileride Apple geliştirici sertifikası gerekir |
 | Hız | 1080p, saniyede en az 60 kare; 720p çizilip Mac'te MetalFX, ötekilerde FSR 2 ile büyütülür | 2. kısımdaki ölçüm |
 | Model aktarımı | Blender'dan glTF | Malzemeler adlarıyla eşleşir |
 | Testler | [GUT 9.7.1](https://github.com/bitwes/Gut) ve oyunu kendi oynayan bir bot | Godot 4.7 için çıkan sürüm |
@@ -348,7 +351,7 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 | 5. Gökyüzü ve Karakol | Uçan pet, akıncılar, otomatik pilot, pusula, bal odaları, nöbet değişimi | Pusulaya "karakol" yazan oyuncu uçarak varır, yolda saldırıya uğrar | Tamam |
 | 6. Genişleyen dünya | Maden, Fırtına Vadisi, Kuru Vaha, üç boss, kalan kılıçlar ve güçler | Son mekân, var olan dövüş ve pusula koduna dokunmadan eklenir | Tamam |
 | 7. Final | Kovan kapısı savaşı, Dev Kovan, Kraliçe Arı, prenses, kapanış | Oyun baştan sona bitirilir | Tamam, botla |
-| 8. Cila ve yayın | Denge, kolay mod, tuş değiştirme, Mac ve Windows paketi | İlk kez oynayan biri yardımsız 2. bölüme ulaşır | Ölçüyü acemi gibi oynayan bot geçti; insanla denenmedi |
+| 8. Cila ve yayın | Denge, kolay mod, tuş değiştirme, Mac, Windows ve tarayıcı paketi | İlk kez oynayan biri yardımsız 2. bölüme ulaşır | Ölçüyü acemi gibi oynayan bot geçti; insanla denenmedi |
 
 ## 13. Riskler ve ne oldu
 
@@ -359,6 +362,7 @@ CC0 lisansı ticari kullanıma izin verir ve isim yazma zorunluluğu getirmez. T
 | Karakol'un odalarında kamera duvara girer | Odalar içeriden 18 metre. Kahramanla kamera arasındaki bal duvar saydamlaşır |
 | Animasyon ve yapay zekâ kareyi düşürür | Uzak arıların tüyü azaltılır. Son ölçüm 2. kısımda |
 | İlk açılış uzun sürer (planda yoktu, paketi denerken çıktı) | Ekran kartının çizim programları ilk açılışta derlenir. Bir hazırlık ekranı ilerlemeyi gösterir: M3 Pro'da bir buçuk dakika. Sonraki açılışlar 4 saniyenin altında |
+| Tarayıcı sürümü sönük ya da yavaş kalır (planda yoktu) | Eksik etkiler yazıldı, mekânlar iki sürümde yan yana karşılaştırıldı. Bot oyunu Chrome'da baştan sona bitirdi; Firefox ve Safari'nin motorunda açılışla ilk mekâna bakıldı. Windows'ta ve daha zayıf bir bilgisayarda denenmedi |
 | Başka bir oyuna fazla benzer | It Takes Two yalnızca kalite örneğidir. Kafası kamera olan karakter de yapılmadı: o tip Skibidi Toilet'ten bilinir ve [hak sahibi şirket haklarını mahkemede savunuyor](https://www.cartoonbrew.com/law/skibidi-toilet-ip-battle-invisible-narratives-dafuqboom-263954.html) |
 
 ## 14. Sayılar ve denemeler

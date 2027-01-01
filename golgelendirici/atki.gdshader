@@ -1,6 +1,7 @@
 // Atkının serbest ucu. Düz şeridi, kahraman/atki.gd'nin hesapladığı zincir boyunca büker.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+#include "res://golgelendirici/renk.gdshaderinc"
 #include "res://golgelendirici/kumas.gdshaderinc"
 const int NOKTA = 9;
 uniform vec3 nokta[9];
