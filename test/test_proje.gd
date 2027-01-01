@@ -31,6 +31,26 @@ func test_her_model_malzemesi_projedeki_dosyadan_gelir() -> void:
 		model.free()
 
 
+## Hazır modellerin camına (mercek, ampul, saat) arac/model_aktar.gd bizim camımızı verir. Godot o betik değişince modelleri
+## yenilemez: bu test düşerse .godot/imported içindeki modelleri silip projeyi yeniden içe aktarın.
+func test_hazir_modellerin_cami_projedeki_dosyadan_gelir() -> void:
+	var camli := 0
+	for dosya in ResourceLoader.list_directory("res://model/hazir"):
+		if not dosya.ends_with(".gltf"):
+			continue
+		var model: Node = (load("res://model/hazir/" + dosya) as PackedScene).instantiate()
+		for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for y in n.mesh.get_surface_count():
+				var m := n.mesh.surface_get_material(y)
+				if m.resource_path in ["res://malzeme/mercek.tres", "res://malzeme/cam_ince.tres"]:
+					camli += 1
+				else:
+					var ad := m.resource_name.to_lower()
+					assert_false(ad.contains("glass") or ad.contains("lens") and not ad.contains("body"), "%s: %s bayat" % [dosya, ad])
+		model.free()
+	assert_gt(camli, 0, "camlı model bulunmalı")
+
+
 ## Atlanan malzeme ya da model, ilk göründüğü anda oyunu takar.
 func test_ilk_acilis_hazirligi_hicbir_dosyayi_atlamaz() -> void:
 	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://arayuz/hazirlik.tscn")

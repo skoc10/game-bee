@@ -235,7 +235,7 @@ func _basla() -> void:
 	if Oyun.gecti("kralice"):
 		_bahce_kur(kamp)
 	if Oyun.gecti("foto1"):
-		fotograf("Kamp", zemine(Vector2(-3.0, 55.0)), -62.0, 0.5)
+		fotograf("Kamp", zemine(Vector2(-3.4, 52.6)), -62.0, 0.5)
 	add_child(YarikKiyisi.new())
 	if Gecis.giris == "Kayma":
 		_kaymadan_inis()

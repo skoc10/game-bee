@@ -154,7 +154,7 @@ func _dibi_kur() -> void:
 	for i in 3:
 		var aci := i * TAU / 3.0 + 0.5
 		_dip_mumlari.append(mum("", zemine(DIP + Vector3(cos(aci), 0, sin(aci)) * 11.0), 0.7))
-	fotograf("Dip", zemine(Vector3(-8.0, -23.6, -111.6)), -62.0, 0.5)
+	fotograf("Dip", zemine(Vector3(2.6, -23.6, -109.2)), -15.0, 0.5)
 	_kizak = koy("kizak", isaretler.cikis, Vector3(-7, 150, 4), 1.0, 0.12, "yok")
 	if not Oyun.oldu("komur"):
 		for i in 14:

@@ -10,6 +10,13 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 gunluk=$(mktemp)
 trap 'rm -f "$gunluk"' EXIT
+
+# Godot, modelleri içe aktaran betik değişince modelleri kendiliğinden yenilemez. Betikten eski kalanlar silinir, yeniden üretilir.
+bayat=$(find .godot/imported \( -name '*.glb-*' -o -name '*.gltf-*' \) ! -newer arac/model_aktar.gd 2>/dev/null || true)
+if [ -n "$bayat" ]; then
+	echo "$bayat" | tr '\n' '\0' | xargs -0 rm -f
+	"$GODOT" --headless --path . --import >"$gunluk" 2>&1 || { cat "$gunluk" >&2; exit 1; }
+fi
 for hedef in ${1:-mac windows web}; do
 	komut=(--path . --export-release)
 	case $hedef in

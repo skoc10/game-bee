@@ -1,6 +1,7 @@
 extends GutTest
 ## Bütün mekânlarda sandıkların önü, girişler ve poz yerleri: kahraman oraya sığmalı ve kendi başına oradan çıkabilmeli.
 ## Sandığın açılış sahnesi de görünmeli: duvara gömülü ya da yokuşta duran sandık olmaz.
+## Poz yerinden makineyle iki Kameraman görünmeli, girişte uyanan oyuncunun kamerası duvara dayanmamalı.
 ## Damarların da en az bir yanından ulaşılabilir olması gerekir.
 
 const MEKANLAR := ["kum_meydani", "magara", "karakol", "maden", "firtina_vadisi", "kovan_kapisi", "kovan_ici"]
@@ -48,6 +49,31 @@ func _cikisi_var(yer: Vector3) -> bool:
 			if not k.test_move(ust, Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0) * 2.5):
 				return true
 	return false
+
+
+## Poz yerinden bakınca makineyle iki Kameraman duvarın arkasında kalmamalı. Araya giren şeyi söyler.
+func _makineyi_orten(m: FotografMakinesi) -> String:
+	var hedefler: Array[Vector3] = [m.global_transform * Vector3(0.0, 1.1, m.uzaklik)]
+	for a: Karakter in m._adamlar:
+		hedefler.append(a.global_position + Vector3.UP * 0.9)
+	for h in hedefler:
+		var isin := PhysicsRayQueryParameters3D.create(m.global_position + Vector3.UP * 1.1, h, 1 | 16, [Dovus.kahraman.get_rid()])
+		var c := m.get_world_3d().direct_space_state.intersect_ray(isin)
+		if not c.is_empty() and not m.is_ancestor_of(c.collider):
+			return str(sahne.get_path_to(c.collider))
+	return ""
+
+
+## Girişte uyanan oyuncunun kamerası arkada kaç metre yer bulur?
+func _kamera_payi(g: Array) -> float:
+	var s := PhysicsShapeQueryParameters3D.new()
+	s.shape = SphereShape3D.new()
+	(s.shape as SphereShape3D).radius = 0.2
+	s.collision_mask = 1 | 16
+	s.exclude = [Dovus.kahraman.get_rid()]
+	s.transform.origin = Vector3(g[0].x, Mekan.zemin_yuksekligi(g[0] + Vector3.UP * 0.6) + 1.12, g[0].z)
+	s.motion = Basis(Vector3.UP, deg_to_rad(g[1])) * Vector3(0.0, 0.34, 3.38)
+	return sahne.get_world_3d().direct_space_state.cast_motion(s)[0] * 3.4
 
 
 ## Sandık açılırken ne ters gider? Boş dönerse sahne rahatça görünür.
@@ -105,8 +131,10 @@ func test_oyuncu_sikismaz(mekan: String = use_parameters(MEKANLAR)) -> void:
 	for m: FotografMakinesi in get_tree().get_nodes_in_group("fotograf"):
 		if sahne.is_ancestor_of(m):
 			assert_true(_cikisi_var(m.global_position), "%s: %s poz yerinde sıkışılıyor" % [mekan, m.giris])
+			assert_eq(_makineyi_orten(m), "", "%s: %s makinesi görünmüyor" % [mekan, m.giris])
 	for ad: String in (sahne as Mekan).girisler:
 		assert_true(_cikisi_var((sahne as Mekan).girisler[ad][0]), "%s: %s girişinde sıkışılıyor" % [mekan, ad])
+		assert_gt(_kamera_payi((sahne as Mekan).girisler[ad]), 1.1, "%s: %s girişinde kamera kahramanın dibinde" % [mekan, ad])
 	assert_gt(sayi, 0, mekan)
 	for g: StaticBody3D in sahne.find_children("*", "StaticBody3D", true, false):
 		if g.get_shape_owners().is_empty():

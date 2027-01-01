@@ -75,7 +75,8 @@ func _galeriyi_kur() -> void:
 	g.shadow_enabled = true
 	duvar(Vector3(0, 4, 10.9), Vector3(16, 12, 1))
 	kapi(Vector3(0, 0.6, 9.4), "Karakol düzlüğüne çık", "karakol", "Maden", Callable(), 2.4)
-	fotograf("Maden", zemine(Vector3(2.0, 0, -3.0)), 60.0, 0.5)
+	giris("Maden", zemine(Vector3(-1.1, 0, -0.4)), -6.0)          # makine duvara dönük durur; uyanan oyuncu tünele baksın
+	fotograf("Maden", zemine(Vector3(-0.5, 0, 0.3)), 90.0, 0.4)
 	koy("vagon", zemine(Vector3(-2.35, 0, -5.4), 0.02), Vector3(0, 12, 0))
 	koy("dugme", zemine(Vector3(-2.2, 1.6, -5.2)), Vector3(60, 30, 0), 0.62, 1.55, "yok")
 	koy("misket_2", zemine(Vector3(2.7, 0, 3.4)), Vector3(0, 40, 0), 0.42, -0.06)
