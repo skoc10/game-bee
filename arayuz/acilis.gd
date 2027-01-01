@@ -44,7 +44,7 @@ func _ready() -> void:
 	_ana()
 	_yuzey.modulate.a = 0.0
 	if Sayfa.var_mi and not Gecis.gecerken:      # sayfa ilk kez açılıyor; menüye dönüşte perdeyi Gecis açar
-		await Cizici.bekle(self)
+		await Cizici.hazirla(self)
 		Sayfa.acildi()
 	create_tween().tween_property(_yuzey, "modulate:a", 1.0, 1.2).set_delay(0.3)
 

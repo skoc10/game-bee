@@ -39,7 +39,7 @@ func _sahne_ac(yol: String) -> void:
 	await get_tree().scene_changed
 	for i in 3:
 		await get_tree().process_frame
-	await Cizici.bekle(self)
+	await Cizici.hazirla(self)
 	Sayfa.yukleniyor(false)
 	gecerken = false
 	Ekran.ac(0.8)

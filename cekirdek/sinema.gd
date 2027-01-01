@@ -56,7 +56,7 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
-	var gercek := dt / Engine.time_scale
+	var gercek := minf(dt / Engine.time_scale, 0.1)      # saat bu karede yavaşladıysa bölüm gerçek süreden büyük çıkar
 	_bant = move_toward(_bant, 1.0 if acik else 0.0, gercek * 2.6)
 	var boy := get_viewport().get_visible_rect().size
 	var kalin := boy.y * 0.105 * smoothstep(0.0, 1.0, _bant)

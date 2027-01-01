@@ -983,7 +983,7 @@ func _kapla(malzeme: ShaderMaterial) -> void:
 	_hayalet = malzeme
 	for g: GeometryInstance3D in beden.find_children("*", "GeometryInstance3D", true, false):
 		g.material_overlay = malzeme
-		Cizici.saydamlik(g, 0.72 if malzeme and gorunmez > 0.0 else 0.0, malzeme)
+		Cizici.saydamlik(g, 0.72 if malzeme and gorunmez > 0.0 else 0.0)
 
 
 func ort(malzeme: ShaderMaterial) -> void:

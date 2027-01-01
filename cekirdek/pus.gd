@@ -57,8 +57,9 @@ func _eklendi(n: Node) -> void:
 		_hafiflet.call_deferred(n)
 
 
+## Kutusu elle verilenler (parçacıklar, ayak izleri) kutularından anlaşılmayacak kadar çok yere yayılır, hiç ellenmez.
 func _hafiflet(g: Variant) -> void:
-	if not is_instance_valid(g) or not g.is_inside_tree() or g == _levha:
+	if not is_instance_valid(g) or not g.is_inside_tree() or g.custom_aabb != AABB():
 		return
 	var olcek: Vector3 = g.global_basis.get_scale()
 	var r: float = g.get_aabb().size.length() * 0.5 * maxf(1.0, maxf(olcek.x, maxf(olcek.y, olcek.z)))

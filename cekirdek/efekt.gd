@@ -42,7 +42,9 @@ func _process(dt: float) -> void:
 	var gercek := dt / Engine.time_scale
 	_dur = maxf(0.0, _dur - gercek)
 	_yavas = maxf(0.0, _yavas - gercek)
-	if get_tree().paused:
+	if Cizici.bekliyor:
+		Engine.time_scale = 0.001
+	elif get_tree().paused:
 		Engine.time_scale = 1.0
 	elif _dur > 0.0:
 		Engine.time_scale = 0.03
@@ -88,9 +90,7 @@ func sac(tur: String, yer: Vector3, sayi: int, yon := Vector3.UP, hiz := 3.0, ya
 ## Kuma ayak ya da darbe izi bırakır.
 func iz_birak(yer: Vector3, yon: float, boy := Vector2(0.17, 0.30)) -> void:
 	if Cizici.sade:
-		if _iz_demeti == null:
-			_iz_demeti = Damga.izler(56, _iz_rengi(), _iz_egimi())
-			add_child(_iz_demeti)
+		_izleri_kur()
 		var g := Mekan.simdiki.get_node_or_null("Gunes") as Node3D if Mekan.simdiki else null
 		if g:
 			(_iz_demeti.material_override as ShaderMaterial).set_shader_parameter("gunes", g.global_basis.z)
@@ -113,6 +113,23 @@ func iz_birak(yer: Vector3, yon: float, boy := Vector2(0.17, 0.30)) -> void:
 	_iz_sirasi = (_iz_sirasi + 1) % 56
 	iz.size = Vector3(boy.x, 0.5, boy.y)
 	iz.global_transform = Transform3D(Basis(Vector3.UP, yon), yer)
+
+
+func _izleri_kur() -> void:
+	if _iz_demeti == null:
+		_iz_demeti = Damga.izler(56, _iz_rengi(), _iz_egimi())
+		add_child(_iz_demeti)
+
+
+## Tarayıcıda her şeyin çizim programı ilk çizildiğinde derlenir. Perde kapalıyken çağrılır: parçacıklar ve ayak izleri
+## görünmeden çizilir, oyunun ilk tozu ve ilk izi geç çıkmaz.
+func hazirla() -> void:
+	_izleri_kur()
+	if _iz_sirasi == 0:
+		_iz_demeti.multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.DOWN * 500.0))
+		_iz_demeti.multimesh.visible_instance_count = 1
+	for s: Sacinti in _saclar.values():
+		s.hazirla()
 
 
 ## Sahne değişince eski yerin izleri kalmasın.

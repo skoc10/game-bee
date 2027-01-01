@@ -3,6 +3,7 @@ class_name Cizici
 ## ile çizilir; ikincisinde olmayan özelliklerin karşılıkları buradan kurulur.
 
 static var sade := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+static var bekliyor := false            ## perde kapalı, görüntü hazırlanıyor: Efekt o sırada oyunun saatini durdurur
 
 static var _hayaller := {}
 static var _golgelik: StandardMaterial3D
@@ -31,8 +32,8 @@ static func deger_ver(g: GeometryInstance3D, ad: StringName, deger: Variant) -> 
 
 
 ## Nesneyi saydamlaştırır: 0 görünür, 1 görünmez. Tarayıcıdaki çizicide nesne saydamlığı yoktur; yarıdan sonra her yüzey
-## kendi renginde bir hayale, hayal malzemesi verilirse ona döner.
-static func saydamlik(g: GeometryInstance3D, x: float, hayal: Material = null) -> void:
+## kendi renginde bir hayale döner.
+static func saydamlik(g: GeometryInstance3D, x: float) -> void:
 	if not sade:
 		g.transparency = x
 		return
@@ -53,8 +54,8 @@ static func saydamlik(g: GeometryInstance3D, x: float, hayal: Material = null) -
 		return
 	g.layers = 0 if x > 0.95 else int(g.get_meta("katman"))
 	var asil: Material = g.get_meta("asil")
-	if hayal or asil or not yuzlu:
-		g.material_override = hayal if hayal else _hayal(asil, 1.0 - x)
+	if asil or not yuzlu:
+		g.material_override = _hayal(asil, 1.0 - x)
 		return
 	g.material_override = null
 	var yuzler: Array = g.get_meta("yuzler")
@@ -112,7 +113,20 @@ static func havayi_uyarla(ust: Node, hava: Environment, ic: bool) -> void:
 	ust.add_child(p)
 
 
-## Ekranı açacak olan, görüntü tamamlanana kadar burada bekler (Sayfa.kalan); masaüstünde hemen döner.
+## Perdeyi açacak olan burada bekler; masaüstünde hemen döner. İlk girişte yavaş bilgisayarda uzun sürebilir: oyunun
+## saati o sırada durur ki açılış sahnesi perdenin arkasında oynamasın.
+static func hazirla(ust: Node) -> void:
+	if not Sayfa.var_mi:
+		return
+	bekliyor = true
+	Efekt.hazirla()
+	if Mekan.simdiki and Mekan.simdiki.kahraman:
+		await _cevreye_bak(ust.get_tree(), Mekan.simdiki.kahraman.global_position + Vector3.UP * 1.5)
+	await bekle(ust)
+	bekliyor = false
+
+
+## Görüntüdeki her şeyin programı derlenene kadar bekler (Sayfa.kalan); masaüstünde hemen döner.
 static func bekle(ust: Node, en_cok := 40.0) -> void:
 	if not Sayfa.var_mi:
 		return
@@ -124,6 +138,25 @@ static func bekle(ust: Node, en_cok := 40.0) -> void:
 		tamam = tamam + 1 if Sayfa.kalan() == 0 else 0
 	if Sayfa.sondalar_eksik():
 		await sondalari_yenile(agac)
+
+
+## Kamera her yöne birer kare bakar. Böylece oyuncunun arkasında kalanlar da perde kapalıyken hazırlanır; yoksa kamera
+## oraya ilk dönünce yavaş bilgisayarda cisimler geç belirir, programları arka planda derleyemeyen tarayıcıda oyun takılır.
+static func _cevreye_bak(agac: SceneTree, yer: Vector3) -> void:
+	var asil := agac.root.get_camera_3d()
+	if asil == null:
+		return
+	var k := Camera3D.new()
+	k.fov = 100.0
+	k.far = asil.far
+	agac.root.add_child(k)
+	k.make_current()
+	for yon: Vector3 in [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.UP, Vector3.DOWN]:
+		k.look_at_from_position(yer, yer + yon, Vector3.UP if yon.y == 0.0 else Vector3.BACK)
+		await agac.process_frame
+	if k.current and is_instance_valid(asil):      # bu sırada başlayan ara sahne kendi kamerasına geçmiş olabilir
+		asil.make_current()
+	k.queue_free()
 
 
 ## Yansıma sondaları bir kez çekilir; o sırada derlenmemiş cisimler yansımada eksik kalır.

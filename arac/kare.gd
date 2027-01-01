@@ -72,7 +72,7 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 		_bekliyor = true
 		get_tree().paused = true
-		await Cizici.bekle(self)
+		await Cizici.hazirla(self)
 		get_tree().paused = false
 		_bekliyor = false
 	if _arg.has("pencere"):

@@ -47,5 +47,6 @@ static func izler(sayi: int, doku: Texture2D, egim: Texture2D) -> MultiMeshInsta
 	g.multimesh.visible_instance_count = 0
 	g.material_override = m
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # iz, eski yerinden yenisine kaymaz
 	g.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	return g

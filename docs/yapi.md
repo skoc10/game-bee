@@ -69,6 +69,8 @@ Yeni bir şey eklerken tarayıcıyı bozmamak için:
 - Nesneye özel değer `instance uniform` ile değil `ORNEK` ile tanımlanır, `Cizici.deger_ver` ile verilir. Saydamlaştırmak için `Cizici.saydamlik`, yere işaret için `Decal` yerine `Damga` var.
 - Bir mekânda aynı anda görünen ayrı hazırlık (program, köşe düzeni, karıştırma) sayısı 96'yı geçmemeli. Geçince Mac'te tarayıcı hepsini her karede yeniden kurar, kare hızı yarıya iner. En kalabalık mekân şimdi 77'de. Yeni eşyaya önce var olan malzemeleri verin.
 - Tarayıcıda hızı çoğunlukla çizilen parça sayısı belirler. Küçük ve durağan parçaları tek modelde ya da `MultiMesh`'te toplayın.
+- Bir malzemenin çizim programı ilk kez göründüğünde derlenir ve o bitene kadar nesne görünmez. Perde açılmadan önce `Cizici.hazirla` kamerayı altı yöne çevirip çevredekileri derletir. Oyunun ortasında beliren yeni bir etkiyi `Efekt.hazirla` içinde bir kez görünmeden çizdirin.
+- `MultiMesh`'i oyun sırasında dolan nesneye `custom_aabb` verin. Yoksa `pus.gd` onu o anki boş hâline bakıp küçük sanar ve hiç göstermez.
 - Fare kilidi, tam ekran ve ses ancak oyuncunun tıkından sonra açılır. Fareyi `Input.mouse_mode` ile değil `Ekran.fare(true)` ve `Ekran.fare(false)` ile alıp bırakın.
 - Kameranın uzak sınırını değiştirmeyin; uzak bulanıklığı motorun varsayılan değerleriyle hesaplanır. Uzağı kesmek için `visibility_range_end` kullanın.
 

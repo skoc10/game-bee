@@ -123,6 +123,9 @@ func test_ucarken_yay_ele_alinir_ve_ok_harcanmaz() -> void:
 		await _bas("vurus")
 		await wait_physics_frames(45)
 		assert_true(not is_instance_valid(d) or d.can < d.en_cok_can, "yandaki arıya atılan ok değmeli (%d m)" % yana)
+		if is_instance_valid(d):         # yaralı arı kalırsa sonraki ok ona da gidebilir
+			ucus.arilar.erase(d)
+			d.queue_free()
 	assert_eq(Oyun.adet("ok"), 4)
 
 

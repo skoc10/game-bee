@@ -64,7 +64,10 @@ func _bal_tuzagi(k: Kahraman) -> void:
 ## 5 saniye görünmez olur.
 func _kum_perdesi(k: Kahraman) -> void:
 	k.gorunmez = 5.0
-	k.ort(_ortu("res://golgelendirici/kum_perdesi.gdshader"))
+	var ortu := _ortu("res://golgelendirici/kum_perdesi.gdshader")
+	if Cizici.sade:      # masaüstünde nesnenin saydamlığı örtüyü de seyreltir
+		ortu.set_shader_parameter("pay", 0.6)
+	k.ort(ortu)
 	Efekt.sac("kum", k.global_position + Vector3.UP * 0.6, 40, Vector3.UP, 4.0, 0.95, 2.0, 0.6)
 	Dovus.herkes_unutsun()
 

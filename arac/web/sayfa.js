@@ -75,7 +75,7 @@
 			let n = 0;
 			try {
 				const yanit = await fetch(adres, { cache: "no-store" });
-				if (!yanit.ok) throw new Error(`${adres}: ${yanit.status}`);
+				if (!yanit.ok) throw Object.assign(new Error(`${adres}: ${yanit.status}`), { eski: yanit.status === 404 });
 				const ham = new Uint8Array(boy);
 				for (const okur = yanit.body.getReader(); ;) {
 					const { done, value } = await okur.read();
@@ -89,7 +89,7 @@
 				return veri;
 			} catch (hata) {
 				geldi(-n);
-				if (deneme === 4) throw hata;
+				if (deneme === 4 || hata.eski) throw hata;
 				await bekle(800 * 2 ** deneme);
 			}
 		}
@@ -303,8 +303,21 @@
 		sorun("Ekran kartı bağlantısı koptu", "Bilgisayar uykudan uyanınca ya da ekran kartı yorulunca olur. Oyun yeniden açılacak; son fotoğrafa kadarki ilerlemen kayıtlı.", "Yeniden aç");
 	}, true);
 
+	// Yeni sürüm yayınlanmış, tarayıcının sakladığı eski sayfa artık var olmayan parçaları istiyor: sayfa bir kez tazelenir.
+	function tazele() {
+		try {
+			if (Date.now() - Number(sessionStorage.getItem("tazelendi")) < 60000) return false;
+			sessionStorage.setItem("tazelendi", Date.now());
+			location.reload();
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
 	basla().catch((hata) => {
 		console.error(hata);
+		if (hata.eski && tazele()) return;
 		sorun("Oyun açılamadı", navigator.onLine ? "İndirme yarıda kaldı. İnenler saklandı; yeniden denersen kaldığı yerden sürer." : "İnternet bağlantın yok gibi görünüyor. Bağlanınca yeniden dene, kaldığı yerden sürer.");
 	});
 })();

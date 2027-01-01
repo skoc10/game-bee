@@ -102,6 +102,8 @@ func kapat_pencere() -> void:
 
 ## altta: yazı ekranın alt üçte birinde durur (kahraman bir şey gösterirken).
 func baslik(ust: String, alt := "", sure := 2.6, altta := false) -> void:
+	while Cizici.sade and Gecis.gecerken:      # tarayıcıda perde geç açılabilir, yazı onun arkasında akıp gitmesin
+		await get_tree().process_frame
 	_baslik.offset_top = 560.0 if altta else 0.0
 	_baslik.offset_bottom = -40.0 if altta else -560.0
 	_baslik_ust.text = ust
