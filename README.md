@@ -6,6 +6,8 @@ Minik bir insan, ablasını kaçıran arıların peşine düşer. Bir kum havuzu
 
 Tek kişilik, üç boyutlu bir macera ve dövüş oyunu. Metinlerin tamamı Türkçe.
 
+**[Tarayıcıda hemen oyna](https://skoc10.github.io/game-bee/)** (bilgisayarda, klavye ve fareyle)
+
 | | |
 |---|---|
 | ![Kahraman, yüksük miğferli ve gazoz kapağı kalkanlı şövalye arıyla dövüşüyor](docs/gorsel/pusu.jpg) | ![Kahraman yusufçuğun sırtında bir yarıkta uçuyor, iki akıncı arı üstüne geliyor](docs/gorsel/ucus.jpg) |
@@ -15,7 +17,7 @@ Tek kişilik, üç boyutlu bir macera ve dövüş oyunu. Metinlerin tamamı Tür
 
 Oyun tarayıcıda, paket olarak ya da doğrudan Godot'yla açılır.
 
-**Tarayıcıda.** Kurulum gerekmez; Chrome, Edge, Firefox ya da Safari'nin güncel sürümü, klavye ve fare yeter. İlk açılışta yaklaşık 200 MB iner ve tarayıcıda saklanır, sonraki açılışlar birkaç saniyedir. İlerleme de o tarayıcıda durur; site verilerini silerseniz kayıt da gider. Siteyi kendiniz çıkarmak için [Paket almak](#paket-almak) bölümüne bakın.
+**[Tarayıcıda](https://skoc10.github.io/game-bee/).** Kurulum gerekmez; Chrome, Edge, Firefox ya da Safari'nin güncel sürümü, klavye ve fare yeter. İlk açılışta yaklaşık 200 MB iner ve tarayıcıda saklanır, sonraki açılışlar birkaç saniyedir. İlerleme de o tarayıcıda durur; site verilerini silerseniz kayıt da gider. Siteyi kendiniz çıkarmak için [Tarayıcıda yayınlamak](#tarayıcıda-yayınlamak) bölümüne bakın.
 
 **Godot'yla.** [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) ve [Git LFS](https://git-lfs.com) kurulu olmalı. İlk satır modelleri ve sesleri indirir, ikincisi projeyi hazırlar (ilk seferde birkaç dakika sürer), üçüncüsü oyunu açar.
 
@@ -94,7 +96,7 @@ Başkasına göndermek için `cikti/mac/Ari Oyunu.zip` hazırdır. Mac paketi bi
 arac/yayinla.sh
 ```
 
-Site `gh-pages` dalına tek commit olarak gider ve her yayında dal baştan yazılır, böylece eski sürümler depoda yer tutmaz. GitHub Pages ayda yaklaşık 100 GB trafiğe izin verir; bu, kabaca 490 yeni oyuncu demektir. Daha önce oynamış birine yalnızca değişen parçalar yeniden iner.
+İlk yayında 215 MB yüklenir; yavaş bir bağlantıda uzun sürebilir. Komut yarıda kalırsa yeniden çalıştırın, kaldığı yerden sürer. Sonraki yayınlarda yalnızca değişen dosyalar gider. Site `gh-pages` dalına tek commit olarak konur ve her yayında dal baştan yazılır, böylece eski sürümler depoda yer tutmaz. GitHub Pages ayda yaklaşık 100 GB trafiğe izin verir; bu, kabaca 490 yeni oyuncu demektir. Daha önce oynamış birine yalnızca değişen parçalar yeniden iner.
 
 ## Belgeler
 
